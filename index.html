@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>한게임 스타일 텍사스 홀덤</title>
+  <script src="peerjs.min.js"></script>
   <style>
     :root {
       --bg-outer: #07130f;
@@ -15,7 +16,6 @@
       --text-main: #f5f7f6;
       --text-muted: #9eb5aa;
       --card-bg: #ffffff;
-      --card-back: #1b365d;
       --red: #e03e3e;
       --black: #181a1b;
       --btn-fold: #4a5568;
@@ -126,17 +126,15 @@
       cursor: pointer;
     }
 
-    .icon-btn:active {
-      transform: scale(0.96);
-    }
+    .icon-btn:active { transform: scale(0.96); }
 
     /* Lobby Screen */
     .lobby-screen {
       flex: 1;
       display: flex;
       flex-direction: column;
-      padding: 18px 16px calc(24px + env(safe-area-inset-bottom));
-      gap: 16px;
+      padding: 16px 16px calc(24px + env(safe-area-inset-bottom));
+      gap: 14px;
       overflow-y: auto;
     }
 
@@ -144,16 +142,15 @@
       background: linear-gradient(145deg, rgba(20, 82, 59, 0.65), rgba(8, 28, 20, 0.9));
       border: 1px solid rgba(245, 197, 66, 0.35);
       border-radius: 16px;
-      padding: 18px;
+      padding: 16px;
       text-align: center;
     }
 
     .lobby-hero h1 {
       margin: 0 0 6px;
       font-family: var(--font-display);
-      font-size: 26px;
+      font-size: 24px;
       color: var(--gold);
-      letter-spacing: 0.5px;
     }
 
     .lobby-hero p {
@@ -162,6 +159,82 @@
       color: var(--text-muted);
       line-height: 1.5;
     }
+
+    /* Multiplayer Box */
+    .multi-card {
+      background: linear-gradient(145deg, rgba(30, 58, 95, 0.45), rgba(10, 24, 34, 0.9));
+      border: 1.5px solid rgba(99, 179, 237, 0.45);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .multi-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .multi-head h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 17px;
+      color: #90cdf4;
+    }
+
+    .multi-badge {
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(99, 179, 237, 0.2);
+      color: #90cdf4;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .multi-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .text-input {
+      flex: 1;
+      min-width: 110px;
+      background: rgba(0, 0, 0, 0.38);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      padding: 9px 11px;
+      color: #fff;
+      font-size: 14px;
+      font-family: var(--font-body);
+      user-select: text;
+    }
+
+    .select-input {
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      padding: 9px 10px;
+      color: #fff;
+      font-size: 13px;
+    }
+
+    .blue-btn {
+      background: linear-gradient(180deg, #4299e1, #2b6cb0);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .blue-btn:active { transform: scale(0.97); }
 
     .stats-row {
       display: grid;
@@ -208,9 +281,7 @@
     }
 
     @media (min-width: 640px) {
-      .room-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
+      .room-grid { grid-template-columns: repeat(2, 1fr); }
     }
 
     .room-card {
@@ -287,6 +358,51 @@
       flex-shrink: 0;
     }
 
+    /* Waiting Room Screen */
+    .waiting-screen {
+      flex: 1;
+      display: none;
+      flex-direction: column;
+      padding: 18px 16px calc(24px + env(safe-area-inset-bottom));
+      gap: 14px;
+    }
+
+    .waiting-screen.active { display: flex; }
+
+    .room-code-box {
+      background: rgba(0, 0, 0, 0.45);
+      border: 1.5px dashed rgba(245, 197, 66, 0.55);
+      border-radius: 16px;
+      padding: 18px;
+      text-align: center;
+    }
+
+    .room-code-val {
+      font-family: var(--font-mono);
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: 6px;
+      color: var(--gold);
+      margin: 6px 0 12px;
+    }
+
+    .waiting-players {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .waiting-player-row {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+    }
+
     /* Game Table Screen */
     .game-screen {
       flex: 1;
@@ -298,9 +414,7 @@
       position: relative;
     }
 
-    .game-screen.active {
-      display: flex;
-    }
+    .game-screen.active { display: flex; }
 
     .opponents-row {
       display: grid;
@@ -327,9 +441,7 @@
       box-shadow: 0 0 12px rgba(245, 197, 66, 0.35);
     }
 
-    .seat-box.folded {
-      opacity: 0.45;
-    }
+    .seat-box.folded { opacity: 0.45; }
 
     .seat-box.winner-glow {
       border-color: #48bb78;
@@ -482,14 +594,10 @@
       position: relative;
       border: 1px solid #d1d5db;
       flex-shrink: 0;
-      transition: transform 0.2s ease;
     }
 
     @media (min-width: 640px) {
-      .card {
-        width: 58px;
-        height: 82px;
-      }
+      .card { width: 58px; height: 82px; }
     }
 
     .card.red { color: var(--red); }
@@ -525,37 +633,22 @@
       border: 2px solid #e2e8f0;
     }
 
-    .card.highlight-win {
-      box-shadow: 0 0 0 2.5px var(--gold), 0 4px 12px rgba(245, 197, 66, 0.6);
-      transform: translateY(-4px);
-    }
-
     .card-rank {
       font-family: var(--font-mono);
       font-size: 17px;
       line-height: 1;
     }
 
-    .card.lg .card-rank {
-      font-size: 22px;
-    }
-
-    .card.sm .card-rank {
-      font-size: 11px;
-    }
+    .card.lg .card-rank { font-size: 22px; }
+    .card.sm .card-rank { font-size: 11px; }
 
     .card-suit {
       font-size: 16px;
       line-height: 1.1;
     }
 
-    .card.lg .card-suit {
-      font-size: 22px;
-    }
-
-    .card.sm .card-suit {
-      font-size: 10px;
-    }
+    .card.lg .card-suit { font-size: 22px; }
+    .card.sm .card-suit { font-size: 10px; }
 
     /* Player Area */
     .player-panel {
@@ -631,49 +724,7 @@
       color: var(--gold);
     }
 
-    /* Betting Controls (Hangame Style) */
-    .bet-controls {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-    }
-
-    .bet-btn {
-      border: none;
-      border-radius: 10px;
-      padding: 9px 4px;
-      color: #fff;
-      font-family: var(--font-body);
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      min-height: 46px;
-      transition: transform 0.08s ease, opacity 0.15s ease;
-    }
-
-    .bet-btn:active:not(:disabled) {
-      transform: scale(0.95);
-    }
-
-    .bet-btn:disabled {
-      opacity: 0.3;
-      cursor: not-allowed;
-    }
-
-    .bet-btn .b-title {
-      font-size: 13px;
-      font-weight: 800;
-    }
-
-    .bet-btn .b-amt {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      opacity: 0.9;
-    }
-
+    /* Slider + Betting Controls */
     .slider-bet-bar {
       display: flex;
       align-items: center;
@@ -711,9 +762,33 @@
       flex-shrink: 0;
     }
 
-    .slider-bet-btn:active {
-      transform: scale(0.96);
+    .bet-controls {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
     }
+
+    .bet-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 4px;
+      color: #fff;
+      font-family: var(--font-body);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-height: 46px;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+
+    .bet-btn:active:not(:disabled) { transform: scale(0.95); }
+    .bet-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+    .bet-btn .b-title { font-size: 13px; font-weight: 800; }
+    .bet-btn .b-amt { font-family: var(--font-mono); font-size: 10px; opacity: 0.9; }
 
     .b-fold { background: var(--btn-fold); }
     .b-check { background: #2f855a; }
@@ -729,9 +804,7 @@
       gap: 8px;
     }
 
-    .next-hand-bar.active {
-      display: flex;
-    }
+    .next-hand-bar.active { display: flex; }
 
     .primary-btn {
       flex: 1;
@@ -768,9 +841,7 @@
       z-index: 50;
     }
 
-    .modal-backdrop.open {
-      display: flex;
-    }
+    .modal-backdrop.open { display: flex; }
 
     .modal-card {
       background: #0d2219;
@@ -814,10 +885,7 @@
       gap: 10px;
     }
 
-    .guide-row strong {
-      color: var(--gold);
-      flex-shrink: 0;
-    }
+    .guide-row strong { color: var(--gold); flex-shrink: 0; }
 
     .toast {
       position: fixed;
@@ -856,7 +924,28 @@
     <main class="lobby-screen" id="lobbyScreen">
       <section class="lobby-hero">
         <h1>♠ 텍사스 홀덤 아레나</h1>
-        <p>프리플랍부터 리버까지 한게임 포커식 베팅(쿼터·하프·풀·따당·올인)으로 즐기는 정통 텍사스 홀덤</p>
+        <p>혼자 즐기는 AI 대전부터 친구들과 방 코드로 모이는 실시간 멀티플레이까지!</p>
+      </section>
+
+      <!-- MULTIPLAYER LOBBY CARD -->
+      <section class="multi-card">
+        <div class="multi-head">
+          <h2>👥 친구랑 멀티플레이 (2~4인)</h2>
+          <span class="multi-badge">방 만들기 / 입장</span>
+        </div>
+        <div class="multi-row">
+          <input type="text" class="text-input" id="mpNickname" maxlength="10" placeholder="내 닉네임 (예: 춘배)" />
+          <select class="select-input" id="mpBlindSelect">
+            <option value="0">연습 (5천/1만)</option>
+            <option value="1" selected>초보 (5만/10만)</option>
+            <option value="2">고수 (50만/100만)</option>
+          </select>
+          <button class="blue-btn" id="btnCreateRoom" type="button">방 만들기</button>
+        </div>
+        <div class="multi-row">
+          <input type="text" class="text-input" id="mpJoinCode" maxlength="6" placeholder="방 코드 6자리 입력 (예: PK4829)" style="text-transform:uppercase; font-family:var(--font-mono);" />
+          <button class="primary-btn" id="btnJoinRoom" type="button" style="flex:0 0 auto; padding:9px 16px; font-size:13px;">입장하기</button>
+        </div>
       </section>
 
       <div id="refillBanner" class="refill-banner" style="display:none;">
@@ -882,8 +971,28 @@
         </div>
       </div>
 
-      <div class="section-title">경기장 선택 (블라인드)</div>
+      <div class="section-title">싱글플레이 (AI 대전)</div>
       <div class="room-grid" id="roomGrid"></div>
+    </main>
+
+    <!-- MULTIPLAYER WAITING ROOM -->
+    <main class="waiting-screen" id="waitingScreen">
+      <div class="room-code-box">
+        <div style="font-size:12px; color:var(--text-muted);">친구에게 아래 방 코드나 초대 링크를 공유하세요</div>
+        <div class="room-code-val" id="waitRoomCode">------</div>
+        <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+          <button class="icon-btn" id="btnCopyCode" type="button" style="padding:8px 14px;">코드 복사</button>
+          <button class="blue-btn" id="btnCopyLink" type="button">초대 링크 복사</button>
+        </div>
+      </div>
+
+      <div class="section-title" id="waitPlayerCount">참여자 (1/4)</div>
+      <div class="waiting-players" id="waitPlayerList"></div>
+
+      <div style="margin-top:auto; display:flex; gap:8px;">
+        <button class="secondary-btn" id="btnLeaveWait" type="button">나가기</button>
+        <button class="primary-btn" id="btnStartMulti" type="button">게임 시작</button>
+      </div>
     </main>
 
     <!-- GAME TABLE -->
@@ -906,7 +1015,7 @@
             <div class="player-cards" id="myCards"></div>
             <div class="player-meta">
               <div class="player-name-row">
-                <span>나</span>
+                <span id="myNameLabel">나</span>
                 <span id="myPosBadge"></span>
               </div>
               <div class="hand-rank-badge" id="myHandRank">-</div>
@@ -1026,7 +1135,7 @@
 
       /* ===================== CONSTANTS & STORAGE ===================== */
       const SUITS = ["♠", "◆", "♥", "♣"];
-      const RANKS = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]; // 11=J,12=Q,13=K,14=A
+      const RANKS = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14];
       const RANK_LABELS = { 11: "J", 12: "Q", 13: "K", 14: "A" };
       const HAND_NAMES = [
         "하이카드", "원페어", "투페어", "트리플", "스트레이트",
@@ -1056,9 +1165,7 @@
       }
 
       function lsSet(key, val) {
-        try {
-          localStorage.setItem(key, String(val));
-        } catch (e) {}
+        try { localStorage.setItem(key, String(val)); } catch (e) {}
       }
 
       let userGold = parseInt(lsGet("holdem_gold", "10000000"), 10);
@@ -1068,6 +1175,9 @@
       let userBestHand = lsGet("holdem_best_hand", "-");
       let userBestScore = parseInt(lsGet("holdem_best_score", "-1"), 10);
       let isMuted = lsGet("holdem_muted", "0") === "1";
+      let savedNick = lsGet("holdem_nick", "플레이어");
+
+      document.getElementById("mpNickname").value = savedNick;
 
       /* ===================== AUDIO ===================== */
       let audioCtx = null;
@@ -1110,7 +1220,6 @@
 
       /* ===================== HOLDEM HAND EVALUATOR ===================== */
       function eval5Cards(cards) {
-        // cards: array of 5 {r, s}
         const ranks = cards.map(c => c.r).sort((a, b) => b - a);
         const suits = cards.map(c => c.s);
         const isFlush = suits.every(s => s === suits[0]);
@@ -1121,7 +1230,6 @@
           .map(([r, cnt]) => ({ r: Number(r), cnt }))
           .sort((a, b) => (b.cnt - a.cnt) || (b.r - a.r));
 
-        // Straight check
         let isStraight = false;
         let straightHigh = 0;
         const unique = [...new Set(ranks)];
@@ -1131,7 +1239,7 @@
             straightHigh = unique[0];
           } else if (unique[0] === 14 && unique[1] === 5 && unique[2] === 4 && unique[3] === 3 && unique[4] === 2) {
             isStraight = true;
-            straightHigh = 5; // Wheel A-2-3-4-5
+            straightHigh = 5;
           }
         }
 
@@ -1139,40 +1247,26 @@
         let tie = [];
 
         if (isFlush && isStraight) {
-          if (straightHigh === 14) {
-            cat = 9; // Royal Straight Flush
-            tie = [14];
-          } else {
-            cat = 8; // Straight Flush
-            tie = [straightHigh];
-          }
+          if (straightHigh === 14) { cat = 9; tie = [14]; }
+          else { cat = 8; tie = [straightHigh]; }
         } else if (groups[0].cnt === 4) {
-          cat = 7; // Four of a kind
-          tie = [groups[0].r, groups[1].r];
+          cat = 7; tie = [groups[0].r, groups[1].r];
         } else if (groups[0].cnt === 3 && groups[1].cnt === 2) {
-          cat = 6; // Full house
-          tie = [groups[0].r, groups[1].r];
+          cat = 6; tie = [groups[0].r, groups[1].r];
         } else if (isFlush) {
-          cat = 5; // Flush
-          tie = ranks;
+          cat = 5; tie = ranks;
         } else if (isStraight) {
-          cat = 4; // Straight
-          tie = [straightHigh];
+          cat = 4; tie = [straightHigh];
         } else if (groups[0].cnt === 3) {
-          cat = 3; // Three of a kind
-          tie = [groups[0].r, groups[1].r, groups[2].r];
+          cat = 3; tie = [groups[0].r, groups[1].r, groups[2].r];
         } else if (groups[0].cnt === 2 && groups[1].cnt === 2) {
-          cat = 2; // Two pair
-          tie = [groups[0].r, groups[1].r, groups[2].r];
+          cat = 2; tie = [groups[0].r, groups[1].r, groups[2].r];
         } else if (groups[0].cnt === 2) {
-          cat = 1; // One pair
-          tie = [groups[0].r, groups[1].r, groups[2].r, groups[3].r];
+          cat = 1; tie = [groups[0].r, groups[1].r, groups[2].r, groups[3].r];
         } else {
-          cat = 0; // High card
-          tie = ranks;
+          cat = 0; tie = ranks;
         }
 
-        // Encode comparable score
         let score = cat * 10000000000;
         for (let i = 0; i < tie.length; i++) {
           score += tie[i] * Math.pow(15, 4 - i);
@@ -1195,7 +1289,6 @@
       function evaluateBestHand(allCards) {
         if (allCards.length < 2) return { cat: 0, score: 0, label: "-", cards: [] };
         if (allCards.length < 5) {
-          // Pre-flop evaluation (2 cards)
           const r = allCards.map(c => c.r).sort((a, b) => b - a);
           if (r[0] === r[1]) {
             return { cat: 1, score: 10000000000 + r[0] * 50625, label: `${rankStr(r[0])} 원페어`, cards: allCards };
@@ -1220,11 +1313,21 @@
         return best;
       }
 
-      /* ===================== GAME STATE ===================== */
+      /* ===================== SHARED STATE & MULTIPLAYER ===================== */
+      let mode = "single"; // "single" | "multi-host" | "multi-client"
       let currentRoom = null;
       let dealerIdx = 0;
       let game = null;
       let aiTimer = null;
+      let mySeatIdx = 0;
+      let statusMessage = "게임을 시작합니다";
+
+      // PeerJS Multiplayer state
+      let peer = null;
+      let roomCode = "";
+      let hostConn = null; // for client
+      let clientConns = []; // for host: [{ peerId, conn, seatIdx, name }]
+      let lobbyPeers = []; // [{ id, name, isHost }]
 
       function createDeck() {
         const d = [];
@@ -1243,7 +1346,14 @@
         t.textContent = msg;
         t.style.display = "block";
         clearTimeout(t._tid);
-        t._tid = setTimeout(() => { t.style.display = "none"; }, 2200);
+        t._tid = setTimeout(() => { t.style.display = "none"; }, 2500);
+      }
+
+      function showScreen(screenId) {
+        document.getElementById("lobbyScreen").style.display = screenId === "lobby" ? "flex" : "none";
+        document.getElementById("waitingScreen").classList.toggle("active", screenId === "waiting");
+        document.getElementById("gameScreen").classList.toggle("active", screenId === "game");
+        document.getElementById("btnExitRoom").style.display = screenId === "lobby" ? "none" : "inline-block";
       }
 
       function renderHeader() {
@@ -1251,11 +1361,20 @@
         document.getElementById("btnSound").textContent = isMuted ? "🔇" : "🔊";
       }
 
+      function cleanupNetwork() {
+        clearTimeout(aiTimer);
+        if (hostConn) { try { hostConn.close(); } catch (e) {} hostConn = null; }
+        for (const c of clientConns) { try { c.conn.close(); } catch (e) {} }
+        clientConns = [];
+        if (peer) { try { peer.destroy(); } catch (e) {} peer = null; }
+        lobbyPeers = [];
+        mode = "single";
+      }
+
       function renderLobby() {
+        cleanupNetwork();
         renderHeader();
-        document.getElementById("lobbyScreen").style.display = "flex";
-        document.getElementById("gameScreen").classList.remove("active");
-        document.getElementById("btnExitRoom").style.display = "none";
+        showScreen("lobby");
 
         document.getElementById("statRecord").textContent = `${userWins}승 ${userLosses}패`;
         const total = userWins + userLosses;
@@ -1279,39 +1398,253 @@
             </div>
             <div class="room-enter-btn">${locked ? "칩 부족" : "입장"}</div>
           `;
-          if (!locked) {
-            el.addEventListener("click", () => enterRoom(room));
-          }
+          if (!locked) el.addEventListener("click", () => enterSingleRoom(room));
           grid.appendChild(el);
         }
       }
 
-      function enterRoom(room) {
+      /* ===================== MULTIPLAYER LOBBY & SYNC ===================== */
+      function getNick() {
+        const v = document.getElementById("mpNickname").value.trim() || "플레이어";
+        lsSet("holdem_nick", v);
+        return v;
+      }
+
+      function genRoomCode() {
+        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        let code = "";
+        for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+        return code;
+      }
+
+      function renderWaitingRoom() {
+        showScreen("waiting");
+        document.getElementById("waitRoomCode").textContent = roomCode;
+        document.getElementById("waitPlayerCount").textContent = `참여자 (${lobbyPeers.length}/4)`;
+        const list = document.getElementById("waitPlayerList");
+        list.innerHTML = "";
+        lobbyPeers.forEach((lp, idx) => {
+          const row = document.createElement("div");
+          row.className = "waiting-player-row";
+          row.innerHTML = `
+            <span>${lp.name}</span>
+            <span class="multi-badge">${lp.isHost ? "방장" : "참가자 #" + idx}</span>
+          `;
+          list.appendChild(row);
+        });
+        const startBtn = document.getElementById("btnStartMulti");
+        if (mode === "multi-host") {
+          startBtn.style.display = "block";
+          startBtn.disabled = lobbyPeers.length < 2;
+          startBtn.textContent = lobbyPeers.length < 2 ? "친구 입장 대기 중 (최소 2명)" : `게임 시작 (${lobbyPeers.length}명)`;
+        } else {
+          startBtn.style.display = "none";
+        }
+      }
+
+      function broadcastLobby() {
+        const payload = { type: "lobby", roomCode, peers: lobbyPeers, roomCfg: currentRoom };
+        for (const c of clientConns) {
+          if (c.conn.open) c.conn.send(payload);
+        }
+      }
+
+      function broadcastGameState() {
+        if (mode !== "multi-host" || !game) return;
+        for (const c of clientConns) {
+          if (!c.conn.open) continue;
+          const sanitizedPlayers = game.players.map((p, idx) => ({
+            id: p.id,
+            name: p.name,
+            chips: p.chips,
+            roundBet: p.roundBet,
+            totalBet: p.totalBet,
+            folded: p.folded,
+            allIn: p.allIn,
+            acted: p.acted,
+            lastAction: p.lastAction,
+            pos: p.pos,
+            hand: (idx === c.seatIdx || (game.stage === "showdown" && !p.folded)) ? p.hand : [{ r: 0, s: "?" }, { r: 0, s: "?" }]
+          }));
+          c.conn.send({
+            type: "state",
+            seatIdx: c.seatIdx,
+            statusMessage,
+            game: {
+              players: sanitizedPlayers,
+              community: game.community,
+              pot: game.pot,
+              stage: game.stage,
+              currentBet: game.currentBet,
+              lastRaise: game.lastRaise,
+              raiseCount: game.raiseCount,
+              turnIdx: game.turnIdx,
+              handOver: game.handOver,
+              winners: game.winners.map(w => ({ id: w.id, name: w.name, evalRes: w.evalRes }))
+            }
+          });
+        }
+      }
+
+      function createMultiplayerRoom() {
+        if (typeof window.Peer === "undefined") {
+          showToast("멀티플레이는 인터넷이 연결된 웹사이트에서 사용할 수 있어요!");
+          return;
+        }
+        cleanupNetwork();
+        const nick = getNick();
+        const blindIdx = parseInt(document.getElementById("mpBlindSelect").value, 10) || 1;
+        currentRoom = ROOMS[blindIdx];
+        roomCode = genRoomCode();
+        mode = "multi-host";
+        mySeatIdx = 0;
+
+        peer = new Peer("holdem-room-" + roomCode);
+        showToast("방 생성 중...");
+
+        peer.on("open", () => {
+          lobbyPeers = [{ id: peer.id, name: nick, isHost: true }];
+          renderWaitingRoom();
+          showToast("방이 열렸습니다! 코드를 공유하세요.");
+        });
+
+        peer.on("connection", (conn) => {
+          conn.on("data", (data) => {
+            if (data.type === "join") {
+              if (lobbyPeers.length >= 4 || document.getElementById("gameScreen").classList.contains("active")) {
+                conn.send({ type: "error", msg: "방이 꽉 찼거나 이미 게임이 시작되었습니다." });
+                return;
+              }
+              const seatIdx = lobbyPeers.length;
+              clientConns.push({ peerId: conn.peer, conn, seatIdx, name: data.name || "친구" });
+              lobbyPeers.push({ id: conn.peer, name: data.name || "친구", isHost: false });
+              renderWaitingRoom();
+              broadcastLobby();
+            } else if (data.type === "action") {
+              const client = clientConns.find(c => c.conn === conn);
+              if (!client || !game || game.handOver || game.turnIdx !== client.seatIdx) return;
+              handleActionDispatch(client.seatIdx, data.action, data.amount);
+            }
+          });
+
+          conn.on("close", () => {
+            const idx = clientConns.findIndex(c => c.conn === conn);
+            if (idx !== -1) {
+              const left = clientConns[idx];
+              clientConns.splice(idx, 1);
+              if (!document.getElementById("gameScreen").classList.contains("active")) {
+                lobbyPeers = lobbyPeers.filter(lp => lp.id !== left.peerId);
+                clientConns.forEach((c, i) => { c.seatIdx = i + 1; });
+                renderWaitingRoom();
+                broadcastLobby();
+              } else if (game && game.players[left.seatIdx]) {
+                const p = game.players[left.seatIdx];
+                if (!p.folded && !game.handOver) {
+                  p.folded = true;
+                  p.lastAction = "퇴장";
+                  if (game.turnIdx === left.seatIdx) advanceAfterAction();
+                  else { renderTable(); broadcastGameState(); }
+                }
+              }
+            }
+          });
+        });
+
+        peer.on("error", (err) => {
+          showToast("멀티플레이 연결 오류: 온라인 웹사이트인지 확인해 주세요.");
+          renderLobby();
+        });
+      }
+
+      function joinMultiplayerRoom(codeInput) {
+        if (typeof window.Peer === "undefined") {
+          showToast("멀티플레이는 인터넷이 연결된 웹사이트에서 사용할 수 있어요!");
+          return;
+        }
+        const code = (codeInput || document.getElementById("mpJoinCode").value).trim().toUpperCase();
+        if (code.length < 4) {
+          showToast("방 코드 6자리를 입력해 주세요.");
+          return;
+        }
+        cleanupNetwork();
+        const nick = getNick();
+        roomCode = code;
+        mode = "multi-client";
+
+        peer = new Peer();
+        showToast("방에 연결 중...");
+
+        peer.on("open", () => {
+          hostConn = peer.connect("holdem-room-" + roomCode, { reliable: true });
+          hostConn.on("open", () => {
+            hostConn.send({ type: "join", name: nick });
+          });
+          hostConn.on("data", (data) => {
+            if (data.type === "error") {
+              showToast(data.msg);
+              renderLobby();
+            } else if (data.type === "lobby") {
+              lobbyPeers = data.peers;
+              currentRoom = data.roomCfg;
+              renderWaitingRoom();
+            } else if (data.type === "state") {
+              mySeatIdx = data.seatIdx;
+              statusMessage = data.statusMessage;
+              game = data.game;
+              showScreen("game");
+              renderTable();
+            }
+          });
+          hostConn.on("close", () => {
+            showToast("방장과의 연결이 끊어졌습니다.");
+            renderLobby();
+          });
+        });
+
+        peer.on("error", () => {
+          showToast("방을 찾을 수 없거나 연결할 수 없습니다.");
+          renderLobby();
+        });
+      }
+
+      function startMultiplayerGame() {
+        if (mode !== "multi-host" || lobbyPeers.length < 2) return;
+        dealerIdx = 0;
+        showScreen("game");
+        const startChips = 10000000;
+        const players = lobbyPeers.map((lp, idx) => ({
+          id: idx, name: lp.name, isHuman: true, chips: startChips,
+          hand: [], roundBet: 0, totalBet: 0, folded: false, allIn: false, acted: false, lastAction: "", pos: ""
+        }));
+
+        game = {
+          players, deck: [], community: [], pot: 0, stage: "preflop",
+          currentBet: 0, lastRaise: currentRoom.bb, raiseCount: 0,
+          turnIdx: 0, handOver: false, winners: []
+        };
+        startNewHand();
+      }
+
+      /* ===================== SINGLE PLAYER & GAME ENGINE ===================== */
+      function enterSingleRoom(room) {
+        cleanupNetwork();
+        mode = "single";
+        mySeatIdx = 0;
         currentRoom = room;
         dealerIdx = 0;
-        document.getElementById("lobbyScreen").style.display = "none";
-        document.getElementById("gameScreen").classList.add("active");
-        document.getElementById("btnExitRoom").style.display = "inline-block";
+        showScreen("game");
 
         const players = [
-          { id: 0, name: "나", isHuman: true, chips: userGold, hand: [], roundBet: 0, totalBet: 0, folded: false, allIn: false, acted: false, lastAction: "", pos: "" },
+          { id: 0, name: getNick(), isHuman: true, chips: userGold, hand: [], roundBet: 0, totalBet: 0, folded: false, allIn: false, acted: false, lastAction: "", pos: "" },
           { id: 1, name: AI_PROFILES[0].name, isHuman: false, profile: AI_PROFILES[0], chips: room.aiStack, hand: [], roundBet: 0, totalBet: 0, folded: false, allIn: false, acted: false, lastAction: "", pos: "" },
           { id: 2, name: AI_PROFILES[1].name, isHuman: false, profile: AI_PROFILES[1], chips: room.aiStack, hand: [], roundBet: 0, totalBet: 0, folded: false, allIn: false, acted: false, lastAction: "", pos: "" },
           { id: 3, name: AI_PROFILES[2].name, isHuman: false, profile: AI_PROFILES[2], chips: room.aiStack, hand: [], roundBet: 0, totalBet: 0, folded: false, allIn: false, acted: false, lastAction: "", pos: "" }
         ];
 
         game = {
-          players,
-          deck: [],
-          community: [],
-          pot: 0,
-          stage: "preflop", // preflop, flop, turn, river, showdown
-          currentBet: 0,
-          lastRaise: room.bb,
-          raiseCount: 0,
-          turnIdx: 0,
-          handOver: false,
-          winners: []
+          players, deck: [], community: [], pot: 0, stage: "preflop",
+          currentBet: 0, lastRaise: room.bb, raiseCount: 0,
+          turnIdx: 0, handOver: false, winners: []
         };
 
         startNewHand();
@@ -1320,17 +1653,21 @@
       function startNewHand() {
         clearTimeout(aiTimer);
         const players = game.players;
+        const n = players.length;
 
-        // Sync human chips and refill busted AI
-        players[0].chips = userGold;
-        if (userGold < currentRoom.bb) {
-          showToast("칩이 부족해 로비로 이동합니다");
-          renderLobby();
-          return;
-        }
-        for (let i = 1; i < 4; i++) {
-          if (players[i].chips < currentRoom.bb * 2) {
-            players[i].chips = currentRoom.aiStack;
+        if (mode === "single") {
+          players[0].chips = userGold;
+          if (userGold < currentRoom.bb) {
+            showToast("칩이 부족해 로비로 이동합니다");
+            renderLobby();
+            return;
+          }
+          for (let i = 1; i < n; i++) {
+            if (players[i].chips < currentRoom.bb * 2) players[i].chips = currentRoom.aiStack;
+          }
+        } else {
+          for (const p of players) {
+            if (p.chips < currentRoom.bb) p.chips = 10000000;
           }
         }
 
@@ -1353,27 +1690,23 @@
           p.pos = "";
         }
 
-        // Assign positions (4 players: D, SB, BB, UTG)
-        const sbIdx = (dealerIdx + 1) % 4;
-        const bbIdx = (dealerIdx + 2) % 4;
+        const sbIdx = n === 2 ? dealerIdx : (dealerIdx + 1) % n;
+        const bbIdx = (sbIdx + 1) % n;
         players[dealerIdx].pos = "D";
-        players[sbIdx].pos = "SB";
+        if (n > 2) players[sbIdx].pos = "SB";
         players[bbIdx].pos = "BB";
 
-        // Post Blinds
         postBlind(sbIdx, currentRoom.sb, "SB");
         postBlind(bbIdx, currentRoom.bb, "BB");
 
         game.currentBet = currentRoom.bb;
         game.lastRaise = currentRoom.bb;
-        game.turnIdx = (bbIdx + 1) % 4;
+        game.turnIdx = (bbIdx + 1) % n;
 
-        document.getElementById("nextHandBar").classList.remove("active");
-        document.getElementById("betControls").style.display = "grid";
-        document.getElementById("sliderBetBar").style.display = "flex";
         setStatus("새 판이 시작되었습니다!");
         playTone(520, 0.08, "triangle");
         renderTable();
+        broadcastGameState();
         processTurn();
       }
 
@@ -1386,13 +1719,14 @@
         game.pot += actual;
         p.lastAction = `${label} ${formatMoney(actual)}`;
         if (p.chips === 0) p.allIn = true;
-        if (p.isHuman) {
+        if (mode === "single" && idx === 0) {
           userGold = p.chips;
           lsSet("holdem_gold", userGold);
         }
       }
 
       function setStatus(msg) {
+        statusMessage = msg;
         document.getElementById("statusBanner").textContent = msg;
       }
 
@@ -1402,12 +1736,12 @@
           div.className = "card empty-slot";
           return div;
         }
-        if (opts.hidden) {
+        if (opts.hidden || card.s === "?") {
           div.className = `card back${opts.sm ? " sm" : ""}${opts.lg ? " lg" : ""}`;
           return div;
         }
         const isRed = card.s === "♥" || card.s === "◆";
-        div.className = `card ${isRed ? "red" : "black"}${opts.sm ? " sm" : ""}${opts.lg ? " lg" : ""}${opts.highlight ? " highlight-win" : ""}`;
+        div.className = `card ${isRed ? "red" : "black"}${opts.sm ? " sm" : ""}${opts.lg ? " lg" : ""}`;
         div.innerHTML = `<span class="card-rank">${rankStr(card.r)}</span><span class="card-suit">${card.s}</span>`;
         return div;
       }
@@ -1423,11 +1757,15 @@
         };
         document.getElementById("stagePill").textContent = stageLabels[game.stage] || game.stage;
         document.getElementById("potAmount").textContent = formatMoney(game.pot);
+        document.getElementById("statusBanner").textContent = statusMessage;
 
-        // Opponents
+        const n = game.players.length;
         const oppRow = document.getElementById("opponentsRow");
+        oppRow.style.gridTemplateColumns = `repeat(${Math.max(1, n - 1)}, 1fr)`;
         oppRow.innerHTML = "";
-        for (let i = 1; i < 4; i++) {
+
+        for (let offset = 1; offset < n; offset++) {
+          const i = (mySeatIdx + offset) % n;
           const p = game.players[i];
           const isTurn = !game.handOver && game.turnIdx === i;
           const isWinner = game.winners.some(w => w.id === p.id);
@@ -1439,7 +1777,7 @@
           if (p.lastAction.includes("다이")) actCls = "act-fold";
           else if (p.lastAction.includes("올인")) actCls = "act-allin";
           else if (p.lastAction.includes("콜")) actCls = "act-call";
-          else if (p.lastAction.includes("하프") || p.lastAction.includes("풀") || p.lastAction.includes("따당") || p.lastAction.includes("쿼터")) actCls = "act-raise";
+          else if (p.lastAction.includes("하프") || p.lastAction.includes("풀") || p.lastAction.includes("따당") || p.lastAction.includes("쿼터") || p.lastAction.includes("레이즈")) actCls = "act-raise";
 
           box.innerHTML = `
             <div class="seat-header">
@@ -1459,17 +1797,16 @@
           }
         }
 
-        // Community cards
         const commEl = document.getElementById("communityCards");
         commEl.innerHTML = "";
         for (let i = 0; i < 5; i++) {
           commEl.appendChild(renderCardEl(game.community[i] || null));
         }
 
-        // My cards & info
-        const me = game.players[0];
+        const me = game.players[mySeatIdx];
         const myPanel = document.getElementById("playerPanel");
-        myPanel.classList.toggle("turn-active", !game.handOver && game.turnIdx === 0);
+        myPanel.classList.toggle("turn-active", !game.handOver && game.turnIdx === mySeatIdx);
+        document.getElementById("myNameLabel").textContent = me.name;
 
         const myCardsEl = document.getElementById("myCards");
         myCardsEl.innerHTML = "";
@@ -1485,11 +1822,32 @@
         document.getElementById("myChips").textContent = formatMoney(me.chips);
         document.getElementById("myRoundBet").textContent = `베팅: ${formatMoney(me.roundBet)}`;
 
+        const nextBar = document.getElementById("nextHandBar");
+        const betCtrls = document.getElementById("betControls");
+        const sliderBar = document.getElementById("sliderBetBar");
+        if (game.handOver) {
+          betCtrls.style.display = "none";
+          sliderBar.style.display = "none";
+          nextBar.classList.add("active");
+          const btnNext = document.getElementById("btnNextHand");
+          if (mode === "multi-client") {
+            btnNext.disabled = true;
+            btnNext.textContent = "방장이 다음 판을 준비 중...";
+          } else {
+            btnNext.disabled = false;
+            btnNext.textContent = "다음 판 시작";
+          }
+        } else {
+          betCtrls.style.display = "grid";
+          sliderBar.style.display = "flex";
+          nextBar.classList.remove("active");
+        }
+
         updateBetButtons();
       }
 
       function calcBetAmounts() {
-        const me = game.players[0];
+        const me = game.players[mySeatIdx];
         const toCall = Math.max(0, game.currentBet - me.roundBet);
         const potAfterCall = game.pot + toCall;
         const canRaise = game.raiseCount < 4;
@@ -1511,8 +1869,8 @@
       }
 
       function updateBetButtons() {
-        const me = game.players[0];
-        const myTurn = !game.handOver && game.turnIdx === 0 && !me.folded && !me.allIn;
+        const me = game.players[mySeatIdx];
+        const myTurn = !game.handOver && game.turnIdx === mySeatIdx && !me.folded && !me.allIn;
         const amts = calcBetAmounts();
 
         document.getElementById("amtCall").textContent = formatMoney(Math.min(me.chips, amts.toCall));
@@ -1525,20 +1883,14 @@
         const btns = document.querySelectorAll("#betControls .bet-btn");
         btns.forEach(btn => {
           const act = btn.dataset.action;
-          if (!myTurn) {
-            btn.disabled = true;
-            return;
-          }
+          if (!myTurn) { btn.disabled = true; return; }
           if (act === "fold") btn.disabled = false;
           else if (act === "check") btn.disabled = amts.toCall > 0;
           else if (act === "call") btn.disabled = amts.toCall === 0;
           else if (act === "allin") btn.disabled = me.chips <= 0;
-          else {
-            btn.disabled = !amts.canRaise || me.chips <= amts.toCall;
-          }
+          else btn.disabled = !amts.canRaise || me.chips <= amts.toCall;
         });
 
-        // Update custom drag slider
         const sliderBar = document.getElementById("sliderBetBar");
         const rangeEl = document.getElementById("betRange");
         const sliderBtn = document.getElementById("btnSliderBet");
@@ -1557,9 +1909,7 @@
           const curVal = Number(rangeEl.value);
           sliderBtn.textContent = curVal >= maxBet ? `올인 ${formatMoney(maxBet)}` : `${formatMoney(curVal)} 베팅`;
         } else {
-          rangeEl.min = 0;
-          rangeEl.max = 100;
-          rangeEl.value = 0;
+          rangeEl.min = 0; rangeEl.max = 100; rangeEl.value = 0;
           sliderBtn.textContent = "베팅";
         }
       }
@@ -1576,12 +1926,23 @@
       }
 
       function findNextActiveIdx(fromIdx) {
-        for (let step = 1; step <= 4; step++) {
-          const idx = (fromIdx + step) % 4;
+        const n = game.players.length;
+        for (let step = 1; step <= n; step++) {
+          const idx = (fromIdx + step) % n;
           const p = game.players[idx];
           if (!p.folded && !p.allIn) return idx;
         }
         return -1;
+      }
+
+      function handleActionDispatch(playerIdx, action, addAmount) {
+        if (mode === "multi-client") {
+          if (hostConn && hostConn.open) {
+            hostConn.send({ type: "action", action, amount: addAmount });
+          }
+          return;
+        }
+        applyAction(playerIdx, action, addAmount);
       }
 
       function applyAction(playerIdx, action, addAmount) {
@@ -1608,7 +1969,6 @@
           if (p.chips === 0) p.allIn = true;
           playTone(480, 0.07, "triangle");
         } else {
-          // Raise / All-in
           const pay = Math.min(p.chips, addAmount);
           p.chips -= pay;
           p.roundBet += pay;
@@ -1620,11 +1980,8 @@
             game.lastRaise = p.roundBet - game.currentBet;
             game.currentBet = p.roundBet;
             game.raiseCount++;
-            // Others need to act again
             for (const other of game.players) {
-              if (other.id !== p.id && !other.folded && !other.allIn) {
-                other.acted = false;
-              }
+              if (other.id !== p.id && !other.folded && !other.allIn) other.acted = false;
             }
           }
           if (p.chips === 0) {
@@ -1637,12 +1994,13 @@
           playTone(620, 0.1, "triangle");
         }
 
-        if (p.isHuman) {
+        if (mode === "single" && playerIdx === 0) {
           userGold = p.chips;
           lsSet("holdem_gold", userGold);
         }
 
         renderTable();
+        broadcastGameState();
         advanceAfterAction();
       }
 
@@ -1652,12 +2010,10 @@
           finishByFold(alive[0]);
           return;
         }
-
         if (isBettingRoundComplete()) {
           nextStage();
           return;
         }
-
         const nextIdx = findNextActiveIdx(game.turnIdx);
         if (nextIdx === -1) {
           nextStage();
@@ -1665,6 +2021,7 @@
         }
         game.turnIdx = nextIdx;
         renderTable();
+        broadcastGameState();
         processTurn();
       }
 
@@ -1697,16 +2054,17 @@
 
         playTone(540, 0.09, "triangle");
 
-        // If fewer than 2 players can still bet, auto-run to showdown
         const canBetCount = game.players.filter(p => !p.folded && !p.allIn).length;
         if (canBetCount < 2) {
           renderTable();
-          aiTimer = setTimeout(() => nextStage(), 700);
+          broadcastGameState();
+          aiTimer = setTimeout(() => nextStage(), 750);
           return;
         }
 
         game.turnIdx = findNextActiveIdx(dealerIdx);
         renderTable();
+        broadcastGameState();
         processTurn();
       }
 
@@ -1714,15 +2072,17 @@
         game.handOver = true;
         game.winners = [winner];
         winner.chips += game.pot;
-        if (winner.isHuman) {
-          userGold = winner.chips;
-          userWins++;
-          lsSet("holdem_gold", userGold);
-          lsSet("holdem_wins", userWins);
-          playTone(760, 0.2, "triangle");
-        } else {
-          userLosses++;
-          lsSet("holdem_losses", userLosses);
+        if (mode === "single") {
+          if (winner.isHuman) {
+            userGold = winner.chips;
+            userWins++;
+            lsSet("holdem_gold", userGold);
+            lsSet("holdem_wins", userWins);
+            playTone(760, 0.2, "triangle");
+          } else {
+            userLosses++;
+            lsSet("holdem_losses", userLosses);
+          }
         }
         setStatus(`${winner.name} 승리! (기권승 · ${formatMoney(game.pot)} 획득)`);
         endHandUI();
@@ -1751,29 +2111,23 @@
         const share = Math.floor(game.pot / winners.length);
         for (const w of winners) {
           w.chips += share;
-          if (w.isHuman) {
+          if (mode === "single" && w.isHuman) {
             userGold = w.chips;
             lsSet("holdem_gold", userGold);
           }
         }
 
-        const human = game.players[0];
-        if (!human.folded && human.evalRes && human.evalRes.score > userBestScore) {
-          userBestScore = human.evalRes.score;
-          userBestHand = human.evalRes.label;
-          lsSet("holdem_best_score", userBestScore);
-          lsSet("holdem_best_hand", userBestHand);
-        }
-
-        const humanWon = winners.some(w => w.isHuman);
-        if (humanWon) {
-          userWins++;
-          lsSet("holdem_wins", userWins);
-          playTone(880, 0.25, "triangle");
-        } else {
-          userLosses++;
-          lsSet("holdem_losses", userLosses);
-          playTone(260, 0.2, "sine");
+        if (mode === "single") {
+          const human = game.players[0];
+          if (!human.folded && human.evalRes && human.evalRes.score > userBestScore) {
+            userBestScore = human.evalRes.score;
+            userBestHand = human.evalRes.label;
+            lsSet("holdem_best_score", userBestScore);
+            lsSet("holdem_best_hand", userBestHand);
+          }
+          const humanWon = winners.some(w => w.isHuman);
+          if (humanWon) { userWins++; lsSet("holdem_wins", userWins); playTone(880, 0.25, "triangle"); }
+          else { userLosses++; lsSet("holdem_losses", userLosses); playTone(260, 0.2, "sine"); }
         }
 
         const names = winners.map(w => w.name).join(", ");
@@ -1782,22 +2136,22 @@
       }
 
       function endHandUI() {
-        dealerIdx = (dealerIdx + 1) % 4;
-        document.getElementById("betControls").style.display = "none";
-        document.getElementById("sliderBetBar").style.display = "none";
-        document.getElementById("nextHandBar").classList.add("active");
+        dealerIdx = (dealerIdx + 1) % game.players.length;
         renderTable();
+        broadcastGameState();
       }
 
       function processTurn() {
         if (game.handOver) return;
         const p = game.players[game.turnIdx];
         if (p.isHuman) {
-          setStatus("내 차례입니다. 베팅을 선택하세요!");
-          updateBetButtons();
+          setStatus(`${p.name}님의 차례입니다!`);
+          renderTable();
+          broadcastGameState();
           return;
         }
         setStatus(`${p.name} 생각 중...`);
+        renderTable();
         aiTimer = setTimeout(() => runAiTurn(p), 550);
       }
 
@@ -1805,7 +2159,7 @@
         if (game.handOver) return;
         const toCall = Math.max(0, game.currentBet - p.roundBet);
         const evalRes = evaluateBestHand([...p.hand, ...game.community]);
-        const strength = evalRes.cat; // 0..9
+        const strength = evalRes.cat;
         const rand = Math.random();
         const aggro = p.profile.aggro;
         const canRaise = game.raiseCount < 4 && p.chips > toCall;
@@ -1820,7 +2174,6 @@
           return;
         }
 
-        // Facing a bet
         const potOdds = toCall / Math.max(1, game.pot + toCall);
         const highCardMax = Math.max(p.hand[0].r, p.hand[1].r);
 
@@ -1838,7 +2191,7 @@
 
       /* ===================== EVENTS ===================== */
       function openAllinModal() {
-        const me = game.players[0];
+        const me = game.players[mySeatIdx];
         document.getElementById("allinConfirmAmt").textContent = formatMoney(me.chips);
         document.getElementById("allinModal").classList.add("open");
       }
@@ -1848,28 +2201,25 @@
       }
 
       document.getElementById("betRange").addEventListener("input", (e) => {
-        if (!game || game.handOver || game.turnIdx !== 0) return;
-        const me = game.players[0];
+        if (!game || game.handOver || game.turnIdx !== mySeatIdx) return;
+        const me = game.players[mySeatIdx];
         const val = Number(e.target.value);
         const btn = document.getElementById("btnSliderBet");
         btn.textContent = val >= me.chips ? `올인 ${formatMoney(me.chips)}` : `${formatMoney(val)} 베팅`;
       });
 
       document.getElementById("btnSliderBet").addEventListener("click", () => {
-        if (!game || game.handOver || game.turnIdx !== 0) return;
-        const me = game.players[0];
+        if (!game || game.handOver || game.turnIdx !== mySeatIdx) return;
+        const me = game.players[mySeatIdx];
         const val = Number(document.getElementById("betRange").value);
-        if (val >= me.chips) {
-          openAllinModal();
-        } else {
-          applyAction(0, "custom", val);
-        }
+        if (val >= me.chips) openAllinModal();
+        else handleActionDispatch(mySeatIdx, "custom", val);
       });
 
       document.getElementById("btnConfirmAllin").addEventListener("click", () => {
         closeAllinModal();
-        if (!game || game.handOver || game.turnIdx !== 0) return;
-        applyAction(0, "allin", game.players[0].chips);
+        if (!game || game.handOver || game.turnIdx !== mySeatIdx) return;
+        handleActionDispatch(mySeatIdx, "allin", game.players[mySeatIdx].chips);
       });
       document.getElementById("btnCancelAllin").addEventListener("click", closeAllinModal);
       document.getElementById("btnCancelAllinTop").addEventListener("click", closeAllinModal);
@@ -1879,29 +2229,40 @@
 
       document.querySelectorAll("#betControls .bet-btn").forEach(btn => {
         btn.addEventListener("click", () => {
-          if (!game || game.handOver || game.turnIdx !== 0) return;
+          if (!game || game.handOver || game.turnIdx !== mySeatIdx) return;
           const act = btn.dataset.action;
           const amts = calcBetAmounts();
-          if (act === "fold") applyAction(0, "fold", 0);
-          else if (act === "check") applyAction(0, "check", 0);
-          else if (act === "call") applyAction(0, "call", amts.toCall);
-          else if (act === "quarter") applyAction(0, "quarter", amts.quarter);
-          else if (act === "half") applyAction(0, "half", amts.half);
-          else if (act === "full") applyAction(0, "full", amts.full);
-          else if (act === "ddadang") applyAction(0, "ddadang", amts.ddadang);
+          if (act === "fold") handleActionDispatch(mySeatIdx, "fold", 0);
+          else if (act === "check") handleActionDispatch(mySeatIdx, "check", 0);
+          else if (act === "call") handleActionDispatch(mySeatIdx, "call", amts.toCall);
+          else if (act === "quarter") handleActionDispatch(mySeatIdx, "quarter", amts.quarter);
+          else if (act === "half") handleActionDispatch(mySeatIdx, "half", amts.half);
+          else if (act === "full") handleActionDispatch(mySeatIdx, "full", amts.full);
+          else if (act === "ddadang") handleActionDispatch(mySeatIdx, "ddadang", amts.ddadang);
           else if (act === "allin") openAllinModal();
         });
       });
 
-      document.getElementById("btnNextHand").addEventListener("click", startNewHand);
-      document.getElementById("btnBackLobby").addEventListener("click", () => {
-        clearTimeout(aiTimer);
-        renderLobby();
+      document.getElementById("btnCreateRoom").addEventListener("click", createMultiplayerRoom);
+      document.getElementById("btnJoinRoom").addEventListener("click", () => joinMultiplayerRoom());
+      document.getElementById("btnStartMulti").addEventListener("click", startMultiplayerGame);
+      document.getElementById("btnLeaveWait").addEventListener("click", renderLobby);
+      document.getElementById("btnCopyCode").addEventListener("click", () => {
+        if (navigator.clipboard) navigator.clipboard.writeText(roomCode).catch(() => {});
+        showToast(`방 코드(${roomCode}) 복사됨!`);
       });
-      document.getElementById("btnExitRoom").addEventListener("click", () => {
-        clearTimeout(aiTimer);
-        renderLobby();
+      document.getElementById("btnCopyLink").addEventListener("click", () => {
+        const url = `${location.origin}${location.pathname}?room=${roomCode}`;
+        if (navigator.clipboard) navigator.clipboard.writeText(url).catch(() => {});
+        showToast("초대 링크가 복사되었습니다!");
       });
+
+      document.getElementById("btnNextHand").addEventListener("click", () => {
+        if (mode === "multi-client") return;
+        startNewHand();
+      });
+      document.getElementById("btnBackLobby").addEventListener("click", renderLobby);
+      document.getElementById("btnExitRoom").addEventListener("click", renderLobby);
       document.getElementById("btnRefill").addEventListener("click", () => {
         userGold = 10000000;
         lsSet("holdem_gold", userGold);
@@ -1924,6 +2285,14 @@
       });
 
       renderLobby();
+
+      // Auto-fill ?room=XXXXXX from invite link
+      const params = new URLSearchParams(location.search);
+      const invitedRoom = params.get("room");
+      if (invitedRoom) {
+        document.getElementById("mpJoinCode").value = invitedRoom.toUpperCase().slice(0, 6);
+        showToast(`초대된 방 코드(${invitedRoom.toUpperCase()})가 입력되었습니다. 입장하기를 누르세요!`);
+      }
     })();
   </script>
 </body>
