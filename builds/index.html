@@ -482,6 +482,32 @@
       background: var(--gold);
       color: #161105;
     }
+    .res-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .res-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1px solid var(--border-soft);
+      background: var(--card2);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .res-btn svg { width: 13px; height: 13px; }
+    .res-btn.active {
+      background: rgba(245, 197, 66, 0.16);
+      color: var(--gold);
+      border-color: var(--gold);
+    }
 
     .tip-box {
       background: rgba(245, 197, 66, 0.08);
@@ -582,6 +608,15 @@
     let curArtIdx = 0;
     let curWepIdx = 0;
     let curTier = "mid";
+    let curResonances = [];
+
+    const RESONANCES = [
+      { id: "불", label: "불 공명 (공+25%)", desc: "불 공명 공+25%" },
+      { id: "물", label: "물 공명 (HP+25%)", desc: "물 공명 HP+25%" },
+      { id: "얼음", label: "얼음 공명 (치확+15%)", desc: "얼음 공명 치확+15% 반영" },
+      { id: "풀", label: "풀 공명 (원마+50~100)", desc: "풀 공명 원마+80 반영" },
+      { id: "번개", label: "번개 공명 (원충 여유)", desc: "번개 공명 원충 -10% 여유" },
+    ];
 
     function classifyBuildLabel(b, idx, total) {
       const role = b.role || "기본";
@@ -638,6 +673,16 @@
 
       // Adjust target numbers
       const isEnd = curTier === "end";
+      const hasPyroRes = curResonances.includes("불");
+      const hasHydroRes = curResonances.includes("물");
+      const hasCryoRes = curResonances.includes("얼음");
+      const hasDendroRes = curResonances.includes("풀");
+      const hasElectroRes = curResonances.includes("번개");
+
+      for (const r of RESONANCES) {
+        if (curResonances.includes(r.id)) notes.push(r.desc);
+      }
+
       const adjusted = baseTargets.map(t => {
         const lbl = t.label || "";
         let val = t.value || "";
@@ -648,8 +693,12 @@
             if (!notes.includes("4성·3성 무기 기준 공격력 하향 조정")) notes.push("4성·3성 무기 기준 공격력 하향 조정");
           }
           if (isEnd) val = shiftNumberInStr(val, 200);
+          if (hasPyroRes) val = shiftNumberInStr(val, 220);
         }
-        if (lbl === "HP" && isEnd) val = shiftNumberInStr(val, 3000);
+        if (lbl === "HP") {
+          if (isEnd) val = shiftNumberInStr(val, 3000);
+          if (hasHydroRes) val = shiftNumberInStr(val, 3800);
+        }
         if (lbl === "방어력" && isEnd) val = shiftNumberInStr(val, 250);
         if (lbl === "원소 마스터리") {
           if (isEM) {
@@ -657,10 +706,14 @@
             notes.push("원마 무기 기준 +120 반영");
           }
           if (isEnd) val = shiftNumberInStr(val, 80);
+          if (hasDendroRes) val = shiftNumberInStr(val, 80);
         }
-        if (lbl === "원소 충전" && isER) {
-          val = shiftNumberInStr(val, 20);
-          notes.push("원충 무기 기준 +20% 여유");
+        if (lbl === "원소 충전") {
+          if (isER) {
+            val = shiftNumberInStr(val, 20);
+            notes.push("원충 무기 기준 +20% 여유");
+          }
+          if (hasElectroRes) val = shiftNumberInStr(val, -10);
         }
         if (lbl.includes("치명")) {
           if (isCR) val = val.replace(/치확\s*(\d+)/, (_, n) => `치확 ${Math.min(85, parseInt(n, 10) + 5)}`);
@@ -668,6 +721,9 @@
           if (isEnd) {
             val = val.replace(/치확\s*(\d+)/, (_, n) => `치확 ${Math.min(90, parseInt(n, 10) + 8)}`);
             val = val.replace(/치피\s*(\d+)/, (_, n) => `치피 ${parseInt(n, 10) + 25}`);
+          }
+          if (hasCryoRes) {
+            val = val.replace(/치확\s*(\d+)/, (_, n) => `치확 ${Math.max(15, parseInt(n, 10) - 15)}`);
           }
           if (isCR) val += " · 치피 왕관";
           else if (isCD) val += " · 치확 왕관";
@@ -811,6 +867,14 @@
           <button type="button" class="tier-btn ${curTier === "end" ? "active" : ""}" data-tier="end">종결 수치</button>
         </div>
 
+        <div class="res-bar" id="resBar">
+          ${RESONANCES.map(r => `
+            <button type="button" class="res-btn ${curResonances.includes(r.id) ? "active" : ""}" data-res="${r.id}">
+              ${ELEM_SVG[r.id] || ""}<span>${r.label}</span>
+            </button>
+          `).join("")}
+        </div>
+
         <div class="combo-banner">
           ⚙️ ${curTier === "mid" ? "준종결" : "종결"} 기준: ${selArt || "기본 성유물"} + ${selWep || "기본 무기"}
           ${dyn.noteText ? `<div style="color:#dbe3ef;font-weight:500;margin-top:2px;">${dyn.noteText}</div>` : ""}
@@ -868,6 +932,18 @@
       panel.querySelectorAll(".tier-btn").forEach(btn => {
         btn.addEventListener("click", () => {
           curTier = btn.dataset.tier;
+          renderDetail();
+        });
+      });
+
+      panel.querySelectorAll("#resBar .res-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.res;
+          if (curResonances.includes(id)) {
+            curResonances = curResonances.filter(x => x !== id);
+          } else {
+            curResonances = [...curResonances, id].slice(-2);
+          }
           renderDetail();
         });
       });
