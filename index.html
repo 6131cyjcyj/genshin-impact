@@ -971,6 +971,14 @@
         </div>
       </div>
 
+      <div class="section-title">쿠폰 등록</div>
+      <section class="multi-card" style="border-color: rgba(245, 197, 66, 0.45); background: linear-gradient(145deg, rgba(64, 48, 12, 0.45), rgba(14, 24, 18, 0.9));">
+        <div class="multi-row">
+          <input type="text" class="text-input" id="couponInput" maxlength="20" placeholder="쿠폰 코드 입력 (대소문자 무관)" style="text-transform:uppercase; font-family:var(--font-mono);" />
+          <button class="primary-btn" id="btnRedeemCoupon" type="button" style="flex:0 0 auto; padding:9px 16px; font-size:13px;">쿠폰 사용</button>
+        </div>
+      </section>
+
       <div class="section-title">싱글플레이 (AI 대전)</div>
       <div class="room-grid" id="roomGrid"></div>
     </main>
@@ -1175,8 +1183,17 @@
       let userBestHand = lsGet("holdem_best_hand", "-");
       let userBestScore = parseInt(lsGet("holdem_best_score", "-1"), 10);
       let isMuted = lsGet("holdem_muted", "0") === "1";
-      let savedNick = lsGet("holdem_nick", "플레이어");
+      const COUPONS = {
+        "CHUNBAE1JO": { amount: 1000000000000, label: "1조 칩" }
+      };
 
+      let usedCoupons = [];
+      try {
+        usedCoupons = JSON.parse(lsGet("holdem_used_coupons", "[]"));
+        if (!Array.isArray(usedCoupons)) usedCoupons = [];
+      } catch (e) { usedCoupons = []; }
+
+      let savedNick = lsGet("holdem_nick", "플레이어");
       document.getElementById("mpNickname").value = savedNick;
 
       /* ===================== AUDIO ===================== */
@@ -1201,6 +1218,11 @@
       }
 
       function formatMoney(n) {
+        if (n >= 1000000000000) {
+          const jo = Math.floor(n / 1000000000000);
+          const eok = Math.floor((n % 1000000000000) / 100000000);
+          return eok > 0 ? `${jo.toLocaleString()}조 ${eok.toLocaleString()}억` : `${jo.toLocaleString()}조`;
+        }
         if (n >= 100000000) {
           const eok = Math.floor(n / 100000000);
           const man = Math.floor((n % 100000000) / 10000);
@@ -2269,6 +2291,31 @@
         userGold = 10000000;
         lsSet("holdem_gold", userGold);
         showToast("1,000만 칩이 무료 충전되었습니다!");
+        renderLobby();
+      });
+      document.getElementById("btnRedeemCoupon").addEventListener("click", () => {
+        const input = document.getElementById("couponInput");
+        const code = input.value.trim().toUpperCase();
+        if (!code) {
+          showToast("쿠폰 코드를 입력해 주세요.");
+          return;
+        }
+        const coupon = COUPONS[code];
+        if (!coupon) {
+          showToast("유효하지 않은 쿠폰 코드입니다.");
+          return;
+        }
+        if (usedCoupons.includes(code)) {
+          showToast("이미 사용한 쿠폰입니다.");
+          return;
+        }
+        usedCoupons.push(code);
+        lsSet("holdem_used_coupons", JSON.stringify(usedCoupons));
+        userGold += coupon.amount;
+        lsSet("holdem_gold", userGold);
+        input.value = "";
+        playTone(880, 0.2, "triangle");
+        showToast(`🎉 쿠폰 적용 완료! ${coupon.label}이 지급되었습니다!`);
         renderLobby();
       });
       document.getElementById("btnSound").addEventListener("click", () => {
