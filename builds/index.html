@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>원신 전체 캐릭터 세팅 도감</title>
+  <style>
+    :root {
+      --bg: #0e131d;
+      --card: #171f2f;
+      --card2: #1f293d;
+      --border: rgba(212, 175, 55, 0.25);
+      --border-soft: rgba(255, 255, 255, 0.08);
+      --gold: #f5c542;
+      --purple: #b88cff;
+      --text: #f3f5f8;
+      --muted: #98a4ba;
+      --cryo: #7dd3fc;
+      --pyro: #f87171;
+      --hydro: #60a5fa;
+      --electro: #c084fc;
+      --dendro: #4ade80;
+      --anemo: #5eead4;
+      --geo: #fbbf24;
+      --ok: #34d399;
+      --font-sans: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, monospace;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at top center, #1a2438 0%, var(--bg) 55%);
+      color: var(--text);
+      font-family: var(--font-sans);
+      min-height: 100%;
+      overflow-x: hidden;
+    }
+
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 14px 12px calc(32px + env(safe-area-inset-bottom));
+    }
+
+    .header {
+      background: linear-gradient(135deg, rgba(245, 197, 66, 0.14), rgba(23, 31, 47, 0.94));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 800;
+      background: var(--gold);
+      color: #161105;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .header h1 {
+      margin: 8px 0 4px;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .header p {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .search-box {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 10px 13px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+      margin-bottom: 10px;
+    }
+    .search-box:focus { border-color: var(--gold); }
+
+    .elem-filters {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 8px;
+      scrollbar-width: none;
+    }
+    .sort-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .sort-row::-webkit-scrollbar { display: none; }
+    .sort-label {
+      flex: 0 0 auto;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-right: 2px;
+    }
+    .sort-btn {
+      flex: 0 0 auto;
+      border: 1px solid var(--border-soft);
+      background: rgba(14, 19, 29, 0.75);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .sort-btn.active {
+      background: var(--gold);
+      color: #161105;
+      border-color: var(--gold);
+    }
+    .elem-filters::-webkit-scrollbar { display: none; }
+    .ef-btn {
+      flex: 0 0 auto;
+      border: 1px solid var(--border-soft);
+      background: var(--card);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .ef-btn.active {
+      background: rgba(245, 197, 66, 0.18);
+      color: var(--gold);
+      border-color: var(--gold);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    @media (min-width: 760px) {
+      .layout { grid-template-columns: 330px 1fr; align-items: start; }
+      .list-wrap { max-height: 75vh; overflow-y: auto; padding-right: 4px; }
+    }
+
+    .char-list {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+    @media (min-width: 520px) and (max-width: 759px) {
+      .char-list { grid-template-columns: repeat(4, 1fr); }
+    }
+    @media (min-width: 760px) {
+      .char-list { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .c-item {
+      background: var(--card);
+      border: 1px solid var(--border-soft);
+      border-radius: 13px;
+      padding: 8px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: 0.14s ease;
+      position: relative;
+      text-align: center;
+    }
+    .c-item.active {
+      border-color: var(--gold);
+      background: linear-gradient(180deg, rgba(245, 197, 66, 0.18), var(--card));
+      box-shadow: 0 0 0 1px rgba(245, 197, 66, 0.35);
+    }
+    .avatar-box {
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      overflow: hidden;
+      position: relative;
+      border: 1.5px solid rgba(255,255,255,0.14);
+      background: #222b3d;
+    }
+    .rarity-5 { background: linear-gradient(145deg, #8b5e1a, #d89b38); border-color: rgba(245, 197, 66, 0.65); }
+    .rarity-4 { background: linear-gradient(145deg, #4b3878, #8364c4); border-color: rgba(184, 140, 255, 0.55); }
+    .avatar-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .elem-svg {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      vertical-align: middle;
+      flex: 0 0 auto;
+    }
+    .elem-svg svg {
+      width: 15px;
+      height: 15px;
+      display: block;
+    }
+    .c-elem-badge {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      line-height: 1;
+      background: rgba(14, 19, 29, 0.88);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 999px;
+      padding: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .c-elem-badge svg {
+      width: 13px;
+      height: 13px;
+    }
+    .c-name {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+    .done-dot {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ok);
+      display: none;
+    }
+    .c-item.done .done-dot { display: block; }
+
+    /* Detail Panel */
+    .detail {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 15px;
+    }
+    .detail-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .detail-title {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .detail-avatar {
+      width: 58px;
+      height: 58px;
+      border-radius: 14px;
+      overflow: hidden;
+      flex: 0 0 auto;
+      border: 2px solid rgba(245, 197, 66, 0.55);
+    }
+    .detail-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .detail-title h2 {
+      margin: 0 0 3px;
+      font-size: 19px;
+      font-weight: 800;
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .role-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--card2);
+      color: #d7e0ec;
+    }
+    .done-btn {
+      border: 1px solid var(--border-soft);
+      background: var(--card2);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 11px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .done-btn.on {
+      background: rgba(52, 211, 153, 0.18);
+      color: var(--ok);
+      border-color: var(--ok);
+    }
+
+    .build-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      margin-bottom: 12px;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .build-tabs::-webkit-scrollbar { display: none; }
+    .b-tab {
+      flex: 0 0 auto;
+      border: 1px solid var(--border-soft);
+      background: var(--card2);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .b-tab.active {
+      background: var(--gold);
+      color: #161105;
+      border-color: var(--gold);
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    @media (min-width: 480px) {
+      .stat-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .stat-card {
+      background: var(--card2);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 9px 8px;
+      text-align: center;
+    }
+    .stat-label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+    .stat-val {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--gold);
+      word-break: keep-all;
+    }
+
+    .sec {
+      border-top: 1px solid var(--border-soft);
+      padding-top: 11px;
+      margin-top: 11px;
+    }
+    .sec-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #e8edf5;
+      margin-bottom: 7px;
+    }
+
+    .opt-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+    .opt-box {
+      background: rgba(14, 19, 29, 0.7);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+    .opt-k { font-size: 10.5px; color: var(--muted); margin-bottom: 3px; }
+    .opt-v { font-size: 12px; font-weight: 700; color: #f1f5f9; white-space: pre-line; }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chip {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--card2);
+      border: 1px solid var(--border-soft);
+      color: #dbe3ef;
+      cursor: pointer;
+      font-family: inherit;
+      transition: 0.14s ease;
+    }
+    .chip.top {
+      border-color: rgba(245, 197, 66, 0.35);
+      color: #f8e49c;
+    }
+    .chip.selected {
+      background: var(--gold);
+      color: #161105;
+      border-color: var(--gold);
+      font-weight: 800;
+      box-shadow: 0 0 0 1px rgba(245, 197, 66, 0.45);
+    }
+    .combo-banner {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--gold);
+      background: rgba(245, 197, 66, 0.1);
+      border: 1px solid rgba(245, 197, 66, 0.25);
+      border-radius: 9px;
+      padding: 6px 10px;
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+
+    .tip-box {
+      background: rgba(245, 197, 66, 0.08);
+      border: 1px solid rgba(245, 197, 66, 0.25);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #e6ebf4;
+      margin-top: 12px;
+      white-space: pre-line;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="header">
+      <div class="header-top">
+        <span class="badge" id="totalBadge">✨ 전체 캐릭터 도감</span>
+        <span style="font-size:12px; color:var(--gold); font-weight:700;" id="doneCount">세팅 완료 0명</span>
+      </div>
+      <h1>원신 전체 캐릭터 세팅 도감</h1>
+      <p>원소별 필터와 검색으로 모든 캐릭터의 <strong>준종결·종결 목표 스펙, 성유물, 옵션, 무기, 특성</strong>을 바로 확인하세요.</p>
+    </header>
+
+    <div class="layout">
+      <div>
+        <input type="text" class="search-box" id="searchInput" placeholder="이름, 성유물, 무기 검색 (예: 로엔, 백술창...)" />
+        <div class="elem-filters" id="elemFilters">
+          <button class="ef-btn active" data-elem="all">전체</button>
+          <button class="ef-btn" data-elem="불"><span class="elem-svg" data-e="불"></span> 불</button>
+          <button class="ef-btn" data-elem="물"><span class="elem-svg" data-e="물"></span> 물</button>
+          <button class="ef-btn" data-elem="얼음"><span class="elem-svg" data-e="얼음"></span> 얼음</button>
+          <button class="ef-btn" data-elem="번개"><span class="elem-svg" data-e="번개"></span> 번개</button>
+          <button class="ef-btn" data-elem="풀"><span class="elem-svg" data-e="풀"></span> 풀</button>
+          <button class="ef-btn" data-elem="바람"><span class="elem-svg" data-e="바람"></span> 바람</button>
+          <button class="ef-btn" data-elem="바위"><span class="elem-svg" data-e="바위"></span> 바위</button>
+        </div>
+        <div class="sort-row" id="sortRow">
+          <span class="sort-label">정렬</span>
+          <button class="sort-btn active" data-sort="newest">최신 출시순</button>
+          <button class="sort-btn" data-sort="oldest">구버전 출시순</button>
+          <button class="sort-btn" data-sort="element">원소순</button>
+          <button class="sort-btn" data-sort="name">이름순</button>
+        </div>
+        <div class="list-wrap">
+          <div class="char-list" id="charList"></div>
+        </div>
+      </div>
+
+      <div class="detail" id="detailPanel"></div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script>
+    const ELEM_SVG = {
+      "불": `<svg viewBox="0 0 24 24" fill="none"><path d="M12 2.2C14.8 5.6 18.6 9.1 18.6 14a6.6 6.6 0 1 1-13.2 0c0-3.2 1.8-6 3.7-8.2.3 1.7 1.2 2.9 2.3 3.4-.5-2.3.1-4.8.6-7Z" fill="#FF6B4A"/><path d="M12.2 11.2c1.4 1.6 2.5 3.1 2.5 5a2.7 2.7 0 1 1-5.4 0c0-1.5 1-2.8 2-3.8.2.8.6 1.3 1.1 1.6-.2-1-.1-1.9-.2-2.8Z" fill="#FFE0D6"/></svg>`,
+      "물": `<svg viewBox="0 0 24 24" fill="none"><path d="M12 2.5C12 2.5 5.5 10 5.5 15a6.5 6.5 0 1 0 13 0c0-5-6.5-12.5-6.5-12.5Z" fill="#4CC2F1"/><path d="M9.4 14.8a3.2 3.2 0 0 0 3.2 3.2c1.2 0 2.2-.6 2.8-1.5a4 4 0 0 1-4.6-4.4c-.9.7-1.4 1.7-1.4 2.7Z" fill="#D8F4FF"/></svg>`,
+      "얼음": `<svg viewBox="0 0 24 24" fill="none"><path d="M12 2v20M3.3 7l17.4 10M20.7 7L3.3 17" stroke="#9BE5FF" stroke-width="2" stroke-linecap="round"/><path d="M9.5 4.2L12 6.7l2.5-2.5M9.5 19.8L12 17.3l2.5 2.5M4.2 10.5L7.5 10l-.8-3.3M19.8 13.5L16.5 14l.8 3.3M4.2 13.5L7.5 14l-.8 3.3M19.8 10.5L16.5 10l.8-3.3" stroke="#9BE5FF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.2" fill="#E6F8FF"/></svg>`,
+      "번개": `<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#B68CFF" stroke-width="1.8" stroke-dasharray="18 5"/><path d="M13.8 4.8L8.2 12.6h4l-2 6.6 5.6-7.8h-4l2-6.6Z" fill="#C9A8FF"/></svg>`,
+      "풀": `<svg viewBox="0 0 24 24" fill="none"><path d="M12 20.5C7 17.5 4.5 13.3 4.5 8.8c0-2.6 2-4.6 4.4-4.6 1.5 0 2.5.8 3.1 1.8.6-1 1.6-1.8 3.1-1.8 2.4 0 4.4 2 4.4 4.6 0 4.5-2.5 8.7-7.5 11.7Z" fill="#9BE03A"/><path d="M12 8.2v8.8M12 12.6l3-2.4M12 14.2l-3-2.2" stroke="#182410" stroke-width="1.6" stroke-linecap="round"/></svg>`,
+      "바람": `<svg viewBox="0 0 24 24" fill="none"><path d="M12 4.2c3.5 0 6.2 2.2 6.2 5 0 1.6-.9 2.8-2.2 3.3 1.4.8 2.2 2.2 2 4-.3 2.5-2.8 4.1-6 4.1-3.3 0-5.8-1.7-6.2-4.2-.2-1.5.4-2.8 1.4-3.7-1.1-.8-1.6-2-1.4-3.5.3-2.8 2.9-5 6.2-5Z" stroke="#62E6B8" stroke-width="1.8"/><circle cx="12" cy="12" r="2.6" fill="#62E6B8"/><path d="M12 6.2c2.1 0 3.4 1.1 3.4 2.3M7.5 14.8c.5 1.8 2.2 2.9 4.5 2.9" stroke="#C8FFF0" stroke-width="1.5" stroke-linecap="round"/></svg>`,
+      "바위": `<svg viewBox="0 0 24 24" fill="none"><path d="M12 2.5L20.5 12 12 21.5 3.5 12 12 2.5Z" fill="#F3B83A"/><path d="M12 5.8L17.2 12 12 18.2 6.8 12 12 5.8Z" fill="#FFE7A3"/><path d="M12 8.8L14.6 12 12 15.2 9.4 12 12 8.8Z" fill="#F3B83A"/></svg>`
+    };
+    function elemIcon(e) { return `<span class="elem-svg">${ELEM_SVG[e] || ""}</span>`; }
+    const ELEM_ORDER = { "불": 1, "물": 2, "얼음": 3, "번개": 4, "풀": 5, "바람": 6, "바위": 7 };
+    const CHARS = window.GENSHIN_CHARS || [];
+    let curElem = "all";
+    let curSort = "newest";
+    let curQuery = "";
+    let curCharId = CHARS.find(c => c.name === "로엔")?.id || CHARS[0]?.id;
+    let curBuildIdx = 0;
+    let curArtIdx = 0;
+    let curWepIdx = 0;
+
+    const W_CRIT_RATE = ["재앙", "화박연", "붉은 달의 형상", "적색 사막의 지팡이", "결투의 창", "백술창", "늑대 송곳니", "반암결록", "이무기 검", "사풍 원서", "제사의 옥", "극지의 별", "천공의 날개", "타오르는 천 개의 태양", "판정", "갈대 바다의 등대", "청록의 사냥활", "사냥꾼의 길", "탄궁", "검은 침식", "하란 월백의 후츠", "고요히 샘솟는 빛", "바위산을 맴도는 노래"];
+    const W_CRIT_DMG = ["호마의 지팡이", "약수", "안개를 가르는 회광", "쇄석의 붉은 뿔", "음유시인의 악장", "카구라의 진의", "툴레이툴라의 기억", "영원히 샘솟는 법전", "서핑 타임", "최초의 대마술", "잎을 가르는 빛", "우라쿠의 미스기리", "비뢰의 고동", "붉은 깃 별독수리", "현금 흐름 감독", "창백한 섬광", "여명신검"];
+    const W_ER = ["예초의 번개", "페보니우스 검", "페보니우스 대검", "페보니우스 장창", "페보니우스 활", "페보니우스 비전", "제례검", "제례 대검", "제례활", "천공의 검", "천공의 마루", "천공의 긍지", "「어획」", "잿빛의 강 뱃사공", "종말 탄식의 노래", "부식의 검", "서풍 사냥활"];
+    const W_EM = ["떠오르는 천일 밤의 꿈", "별지기의 시선", "제례의 악장", "강철 벌침", "용학살창", "절현", "협만의 노래", "크시포스의 달빛", "마도 서론", "오래된 자유의 서약", "꽃 장식 대검", "빗물 베기", "수확의 갈고리", "방랑하는 저녁별"];
+    const W_LOW_ATK = ["결투의 창", "백술창", "흑술창", "이무기 검", "늑대 송곳니", "페보니우스 검", "페보니우스 대검", "페보니우스 장창", "페보니우스 활", "페보니우스 비전", "제례검", "제례 대검", "제례활", "제례의 악장", "「어획」", "강철 벌침", "아메노마 카게우치가타나", "황금 호박 프로토타입", "드래곤 슬레이어 영웅담", "마도 서론", "음유시인의 악장", "절현", "탄궁", "서리 숨결"];
+
+    function shiftNumberInStr(str, delta) {
+      return String(str).replace(/\d+/g, (m) => Math.max(0, parseInt(m, 10) + delta));
+    }
+
+    function computeDynamicSpec(b, artName, wepName) {
+      const baseTargets = (b.targets || []).map(t => ({ ...t }));
+      const mainStats = { ...(b.mainStats || {}) };
+      const notes = [];
+
+      const isCR = W_CRIT_RATE.includes(wepName);
+      const isCD = W_CRIT_DMG.includes(wepName);
+      const isER = W_ER.includes(wepName);
+      const isEM = W_EM.includes(wepName);
+      const isLowAtk = W_LOW_ATK.includes(wepName);
+
+      // Artifact crit cap hints
+      let artCritNote = "";
+      if (artName.includes("흑요석")) artCritNote = "흑요석 +40% (비전투 치확 60% 상한)";
+      else if (artName.includes("그림자 사냥꾼")) artCritNote = "그림자 +36% (비전투 치확 64% 상한)";
+      else if (artName.includes("얼음바람")) artCritNote = "얼음4셋 +20~40% (치확 낮추고 치피 몰빵)";
+      else if (artName.includes("바람이 시작되는 날")) artCritNote = "바람4셋 +20% (비전투 치확 80% 상한)";
+
+      if (artCritNote) notes.push(artCritNote);
+
+      // Adjust mainStats circlet/sands based on weapon
+      if (isCR && mainStats.circlet && mainStats.circlet.includes("치확")) {
+        mainStats.circlet = "치피 우선 (치확 무기)";
+      } else if (isCD && mainStats.circlet && mainStats.circlet.includes("치피")) {
+        mainStats.circlet = "치확 우선 (치피 무기)";
+      }
+      if (isER && mainStats.sands && mainStats.sands.includes("원충")) {
+        mainStats.sands = mainStats.sands.replace("원충", "공%/HP%/원마 가능");
+      }
+
+      // Adjust target numbers
+      const adjusted = baseTargets.map(t => {
+        const lbl = t.label || "";
+        let val = t.value || "";
+
+        if (lbl === "공격력" && isLowAtk) {
+          val = shiftNumberInStr(val, -250);
+          if (!notes.includes("4성·3성 무기 기준 공격력 하향 조정")) notes.push("4성·3성 무기 기준 공격력 하향 조정");
+        }
+        if (lbl === "원소 마스터리" && isEM) {
+          val = shiftNumberInStr(val, 120);
+          notes.push("원마 무기 기준 +120 반영");
+        }
+        if (lbl === "원소 충전" && isER) {
+          val = shiftNumberInStr(val, 20);
+          notes.push("원충 무기 기준 +20% 여유");
+        }
+        if (lbl.includes("치명") && (isCR || isCD)) {
+          if (isCR) val = val.replace(/치확\s*(\d+)/, (_, n) => `치확 ${Math.min(85, parseInt(n, 10) + 5)}`) + " · 치피 왕관 추천";
+          if (isCD) val = val.replace(/치피\s*(\d+)/, (_, n) => `치피 ${parseInt(n, 10) + 20}`) + " · 치확 왕관 추천";
+        }
+        return { label: lbl, value: val };
+      });
+
+      return { targets: adjusted, mainStats, noteText: notes.join(" · ") };
+    }
+
+    function parseVer(v) {
+      if (!v) return 0;
+      const parts = String(v).split(".");
+      return (parseInt(parts[0], 10) || 0) * 100 + (parseInt(parts[1], 10) || 0);
+    }
+
+    function isDone(id) {
+      try { return localStorage.getItem("build_done_" + id) === "1"; } catch (e) { return false; }
+    }
+    function toggleDone(id) {
+      try { localStorage.setItem("build_done_" + id, isDone(id) ? "0" : "1"); } catch (e) {}
+    }
+
+    function updateHeader() {
+      document.getElementById("totalBadge").textContent = `✨ 전체 ${CHARS.length}명 (v7.2)`;
+      const n = CHARS.filter(c => isDone(c.id)).length;
+      document.getElementById("doneCount").textContent = `세팅 완료 ${n}명`;
+    }
+
+    function renderList() {
+      const q = curQuery.toLowerCase();
+      const filtered = CHARS.filter(c => {
+        const matchElem = curElem === "all" || c.element === curElem;
+        if (!matchElem) return false;
+        if (!q) return true;
+        if (c.name.toLowerCase().includes(q) || c.region.toLowerCase().includes(q)) return true;
+        return c.builds.some(b =>
+          b.weapons.some(w => w.toLowerCase().includes(q)) ||
+          b.artifacts.some(a => a.toLowerCase().includes(q))
+        );
+      });
+
+      filtered.sort((a, b) => {
+        if (curSort === "newest") {
+          const dv = parseVer(b.version) - parseVer(a.version);
+          return dv !== 0 ? dv : a.name.localeCompare(b.name, "ko");
+        }
+        if (curSort === "oldest") {
+          const dv = parseVer(a.version) - parseVer(b.version);
+          return dv !== 0 ? dv : a.name.localeCompare(b.name, "ko");
+        }
+        if (curSort === "element") {
+          const de = (ELEM_ORDER[a.element] || 99) - (ELEM_ORDER[b.element] || 99);
+          if (de !== 0) return de;
+          if (b.rarity !== a.rarity) return b.rarity - a.rarity;
+          return a.name.localeCompare(b.name, "ko");
+        }
+        return a.name.localeCompare(b.name, "ko");
+      });
+
+      const el = document.getElementById("charList");
+      if (filtered.length === 0) {
+        el.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:24px; color:var(--muted); font-size:13px;">검색 결과가 없어요.</div>`;
+        return;
+      }
+
+      el.innerHTML = filtered.map(c => `
+        <button type="button" class="c-item ${c.id === curCharId ? "active" : ""} ${isDone(c.id) ? "done" : ""}" data-id="${c.id}">
+          <span class="c-elem-badge">${ELEM_SVG[c.element] || ""}</span>
+          <span class="done-dot"></span>
+          <div class="avatar-box rarity-${c.rarity}">
+            <img src="${c.icon}" alt="${c.name}" loading="lazy" />
+          </div>
+          <div class="c-name">${c.name}</div>
+          ${c.version ? `<div style="font-size:10px;color:var(--muted);font-family:var(--font-mono);">v${c.version}</div>` : ""}
+        </button>
+      `).join("");
+
+      el.querySelectorAll(".c-item").forEach(btn => {
+        btn.addEventListener("click", () => {
+          curCharId = btn.dataset.id;
+          curBuildIdx = 0;
+          curArtIdx = 0;
+          curWepIdx = 0;
+          renderList();
+          renderDetail();
+          if (window.innerWidth < 760) {
+            document.getElementById("detailPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        });
+      });
+    }
+
+    function renderDetail() {
+      const c = CHARS.find(x => x.id === curCharId) || CHARS[0];
+      if (!c) return;
+      const builds = c.builds && c.builds.length ? c.builds : [{ role: "기본", weapons: [], artifacts: [], mainStats: {}, targets: [], notes: "" }];
+      const b = builds[curBuildIdx] || builds[0];
+      const arts = b.artifacts || [];
+      const weps = b.weapons || [];
+      if (curArtIdx >= arts.length) curArtIdx = 0;
+      if (curWepIdx >= weps.length) curWepIdx = 0;
+      const selArt = arts[curArtIdx] || "";
+      const selWep = weps[curWepIdx] || "";
+      const dyn = computeDynamicSpec(b, selArt, selWep);
+      const done = isDone(c.id);
+
+      const panel = document.getElementById("detailPanel");
+      panel.innerHTML = `
+        <div class="detail-head">
+          <div class="detail-title">
+            <div class="detail-avatar rarity-${c.rarity}">
+              <img src="${c.icon}" alt="${c.name}" />
+            </div>
+            <div>
+              <h2>${c.name}</h2>
+              <div class="meta-row">
+                <span class="role-pill">${elemIcon(c.element)} ${c.element} · ${c.rarity}★</span>
+                ${c.region ? `<span class="role-pill">${c.region}</span>` : ""}
+                ${c.asc ? `<span class="role-pill">돌파: ${c.asc}</span>` : ""}
+              </div>
+            </div>
+          </div>
+          <button type="button" class="done-btn ${done ? "on" : ""}" id="btnToggleDone">
+            ${done ? "✓ 세팅 완료" : "완료 표시"}
+          </button>
+        </div>
+
+        ${builds.length > 1 ? `
+          <div class="build-tabs">
+            ${builds.map((item, idx) => `
+              <button type="button" class="b-tab ${idx === curBuildIdx ? "active" : ""}" data-bidx="${idx}">
+                세팅 ${idx + 1} · ${item.role || "추천"}
+              </button>
+            `).join("")}
+          </div>
+        ` : `<div style="margin-bottom:10px;"><span class="chip top">역할: ${b.role || "기본"}</span></div>`}
+
+        <div class="combo-banner">
+          ⚙️ 선택 기준: ${selArt || "기본 성유물"} + ${selWep || "기본 무기"}
+          ${dyn.noteText ? `<div style="color:#dbe3ef;font-weight:500;margin-top:2px;">${dyn.noteText}</div>` : ""}
+        </div>
+
+        <div class="stat-grid">
+          ${dyn.targets.map(t => `
+            <div class="stat-card">
+              <div class="stat-label">${t.label}</div>
+              <div class="stat-val">${t.value}</div>
+            </div>
+          `).join("")}
+        </div>
+
+        <div class="sec">
+          <div class="sec-title">🏺 추천 성유물 (눌러서 선택) ${arts.length === 1 ? "· 압도적 1순위" : ""}</div>
+          <div class="chips" id="artChips">
+            ${arts.map((a, i) => `<button type="button" class="chip ${i === curArtIdx ? "selected" : (i === 0 ? "top" : "")}" data-aidx="${i}">${arts.length > 1 ? `${i + 1}순위 · ` : ""}${a}</button>`).join("")}
+          </div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-title">🎯 성유물 주옵션</div>
+          <div class="opt-grid">
+            <div class="opt-box"><div class="opt-k">시계</div><div class="opt-v">${dyn.mainStats.sands || "-"}</div></div>
+            <div class="opt-box"><div class="opt-k">성배</div><div class="opt-v">${dyn.mainStats.goblet || "-"}</div></div>
+            <div class="opt-box"><div class="opt-k">왕관</div><div class="opt-v">${dyn.mainStats.circlet || "-"}</div></div>
+          </div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-title">🗡️ 추천 무기 4종 (눌러서 선택)</div>
+          <div class="chips" id="wepChips">
+            ${weps.map((w, i) => `<button type="button" class="chip ${i === curWepIdx ? "selected" : (i === 0 ? "top" : "")}" data-widx="${i}">${i + 1}순위 · ${w}</button>`).join("")}
+          </div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-title">📖 추천 특성 (평타 / E / Q) ${b.burstCost ? `· 원폭 에너지 ${b.burstCost}` : ""}</div>
+          <div class="chips">
+            <span class="chip top">${c.skills || "-"}</span>
+          </div>
+        </div>
+
+        ${b.notes ? `<div class="tip-box">💡 <strong>육성 참고:</strong>\n${b.notes}</div>` : ""}
+      `;
+
+      document.getElementById("btnToggleDone").addEventListener("click", () => {
+        toggleDone(c.id);
+        updateHeader();
+        renderList();
+        renderDetail();
+      });
+
+      panel.querySelectorAll(".b-tab").forEach(btn => {
+        btn.addEventListener("click", () => {
+          curBuildIdx = Number(btn.dataset.bidx);
+          curArtIdx = 0;
+          curWepIdx = 0;
+          renderDetail();
+        });
+      });
+
+      panel.querySelectorAll("#artChips .chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          curArtIdx = Number(btn.dataset.aidx);
+          renderDetail();
+        });
+      });
+
+      panel.querySelectorAll("#wepChips .chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          curWepIdx = Number(btn.dataset.widx);
+          renderDetail();
+        });
+      });
+    }
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      curQuery = e.target.value.trim();
+      renderList();
+    });
+
+    document.getElementById("elemFilters").querySelectorAll(".ef-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.getElementById("elemFilters").querySelectorAll(".ef-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        curElem = btn.dataset.elem;
+        renderList();
+      });
+    });
+
+    document.getElementById("sortRow").querySelectorAll(".sort-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.getElementById("sortRow").querySelectorAll(".sort-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        curSort = btn.dataset.sort;
+        renderList();
+      });
+    });
+
+    document.querySelectorAll(".elem-svg[data-e]").forEach(el => {
+      el.innerHTML = ELEM_SVG[el.dataset.e] || "";
+    });
+    updateHeader();
+    renderList();
+    renderDetail();
+  </script>
+</body>
+</html>
