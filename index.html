@@ -930,7 +930,7 @@
       <!-- MULTIPLAYER LOBBY CARD -->
       <section class="multi-card">
         <div class="multi-head">
-          <h2>👥 친구랑 멀티플레이 (2~4인)</h2>
+          <h2>👥 친구랑 멀티플레이 (2~8인)</h2>
           <span class="multi-badge">방 만들기 / 입장</span>
         </div>
         <div class="multi-row">
@@ -1420,7 +1420,7 @@
       function renderWaitingRoom() {
         showScreen("waiting");
         document.getElementById("waitRoomCode").textContent = roomCode;
-        document.getElementById("waitPlayerCount").textContent = `참여자 (${lobbyPeers.length}/4)`;
+        document.getElementById("waitPlayerCount").textContent = `참여자 (${lobbyPeers.length}/8)`;
         const list = document.getElementById("waitPlayerList");
         list.innerHTML = "";
         lobbyPeers.forEach((lp, idx) => {
@@ -1511,8 +1511,8 @@
         peer.on("connection", (conn) => {
           conn.on("data", (data) => {
             if (data.type === "join") {
-              if (lobbyPeers.length >= 4 || document.getElementById("gameScreen").classList.contains("active")) {
-                conn.send({ type: "error", msg: "방이 꽉 찼거나 이미 게임이 시작되었습니다." });
+              if (lobbyPeers.length >= 8 || document.getElementById("gameScreen").classList.contains("active")) {
+                conn.send({ type: "error", msg: "방이 꽉 찼거나(최대 8명) 이미 게임이 시작되었습니다." });
                 return;
               }
               const seatIdx = lobbyPeers.length;
@@ -1760,8 +1760,10 @@
         document.getElementById("statusBanner").textContent = statusMessage;
 
         const n = game.players.length;
+        const oppCount = Math.max(1, n - 1);
+        const oppCols = oppCount <= 3 ? oppCount : (oppCount <= 6 ? 3 : 4);
         const oppRow = document.getElementById("opponentsRow");
-        oppRow.style.gridTemplateColumns = `repeat(${Math.max(1, n - 1)}, 1fr)`;
+        oppRow.style.gridTemplateColumns = `repeat(${oppCols}, 1fr)`;
         oppRow.innerHTML = "";
 
         for (let offset = 1; offset < n; offset++) {
