@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="히든 워드" />
+  <title>히든 워드 온라인</title>
+  <script src="word-engine.js"></script>
+  <script src="peerjs.min.js"></script>
+  <style>
+    :root {
+      --bg: #090b10;
+      --surface: #121622;
+      --surface2: #191f30;
+      --border: rgba(229, 184, 75, 0.2);
+      --gold: #e5b84b;
+      --gold-dim: rgba(229, 184, 75, 0.14);
+      --text: #f3f4f8;
+      --muted: #8b93a7;
+      --red: #ef4444;
+      --green: #34d399;
+      --blue: #60a5fa;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      background: radial-gradient(circle at top center, #181e30 0%, var(--bg) 55%);
+      color: var(--text);
+      font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      padding: 14px 14px calc(24px + env(safe-area-inset-bottom));
+      line-height: 1.45;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; }
+    .header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 4px 14px; border-bottom: 1px solid var(--border); margin-bottom: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-badge {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: linear-gradient(135deg, #f3d078, #b8841e);
+      color: #111; font-weight: 800; display: grid; place-items: center; font-size: 16px;
+      box-shadow: 0 0 18px rgba(229, 184, 75, 0.3);
+    }
+    .brand h1 { font-size: 18px; font-weight: 800; letter-spacing: -0.3px; }
+    .brand small { display: block; font-size: 11px; color: var(--gold); font-weight: 600; }
+    .btn {
+      border: 1px solid var(--border); background: var(--surface2); color: var(--text);
+      padding: 10px 14px; border-radius: 10px; font-size: 14px; font-weight: 700;
+      cursor: pointer; transition: transform .08s, opacity .15s; font-family: inherit;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-gold {
+      background: linear-gradient(135deg, #f0c965, #c89122); color: #121212; border: none;
+    }
+    .btn-red { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 16px; margin-bottom: 14px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+    .card-title {
+      font-size: 15px; font-weight: 800; color: var(--gold);
+      margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .input {
+      width: 100%; background: #0c0f18; border: 1px solid rgba(255,255,255,0.14);
+      color: var(--text); padding: 11px 13px; border-radius: 10px;
+      font-size: 15px; font-family: inherit; outline: none;
+    }
+    .input:focus { border-color: var(--gold); }
+    .row { display: flex; gap: 8px; align-items: center; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    @media (max-width: 480px) { .grid-2 { grid-template-columns: 1fr; } }
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      background: var(--gold-dim); color: var(--gold); border: 1px solid var(--border);
+    }
+    .pill-red { background: rgba(239,68,68,0.16); color: #fca5a5; border-color: rgba(239,68,68,0.4); }
+    .pill-green { background: rgba(52,211,153,0.15); color: #6ee7b7; border-color: rgba(52,211,153,0.4); }
+
+    .scoreboard {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px;
+      margin-bottom: 14px;
+    }
+    .p-chip {
+      background: var(--surface2); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px; padding: 9px 11px;
+    }
+    .p-chip.active { border-color: var(--gold); box-shadow: 0 0 14px rgba(229, 184, 75, 0.22); }
+    .p-chip .pname { font-size: 13px; font-weight: 700; display: flex; justify-content: space-between; }
+    .p-chip .pscore { font-family: "JetBrains Mono", monospace; font-size: 16px; font-weight: 800; color: var(--gold); margin-top: 2px; }
+    .p-chip .pmeta { font-size: 11px; color: var(--muted); }
+
+    .env-btn {
+      background: linear-gradient(160deg, #1b2235, #121724);
+      border: 1px solid var(--border); border-radius: 12px; padding: 14px 10px;
+      color: var(--text); font-weight: 800; font-size: 14px; cursor: pointer; text-align: center;
+    }
+    .env-btn.taken { opacity: 0.35; cursor: not-allowed; }
+    .word-btn {
+      background: var(--surface2); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 11px; padding: 12px; color: var(--text); font-size: 15px; font-weight: 700;
+      cursor: pointer; text-align: center;
+    }
+    .word-btn:hover:not(:disabled) { border-color: var(--gold); }
+    .word-btn.used { opacity: 0.35; text-decoration: line-through; cursor: not-allowed; }
+
+    .hint-item {
+      display: flex; align-items: center; justify-content: space-between;
+      background: #0d111b; border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 10px; padding: 9px 12px; margin-bottom: 7px;
+    }
+    .hint-item.hot { border-color: rgba(239, 68, 68, 0.55); background: rgba(239, 68, 68, 0.08); }
+    .hint-word { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .hint-bar-wrap { width: 110px; display: flex; align-items: center; gap: 8px; }
+    .hint-bar { flex: 1; height: 7px; border-radius: 99px; background: rgba(255,255,255,0.08); overflow: hidden; }
+    .hint-fill { height: 100%; border-radius: 99px; background: var(--gold); }
+    .hint-item.hot .hint-fill { background: var(--red); }
+    .hint-pct { font-family: "JetBrains Mono", monospace; font-size: 13px; font-weight: 800; width: 38px; text-align: right; }
+
+    .log-box {
+      max-height: 150px; overflow-y: auto; font-size: 12.5px; color: var(--muted);
+      background: #0b0e16; border-radius: 10px; padding: 10px 12px; border: 1px solid rgba(255,255,255,0.06);
+    }
+    .log-box div { margin-bottom: 4px; }
+    .err-msg { color: #fca5a5; font-size: 13px; font-weight: 600; margin-top: 8px; }
+    .hidden { display: none !important; }
+    .mono { font-family: "JetBrains Mono", monospace; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div class="brand">
+      <div class="brand-badge">H</div>
+      <div>
+        <h1>히든 워드 온라인</h1>
+        <small>THE DEVIL'S PLAN · HIDDEN WORD</small>
+      </div>
+    </div>
+    <button id="btnBackHome" class="btn btn-sm hidden" onclick="goHome()">나가기</button>
+  </div>
+
+  <!-- HOME SCREEN -->
+  <div id="screenHome">
+    <div class="card">
+      <div class="card-title"><span>닉네임 설정</span><span id="envTag" class="pill">준비됨</span></div>
+      <input id="nickInput" class="input" placeholder="닉네임 입력 (예: 춘배)" maxlength="12" value="춘배" />
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span>🤖 AI 대전 (1 vs 3 AI)</span></div>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">
+          데블스 플랜3 규칙 그대로! AI 3명과 번갈아 히든 워드를 숨기고 추리하는 솔로 매치.
+        </p>
+        <button class="btn btn-gold" style="width:100%" onclick="startAiGame()">AI 대전 바로 시작</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>🌐 온라인 방 (2~6인)</span></div>
+        <p id="onlineDesc" style="font-size:13px;color:var(--muted);margin-bottom:10px;">
+          친구와 방 코드로 실시간 대결!
+        </p>
+        <button class="btn btn-gold" style="width:100%;margin-bottom:8px" onclick="createOnlineRoom()">새 방 만들기</button>
+        <div class="row">
+          <input id="joinCodeInput" class="input mono" placeholder="방 코드 6자리" maxlength="6" style="text-transform:uppercase" />
+          <button class="btn" style="white-space:nowrap" onclick="joinOnlineRoom()">입장</button>
+        </div>
+        <div id="homeErr" class="err-msg"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>📜 핵심 규칙 요약</span></div>
+      <div style="font-size:13px;color:var(--muted);display:grid;gap:5px;">
+        <div>• <b>단어 선택</b>: 6개 봉투 중 1개를 고르고, 매 라운드 1개씩 히든 워드로 지정 (총 2라운드)</div>
+        <div>• <b>힌트 제시</b>: 최대 10개 명사 입력 → <b>유사도 95% 이상</b> 나오면 즉시 힌트 종료!</div>
+        <div>• <b>점수</b>: 맞히면 +1점 / 아무도 못 맞히면 출제자 1차 +1, 2차 +2, 3차 +3점 (<b>2라운드 ×2</b>)</div>
+        <div>• <b>피스 찬스</b>: 단어당 1회 피스 1개를 써서 답을 2개까지 동시 제출 가능!</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME SCREEN -->
+  <div id="screenGame" class="hidden">
+    <div id="topStatus" class="card" style="padding:12px 14px;">
+      <div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:6px;">
+        <div class="row">
+          <span id="badgeRound" class="pill">1라운드</span>
+          <span id="badgeAttempt" class="pill">1차 시도</span>
+          <span id="badgeRoom" class="pill hidden mono"></span>
+        </div>
+        <div id="badgeRole" class="pill pill-green"></div>
+      </div>
+    </div>
+
+    <div id="scoreboard" class="scoreboard"></div>
+
+    <!-- Dynamic Phase Panel -->
+    <div id="phasePanel" class="card"></div>
+
+    <!-- Hints Board -->
+    <div id="hintsCard" class="card hidden">
+      <div class="card-title">
+        <span>🔍 공개된 힌트 (<span id="hintCount">0</span>/10)</span>
+        <button class="btn btn-sm" onclick="toggleSortHints()" id="btnSortHints">유사도순</button>
+      </div>
+      <div id="hintsList"></div>
+    </div>
+
+    <!-- My Envelope Reference -->
+    <div id="myEnvCard" class="card hidden">
+      <div class="card-title"><span>✉️ 내 봉투 단어</span><span class="pill" id="myPieceTag">피스 2개</span></div>
+      <div id="myEnvWords" class="row" style="flex-wrap:wrap;gap:6px;"></div>
+    </div>
+
+    <!-- Game Log -->
+    <div class="card">
+      <div class="card-title"><span>📋 진행 기록</span></div>
+      <div id="gameLog" class="log-box"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const IS_MINIAPP = window.location.protocol === "pickle:" || (window.initialData !== undefined && window.initialData.game === "hidden-word");
+let mode = null; // "AI" | "API" | "P2P"
+let myId = "me";
+let roomCode = "";
+let state = null;
+let sortBySim = false;
+let pollTimer = null;
+let peer = null;
+let hostConn = null;
+let guestConns = {};
+
+function el(id) { return document.getElementById(id); }
+
+window.addEventListener("DOMContentLoaded", () => {
+  const savedNick = localStorage.getItem("hw_nick");
+  if (savedNick) el("nickInput").value = savedNick;
+  el("envTag").textContent = IS_MINIAPP ? "미니앱 서버 연결됨" : "웹 P2P 온라인";
+  el("onlineDesc").textContent = IS_MINIAPP
+    ? "피클 미니앱 서버로 친구와 실시간 대결! (상단 ⋯ → 공유하기로 친구 초대)"
+    : "브라우저 P2P 방 코드/링크로 친구와 실시간 대결!";
+
+  const params = new URLSearchParams(window.location.search);
+  const rc = params.get("room");
+  if (rc && !IS_MINIAPP) {
+    el("joinCodeInput").value = rc.toUpperCase();
+  }
+});
+
+function getNick() {
+  const n = (el("nickInput").value || "플레이어").trim().slice(0, 12);
+  localStorage.setItem("hw_nick", n);
+  return n;
+}
+
+function showErr(msg) { el("homeErr").textContent = msg || ""; }
+
+function goHome() {
+  if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+  if (peer) { try { peer.destroy(); } catch(e){} peer = null; }
+  mode = null; state = null;
+  el("screenGame").classList.add("hidden");
+  el("screenHome").classList.remove("hidden");
+  el("btnBackHome").classList.add("hidden");
+}
+
+function enterGameScreen() {
+  el("screenHome").classList.add("hidden");
+  el("screenGame").classList.remove("hidden");
+  el("btnBackHome").classList.remove("hidden");
+  render();
+}
+
+/* ==================== AI SOLO MODE ==================== */
+function startAiGame() {
+  mode = "AI";
+  myId = "human";
+  const nick = getNick();
+  const envs = HiddenEngine.makeEnvelopes(6);
+  state = {
+    code: "AI-MATCH",
+    hostId: "human",
+    phase: "PICK_ENVELOPE",
+    round: 1,
+    attempt: 1,
+    setterIdx: 0,
+    envelopes: envs,
+    players: [
+      { id: "human", name: nick, isAI: false, score: 0, piece: 2, envelopeId: null, envelope: [], usedWords: [], guess: null, extraGuess: null },
+      { id: "ai1", name: "모라 (AI)", isAI: true, score: 0, piece: 2, envelopeId: null, envelope: [], usedWords: [], guess: null, extraGuess: null },
+      { id: "ai2", name: "세라 (AI)", isAI: true, score: 0, piece: 2, envelopeId: null, envelope: [], usedWords: [], guess: null, extraGuess: null },
+      { id: "ai3", name: "카이 (AI)", isAI: true, score: 0, piece: 2, envelopeId: null, envelope: [], usedWords: [], guess: null, extraGuess: null },
+    ],
+    currentSecret: null,
+    hints: [],
+    lastReveal: null,
+    log: ["AI 대전 시작! 6개의 봉투 중 하나를 고르세요."]
+  };
+  enterGameScreen();
+}
+
+function aiPickEnvelopesAndStart() {
+  const taken = new Set(state.players.filter(p => p.envelopeId !== null).map(p => p.envelopeId));
+  for (const p of state.players) {
+    if (p.isAI && p.envelopeId === null) {
+      const avail = state.envelopes.filter(e => !taken.has(e.id));
+      const pick = avail[Math.floor(Math.random() * avail.length)];
+      taken.add(pick.id);
+      p.envelopeId = pick.id;
+      p.envelope = [...pick.words];
+    }
+  }
+  state.phase = "PICK_WORD";
+  state.round = 1;
+  state.setterIdx = 0;
+  state.log.push("모두 봉투를 골랐습니다! 1라운드 시작!");
+  render();
+  maybeRunAiTurn();
+}
+
+function maybeRunAiTurn() {
+  if (mode !== "AI" || !state) return;
+  const setter = state.players[state.setterIdx];
+  if (state.phase === "PICK_WORD" && setter.isAI) {
+    setTimeout(() => {
+      const avail = setter.envelope.filter(w => !setter.usedWords.includes(w));
+      const w = avail[Math.floor(Math.random() * avail.length)];
+      setter.usedWords.push(w);
+      state.currentSecret = w;
+      state.hints = [];
+      state.attempt = 1;
+      state.lastReveal = null;
+      state.players.forEach(p => { p.guess = null; p.extraGuess = null; });
+      state.log.push(`[${state.round}R] ${setter.name}님이 히든 워드를 정했습니다.`);
+      const newHints = HiddenEngine.aiGenerateHints(w, [], 1);
+      state.hints.push(...newHints);
+      newHints.forEach(h => state.log.push(`힌트 '${h.word}' → 유사도 ${h.sim}%`));
+      state.phase = "GUESSING";
+      render();
+    }, 650);
+  } else if (state.phase === "HINTING" && setter.isAI) {
+    setTimeout(() => {
+      const newHints = HiddenEngine.aiGenerateHints(state.currentSecret, state.hints, state.attempt);
+      state.hints.push(...newHints);
+      newHints.forEach(h => state.log.push(`힌트 '${h.word}' → 유사도 ${h.sim}%`));
+      state.phase = "GUESSING";
+      render();
+    }, 650);
+  }
+}
+
+function resolveGuessingAI() {
+  const setter = state.players[state.setterIdx];
+  const guessers = state.players.filter(p => p.id !== setter.id);
+  for (const p of guessers) {
+    if (p.isAI && p.guess === null) {
+      p.guess = HiddenEngine.aiGuessWord(state.hints, p.envelope, state.attempt);
+      state.log.push(`${p.name}: "${p.guess}" 제출`);
+    }
+  }
+  const mult = state.round === 2 ? 2 : 1;
+  const secret = state.currentSecret;
+  const winners = [];
+  for (const p of guessers) {
+    if (p.guess === secret || p.extraGuess === secret) {
+      p.score += 1 * mult;
+      winners.push(p.name);
+    }
+  }
+  if (winners.length) {
+    state.lastReveal = { secret, winners, setterGain: 0 };
+    state.log.push(`🎉 정답 '${secret}'! 맞힌 사람: ${winners.join(", ")} (+${1*mult}점)`);
+    state.phase = "ROUND_END";
+  } else {
+    const gain = state.attempt * mult;
+    setter.score += gain;
+    state.log.push(`🛡️ 전원 오답! ${setter.name} +${gain}점`);
+    if (state.attempt < 3) {
+      state.attempt += 1;
+      state.players.forEach(p => { p.guess = null; p.extraGuess = null; });
+      state.phase = "HINTING";
+      state.log.push(`${state.attempt}차 힌트 시작!`);
+      render();
+      maybeRunAiTurn();
+      return;
+    } else {
+      state.lastReveal = { secret, winners: [], setterGain: gain };
+      state.log.push(`🏁 3차 방어 성공! 정답은 '${secret}'이었습니다.`);
+      state.phase = "ROUND_END";
+    }
+  }
+  render();
+}
+
+/* ==================== ONLINE MODE (API or P2P) ==================== */
+async function apiFetch(path, opts = {}) {
+  const res = await fetch(path, {
+    headers: { "Content-Type": "application/json" },
+    ...opts
+  });
+  const data = await res.json();
+  if (!res.ok || !data.ok) throw new Error(data.error || "요청 실패");
+  return data;
+}
+
+async function createOnlineRoom() {
+  showErr("");
+  const nick = getNick();
+  if (IS_MINIAPP) {
+    try {
+      const res = await apiFetch("api/room/create", { method: "POST", body: JSON.stringify({ nickname: nick }) });
+      mode = "API"; myId = res.me; roomCode = res.code; state = res.room;
+      startApiPoll();
+      enterGameScreen();
+    } catch (e) { showErr(e.message); }
+  } else {
+    createP2PRoom(nick);
+  }
+}
+
+async function joinOnlineRoom() {
+  showErr("");
+  const nick = getNick();
+  const code = (el("joinCodeInput").value || "").trim().toUpperCase();
+  if (!code) return showErr("방 코드 6자리를 입력해 주세요.");
+  if (IS_MINIAPP) {
+    try {
+      const res = await apiFetch("api/room/join", { method: "POST", body: JSON.stringify({ code, nickname: nick }) });
+      mode = "API"; myId = res.me; roomCode = res.code; state = res.room;
+      startApiPoll();
+      enterGameScreen();
+    } catch (e) { showErr(e.message); }
+  } else {
+    joinP2PRoom(code, nick);
+  }
+}
+
+function startApiPoll() {
+  if (pollTimer) clearInterval(pollTimer);
+  pollTimer = setInterval(async () => {
+    if (mode !== "API" || !roomCode) return;
+    try {
+      const res = await apiFetch("api/room/state?code=" + encodeURIComponent(roomCode));
+      state = res.room;
+      render();
+    } catch (e) {}
+  }, 1600);
+}
+
+/* --- P2P WebRTC Room (for GitHub Pages) --- */
+function genCode() {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let s = "";
+  for (let i = 0; i < 6; i++) s += chars[Math.floor(Math.random() * chars.length)];
+  return s;
+}
+
+function sanitizeForGuest(fullState, guestId) {
+  const out = JSON.parse(JSON.stringify(fullState));
+  const setter = out.players[out.setterIdx];
+  for (const p of out.players) {
+    if (p.id !== guestId) { p.envelope = []; p.usedWords = []; }
+  }
+  if (out.phase !== "ROUND_END" && out.phase !== "GAME_OVER" && (!setter || setter.id !== guestId)) {
+    out.currentSecret = null;
+  }
+  return out;
+}
+
+function p2pBroadcast() {
+  for (const [gid, conn] of Object.entries(guestConns)) {
+    if (conn.open) conn.send({ type: "STATE", room: sanitizeForGuest(fullHostState, gid) });
+  }
+  state = sanitizeForGuest(fullHostState, myId);
+  render();
+}
+
+let fullHostState = null;
+
+function createP2PRoom(nick) {
+  if (typeof Peer === "undefined") return showErr("PeerJS를 불러오지 못했습니다.");
+  const code = genCode();
+  roomCode = code;
+  myId = "host";
+  mode = "P2P";
+  guestConns = {};
+  fullHostState = {
+    code, hostId: "host", phase: "LOBBY", round: 1, attempt: 1, setterIdx: 0,
+    envelopes: HiddenEngine.makeEnvelopes(6),
+    players: [{ id: "host", name: nick, score: 0, piece: 2, envelopeId: null, envelope: [], usedWords: [], guess: null, extraGuess: null }],
+    currentSecret: null, hints: [], lastReveal: null,
+    log: [`${nick}님이 방(${code})을 열었습니다.`]
+  };
+  peer = new Peer("hw-dp3-" + code);
+  peer.on("open", () => {
+    state = sanitizeForGuest(fullHostState, myId);
+    enterGameScreen();
+  });
+  peer.on("connection", (conn) => {
+    conn.on("data", (msg) => {
+      if (msg.type === "JOIN") {
+        if (fullHostState.phase !== "LOBBY" || fullHostState.players.length >= 6) {
+          conn.send({ type: "ERR", error: "입장할 수 없는 방입니다." });
+          return;
+        }
+        const gid = msg.id;
+        guestConns[gid] = conn;
+        if (!fullHostState.players.some(p => p.id === gid)) {
+          fullHostState.players.push({ id: gid, name: msg.nick, score: 0, piece: 2, envelopeId: null, envelope: [], usedWords: [], guess: null, extraGuess: null });
+          fullHostState.log.push(`${msg.nick}님이 입장했습니다.`);
+        }
+        p2pBroadcast();
+      } else if (msg.type === "ACTION") {
+        applyHostAction(msg.uid, msg.payload);
+      }
+    });
+  });
+  peer.on("error", (err) => showErr("연결 오류: " + err.type));
+}
+
+function joinP2PRoom(code, nick) {
+  if (typeof Peer === "undefined") return showErr("PeerJS를 불러오지 못했습니다.");
+  roomCode = code;
+  myId = "g_" + genCode();
+  mode = "P2P";
+  peer = new Peer();
+  peer.on("open", () => {
+    hostConn = peer.connect("hw-dp3-" + code);
+    hostConn.on("open", () => {
+      hostConn.send({ type: "JOIN", id: myId, nick });
+    });
+    hostConn.on("data", (msg) => {
+      if (msg.type === "ERR") showErr(msg.error);
+      else if (msg.type === "STATE") {
+        state = msg.room;
+        if (el("screenGame").classList.contains("hidden")) enterGameScreen();
+        else render();
+      }
+    });
+  });
+  peer.on("error", () => showErr("방을 찾을 수 없습니다."));
+}
+
+function applyHostAction(uid, payload) {
+  const s = fullHostState;
+  const players = s.players;
+  const me = players.find(p => p.id === uid);
+  if (!me) return;
+  const act = payload.action;
+  if (act === "start_game" && uid === s.hostId && players.length >= 2) {
+    s.phase = "PICK_ENVELOPE";
+    s.log.push("게임 시작! 6개 봉투 중 1개를 고르세요.");
+  } else if (act === "pick_envelope" && me.envelopeId === null) {
+    const eid = Number(payload.envelopeId);
+    if (!players.some(p => p.envelopeId === eid)) {
+      const env = s.envelopes.find(e => e.id === eid);
+      if (env) {
+        me.envelopeId = eid; me.envelope = [...env.words];
+        s.log.push(`${me.name}님이 ${eid}번 봉투를 선택했습니다.`);
+        if (players.every(p => p.envelopeId !== null)) {
+          s.phase = "PICK_WORD"; s.round = 1; s.setterIdx = 0;
+          s.log.push("1라운드 시작! 첫 출제자가 단어를 고릅니다.");
+        }
+      }
+    }
+  } else if (act === "pick_word" && uid === players[s.setterIdx].id) {
+    const w = payload.word;
+    if (me.envelope.includes(w) && !me.usedWords.includes(w)) {
+      me.usedWords.push(w); s.currentSecret = w; s.hints = []; s.attempt = 1; s.lastReveal = null;
+      players.forEach(p => { p.guess = null; p.extraGuess = null; });
+      s.phase = "HINTING";
+      s.log.push(`[${s.round}R] ${me.name}님이 히든 워드를 정했습니다.`);
+    }
+  } else if (act === "submit_hint" && uid === players[s.setterIdx].id && s.phase === "HINTING") {
+    const v = HiddenEngine.validateHint(payload.hint, s.currentSecret, s.hints);
+    if (!v.ok) return;
+    const clean = HiddenEngine.normalize(payload.hint);
+    const sim = HiddenEngine.computeSimilarity(clean, s.currentSecret);
+    s.hints.push({ word: clean, sim, attempt: s.attempt, auto: false });
+    s.log.push(`힌트 '${clean}' → 유사도 ${sim}%`);
+    if (sim >= 95) {
+      s.phase = "GUESSING";
+      s.log.push("유사도 95% 이상! 힌트 종료, 추리 시작!");
+    } else if (s.hints.length >= 10) {
+      const fb = HiddenEngine.getFallbackReveal(s.currentSecret, s.hints);
+      fb.attempt = s.attempt; s.hints.push(fb); s.phase = "GUESSING";
+      s.log.push(`힌트 10개 소진! '${fb.word}'(${fb.sim}%) 공개 후 추리 시작!`);
+    }
+  } else if (act === "end_hints" && uid === players[s.setterIdx].id && s.phase === "HINTING") {
+    if (!s.hints.some(h => h.sim >= 95)) {
+      const fb = HiddenEngine.getFallbackReveal(s.currentSecret, s.hints);
+      fb.attempt = s.attempt; s.hints.push(fb);
+      s.log.push(`조기 종료 → '${fb.word}'(${fb.sim}%) 자동 공개!`);
+    }
+    s.phase = "GUESSING";
+  } else if (act === "submit_guess" && uid !== players[s.setterIdx].id && s.phase === "GUESSING") {
+    const g1 = HiddenEngine.normalize(payload.guess);
+    const g2 = HiddenEngine.normalize(payload.extraGuess);
+    if (!g1) return;
+    me.guess = g1;
+    if (g2 && me.piece > 0) { me.piece -= 1; me.extraGuess = g2; }
+    s.log.push(`${me.name}님이 답을 제출했습니다.`);
+    const setter = players[s.setterIdx];
+    const guessers = players.filter(p => p.id !== setter.id);
+    if (guessers.every(p => p.guess !== null)) {
+      const mult = s.round === 2 ? 2 : 1;
+      const secret = s.currentSecret;
+      const winners = guessers.filter(p => p.guess === secret || p.extraGuess === secret).map(p => { p.score += 1 * mult; return p.name; });
+      if (winners.length) {
+        s.lastReveal = { secret, winners, setterGain: 0 };
+        s.log.push(`🎉 정답 '${secret}'! 맞힌 사람: ${winners.join(", ")} (+${1*mult}점)`);
+        s.phase = "ROUND_END";
+      } else {
+        const gain = s.attempt * mult;
+        setter.score += gain;
+        s.log.push(`🛡️ 전원 오답! ${setter.name} +${gain}점`);
+        if (s.attempt < 3) {
+          s.attempt += 1; players.forEach(p => { p.guess = null; p.extraGuess = null; });
+          s.phase = "HINTING"; s.log.push(`${s.attempt}차 힌트 시작!`);
+        } else {
+          s.lastReveal = { secret, winners: [], setterGain: gain };
+          s.log.push(`🏁 3차 방어 성공! 정답은 '${secret}'이었습니다.`);
+          s.phase = "ROUND_END";
+        }
+      }
+    }
+  } else if (act === "next_turn" && uid === s.hostId && s.phase === "ROUND_END") {
+    if (s.setterIdx + 1 < players.length) { s.setterIdx += 1; s.phase = "PICK_WORD"; }
+    else if (s.round === 1) { s.round = 2; s.setterIdx = 0; s.phase = "PICK_WORD"; s.log.push("🔥 2라운드 시작! 승점 2배!"); }
+    else { s.phase = "GAME_OVER"; s.log.push("🏆 게임 종료!"); }
+  }
+  p2pBroadcast();
+}
+
+/* ==================== UNIFIED ACTION DISPATCHER ==================== */
+async function dispatch(payload) {
+  if (mode === "API") {
+    try {
+      const res = await apiFetch("api/room/action", {
+        method: "POST",
+        body: JSON.stringify({ code: roomCode, ...payload })
+      });
+      state = res.room;
+      render();
+    } catch (e) { alertBox(e.message); }
+    return;
+  }
+  if (mode === "P2P") {
+    if (myId === "host") applyHostAction("host", payload);
+    else if (hostConn && hostConn.open) hostConn.send({ type: "ACTION", uid: myId, payload });
+    return;
+  }
+  // AI mode local dispatch
+  const me = state.players.find(p => p.id === "human");
+  const setter = state.players[state.setterIdx];
+  const act = payload.action;
+  if (act === "pick_envelope") {
+    const eid = Number(payload.envelopeId);
+    const env = state.envelopes.find(e => e.id === eid);
+    me.envelopeId = eid; me.envelope = [...env.words];
+    state.log.push(`${me.name}님이 ${eid}번 봉투를 선택했습니다.`);
+    aiPickEnvelopesAndStart();
+  } else if (act === "pick_word") {
+    me.usedWords.push(payload.word);
+    state.currentSecret = payload.word; state.hints = []; state.attempt = 1; state.lastReveal = null;
+    state.players.forEach(p => { p.guess = null; p.extraGuess = null; });
+    state.phase = "HINTING";
+    state.log.push(`[${state.round}R] ${me.name}님이 히든 워드를 정했습니다. 1차 힌트 시작!`);
+    render();
+  } else if (act === "submit_hint") {
+    const v = HiddenEngine.validateHint(payload.hint, state.currentSecret, state.hints);
+    if (!v.ok) return alertBox(v.error);
+    const clean = HiddenEngine.normalize(payload.hint);
+    const sim = HiddenEngine.computeSimilarity(clean, state.currentSecret);
+    state.hints.push({ word: clean, sim, attempt: state.attempt, auto: false });
+    state.log.push(`힌트 '${clean}' → 유사도 ${sim}%`);
+    if (sim >= 95) {
+      state.phase = "GUESSING";
+      state.log.push("유사도 95% 이상! 힌트 종료, AI 추리 시작!");
+      render();
+      setTimeout(resolveGuessingAI, 700);
+    } else if (state.hints.length >= 10) {
+      const fb = HiddenEngine.getFallbackReveal(state.currentSecret, state.hints);
+      fb.attempt = state.attempt; state.hints.push(fb); state.phase = "GUESSING";
+      state.log.push(`힌트 10개 소진! '${fb.word}'(${fb.sim}%) 자동 공개 후 AI 추리 시작!`);
+      render();
+      setTimeout(resolveGuessingAI, 700);
+    } else {
+      render();
+    }
+  } else if (act === "end_hints") {
+    if (!state.hints.some(h => h.sim >= 95)) {
+      const fb = HiddenEngine.getFallbackReveal(state.currentSecret, state.hints);
+      fb.attempt = state.attempt; state.hints.push(fb);
+      state.log.push(`조기 종료 → '${fb.word}'(${fb.sim}%) 자동 공개!`);
+    }
+    state.phase = "GUESSING";
+    render();
+    setTimeout(resolveGuessingAI, 700);
+  } else if (act === "submit_guess") {
+    const g1 = HiddenEngine.normalize(payload.guess);
+    const g2 = HiddenEngine.normalize(payload.extraGuess);
+    if (!g1) return alertBox("정답을 입력해 주세요.");
+    me.guess = g1;
+    if (g2 && me.piece > 0) { me.piece -= 1; me.extraGuess = g2; }
+    state.log.push(`${me.name}님이 답을 제출했습니다.`);
+    resolveGuessingAI();
+  } else if (act === "next_turn") {
+    if (state.setterIdx + 1 < state.players.length) {
+      state.setterIdx += 1; state.phase = "PICK_WORD";
+    } else if (state.round === 1) {
+      state.round = 2; state.setterIdx = 0; state.phase = "PICK_WORD";
+      state.log.push("🔥 2라운드 시작! 모든 승점이 2배로 적용됩니다!");
+    } else {
+      state.phase = "GAME_OVER";
+      state.log.push("🏆 게임 종료!");
+    }
+    render();
+    maybeRunAiTurn();
+  }
+}
+
+let inlineErr = "";
+function alertBox(msg) { inlineErr = msg; render(); }
+
+function toggleSortHints() {
+  sortBySim = !sortBySim;
+  el("btnSortHints").textContent = sortBySim ? "제시순" : "유사도순";
+  renderHints();
+}
+
+function renderHints() {
+  const hc = el("hintsCard");
+  if (!state.hints || !state.hints.length) { hc.classList.add("hidden"); return; }
+  hc.classList.remove("hidden");
+  el("hintCount").textContent = state.hints.length;
+  const list = [...state.hints];
+  if (sortBySim) list.sort((a, b) => b.sim - a.sim);
+  el("hintsList").innerHTML = list.map(h => `
+    <div class="hint-item ${h.sim >= 95 ? "hot" : ""}">
+      <div class="hint-word">
+        <span>${h.word}</span>
+        ${h.auto ? '<span class="pill pill-red" style="font-size:10px;padding:2px 6px">AI 공개</span>' : ''}
+      </div>
+      <div class="hint-bar-wrap">
+        <div class="hint-bar"><div class="hint-fill" style="width:${h.sim}%"></div></div>
+        <div class="hint-pct" style="color:${h.sim >= 95 ? "#fca5a5" : "var(--gold)"}">${h.sim}%</div>
+      </div>
+    </div>
+  `).join("");
+}
+
+function copyInviteLink() {
+  const url = window.location.origin + window.location.pathname + "?room=" + state.code;
+  if (navigator.clipboard) navigator.clipboard.writeText(url).catch(() => {});
+  inlineErr = "초대 링크 복사됨: " + url;
+  render();
+}
+
+function render() {
+  if (!state) return;
+  const me = state.players.find(p => p.id === myId) || state.players[0];
+  const setter = state.players[state.setterIdx];
+  const isSetter = setter && setter.id === myId;
+  const isHost = state.hostId === myId;
+
+  el("badgeRound").textContent = `${state.round}라운드${state.round === 2 ? " (×2)" : ""}`;
+  el("badgeAttempt").textContent = `${state.attempt}차 시도`;
+  if (mode !== "AI") {
+    el("badgeRoom").classList.remove("hidden");
+    el("badgeRoom").textContent = `방 ${state.code}`;
+  } else {
+    el("badgeRoom").classList.add("hidden");
+  }
+  el("badgeRole").textContent = state.phase === "LOBBY" ? "대기실" : (isSetter ? "🛡️ 내 차례 (출제)" : `🔍 추리 (${setter?.name} 출제)`);
+
+  // Scoreboard
+  el("scoreboard").innerHTML = state.players.map((p, idx) => `
+    <div class="p-chip ${idx === state.setterIdx && state.phase !== 'LOBBY' ? 'active' : ''}">
+      <div class="pname"><span>${p.name}</span><span>${p.id === myId ? "나" : ""}</span></div>
+      <div class="pscore">${p.score}점</div>
+      <div class="pmeta">피스 ${p.piece}개${p.guess !== null ? " · 제출완료" : ""}</div>
+    </div>
+  `).join("");
+
+  // My Envelope
+  if (me && me.envelope && me.envelope.length) {
+    el("myEnvCard").classList.remove("hidden");
+    el("myPieceTag").textContent = `피스 ${me.piece}개`;
+    el("myEnvWords").innerHTML = me.envelope.map(w => {
+      const used = (me.usedWords || []).includes(w);
+      return `<span class="pill" style="${used ? 'opacity:0.4;text-decoration:line-through;' : ''}">${w}</span>`;
+    }).join("");
+  } else {
+    el("myEnvCard").classList.add("hidden");
+  }
+
+  // Phase Panel
+  const pp = el("phasePanel");
+  const errHtml = inlineErr ? `<div class="err-msg">${inlineErr}</div>` : "";
+  inlineErr = "";
+
+  if (state.phase === "LOBBY") {
+    pp.innerHTML = `
+      <div class="card-title"><span>대기실 (${state.players.length}/6명)</span>
+        ${mode === "P2P" ? `<button class="btn btn-sm" onclick="copyInviteLink()">초대 링크 복사</button>` : ""}
+      </div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">
+        방 코드 <b class="mono" style="color:var(--gold)">${state.code}</b>를 친구에게 공유하세요.
+      </p>
+      ${isHost ? `<button class="btn btn-gold" style="width:100%" ${state.players.length < 2 ? "disabled" : ""} onclick="dispatch({action:'start_game'})">게임 시작 (${state.players.length >= 2 ? "가능" : "2명 이상 필요"})</button>` : `<div class="pill">방장이 시작하기를 기다리는 중...</div>`}
+      ${errHtml}
+    `;
+  } else if (state.phase === "PICK_ENVELOPE") {
+    const taken = new Set(state.players.filter(p => p.envelopeId !== null).map(p => p.envelopeId));
+    pp.innerHTML = `
+      <div class="card-title"><span>✉️ 봉투 선택 (1/2)</span></div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">서로 다른 무리의 명사 5개가 들어 있는 봉투 6개 중 하나를 고르세요.</p>
+      ${me.envelopeId !== null ? `<div class="pill pill-green">${me.envelopeId}번 봉투 선택 완료! 다른 플레이어를 기다리는 중...</div>` : `
+        <div class="grid-3">
+          ${state.envelopes.map(e => `<button class="env-btn ${taken.has(e.id) ? "taken" : ""}" ${taken.has(e.id) ? "disabled" : ""} onclick="dispatch({action:'pick_envelope', envelopeId:${e.id}})">✉️ ${e.id}번 봉투</button>`).join("")}
+        </div>
+      `}
+      ${errHtml}
+    `;
+  } else if (state.phase === "PICK_WORD") {
+    if (isSetter) {
+      pp.innerHTML = `
+        <div class="card-title"><span>🎯 ${state.round}라운드 히든 워드 선택</span></div>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">이번에 숨길 단어를 하나 고르세요. (한 번 쓴 단어는 재사용 불가)</p>
+        <div class="grid-2">
+          ${me.envelope.map(w => {
+            const u = me.usedWords.includes(w);
+            return `<button class="word-btn ${u ? "used" : ""}" ${u ? "disabled" : ""} onclick="dispatch({action:'pick_word', word:'${w}'})">${w}</button>`;
+          }).join("")}
+        </div>
+        ${errHtml}
+      `;
+    } else {
+      pp.innerHTML = `<div class="card-title"><span>⏳ ${setter.name}님이 히든 워드를 고르는 중...</span></div>`;
+    }
+  } else if (state.phase === "HINTING") {
+    if (isSetter) {
+      pp.innerHTML = `
+        <div class="card-title"><span>🛡️ 힌트 제시 · 내 단어: <span style="color:#fff">${state.currentSecret}</span></span></div>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:10px;">유사도 <b>95% 이상</b>이 나오면 즉시 힌트가 종료됩니다. (${10 - state.hints.length}개 남음)</p>
+        <div class="row" style="margin-bottom:8px;">
+          <input id="hintInput" class="input" placeholder="한글 명사 힌트 입력" onkeydown="if(event.key==='Enter')submitHint()" />
+          <button class="btn btn-gold" style="white-space:nowrap" onclick="submitHint()">제출</button>
+        </div>
+        <button class="btn btn-red btn-sm" onclick="dispatch({action:'end_hints'})">힌트 그만 내기 (95% 미만이면 AI가 최고 유사 단어 공개)</button>
+        ${errHtml}
+      `;
+    } else {
+      pp.innerHTML = `<div class="card-title"><span>⏳ ${setter.name}님이 ${state.attempt}차 힌트를 작성 중...</span></div>`;
+    }
+  } else if (state.phase === "GUESSING") {
+    if (isSetter) {
+      pp.innerHTML = `<div class="card-title"><span>🛡️ 내 단어(${state.currentSecret}) 방어 중!</span></div><p style="font-size:13px;color:var(--muted);">다른 플레이어들이 정답을 추리하고 있습니다...</p>`;
+    } else if (me.guess !== null) {
+      pp.innerHTML = `<div class="card-title"><span>✅ 답안 제출 완료: ${me.guess}${me.extraGuess ? " / " + me.extraGuess : ""}</span></div><p style="font-size:13px;color:var(--muted);">다른 플레이어 제출을 기다리는 중...</p>`;
+    } else {
+      pp.innerHTML = `
+        <div class="card-title"><span>🔍 ${setter.name}님의 히든 워드 맞히기</span></div>
+        <div class="row" style="margin-bottom:8px;">
+          <input id="guessInput" class="input" placeholder="정답 명사 입력" onkeydown="if(event.key==='Enter')submitGuess()" />
+          <button class="btn btn-gold" style="white-space:nowrap" onclick="submitGuess()">정답 제출</button>
+        </div>
+        ${me.piece > 0 ? `<div class="row"><input id="extraGuessInput" class="input" placeholder="(선택) 피스 1개 사용해 추가 답안 입력" /></div>` : ""}
+        ${errHtml}
+      `;
+    }
+  } else if (state.phase === "ROUND_END") {
+    const rev = state.lastReveal || {};
+    pp.innerHTML = `
+      <div class="card-title"><span>✨ 이번 단어 결과 공개</span></div>
+      <div style="font-size:20px;font-weight:800;margin-bottom:8px;">정답: <span style="color:var(--gold)">${rev.secret || state.currentSecret}</span></div>
+      <p style="font-size:13.5px;color:var(--muted);margin-bottom:12px;">
+        ${rev.winners && rev.winners.length ? `맞힌 플레이어: ${rev.winners.join(", ")}` : `${setter.name}님이 끝까지 방어에 성공했습니다!`}
+      </p>
+      ${isHost ? `<button class="btn btn-gold" style="width:100%" onclick="dispatch({action:'next_turn'})">다음 차례로 진행</button>` : `<div class="pill">방장이 다음 차례로 넘기기를 기다리는 중...</div>`}
+    `;
+  } else if (state.phase === "GAME_OVER") {
+    const sorted = [...state.players].sort((a, b) => b.score - a.score);
+    pp.innerHTML = `
+      <div class="card-title"><span>🏆 최종 순위</span></div>
+      <div style="display:grid;gap:6px;margin-bottom:14px;">
+        ${sorted.map((p, i) => `<div class="hint-item"><b>${i + 1}위 · ${p.name}</b><span class="mono" style="color:var(--gold);font-weight:800">${p.score}점</span></div>`).join("")}
+      </div>
+      <button class="btn btn-gold" style="width:100%" onclick="goHome()">로비로 돌아가기</button>
+    `;
+  }
+
+  renderHints();
+  el("gameLog").innerHTML = (state.log || []).slice(-20).reverse().map(x => `<div>• ${x}</div>`).join("");
+}
+
+function submitHint() {
+  const inp = el("hintInput");
+  if (!inp) return;
+  const val = inp.value;
+  inp.value = "";
+  dispatch({ action: "submit_hint", hint: val });
+}
+
+function submitGuess() {
+  const g1 = el("guessInput")?.value || "";
+  const g2 = el("extraGuessInput")?.value || "";
+  dispatch({ action: "submit_guess", guess: g1, extraGuess: g2 });
+}
+</script>
+</body>
+</html>
