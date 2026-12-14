@@ -527,6 +527,18 @@
       margin-top: 12px;
       white-space: pre-line;
     }
+    .art-explain {
+      background: rgba(184, 140, 255, 0.08);
+      border: 1px solid rgba(184, 140, 255, 0.25);
+      border-left: 3px solid var(--purple);
+      border-radius: 10px;
+      padding: 9px 11px;
+      margin-top: 8px;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #dbe3ef;
+    }
+    .art-explain strong { color: #e9d5ff; }
   </style>
 </head>
 <body>
@@ -542,7 +554,7 @@
 
     <div class="layout">
       <div>
-        <input type="text" class="search-box" id="searchInput" placeholder="이름, 성유물, 무기 검색 (예: 로엔, 백술창...)" />
+        <input type="text" class="search-box" id="searchInput" placeholder="이름, 무기군, 성유물, 무기 검색 (예: 네페르, 법구...)" />
         <div class="elem-filters" id="elemFilters">
           <button class="ef-btn active" data-elem="all">전체</button>
           <button class="ef-btn" data-elem="불"><span class="elem-svg" data-e="불"></span> 불</button>
@@ -552,6 +564,15 @@
           <button class="ef-btn" data-elem="풀"><span class="elem-svg" data-e="풀"></span> 풀</button>
           <button class="ef-btn" data-elem="바람"><span class="elem-svg" data-e="바람"></span> 바람</button>
           <button class="ef-btn" data-elem="바위"><span class="elem-svg" data-e="바위"></span> 바위</button>
+        </div>
+        <div class="sort-row" id="wepFilters">
+          <span class="sort-label">무기</span>
+          <button class="sort-btn active" data-wtype="all">전체</button>
+          <button class="sort-btn" data-wtype="한손검">🗡️ 한손검</button>
+          <button class="sort-btn" data-wtype="양손검">⚔️ 양손검</button>
+          <button class="sort-btn" data-wtype="장병기">🔱 장병기</button>
+          <button class="sort-btn" data-wtype="활">🏹 활</button>
+          <button class="sort-btn" data-wtype="법구">📖 법구</button>
         </div>
         <div class="sort-row" id="sortRow">
           <span class="sort-label">정렬</span>
@@ -569,8 +590,8 @@
     </div>
   </div>
 
-  <script src="data.js?v=202612142125"></script>
-  <script src="icons-eq.js?v=202612142125"></script>
+  <script src="data.js?v=202612150745"></script>
+  <script src="icons-eq.js?v=202612150745"></script>
   <script>
     const EQ_ICONS = window.EQ_ICONS || {};
     const ART_KEYS = Object.keys(EQ_ICONS).filter(k => k.startsWith("art:")).map(k => k.slice(4)).sort((a, b) => b.length - a.length);
@@ -611,21 +632,241 @@
     const ELEM_ORDER = { "불": 1, "물": 2, "얼음": 3, "번개": 4, "풀": 5, "바람": 6, "바위": 7 };
     const CHARS = window.GENSHIN_CHARS || [];
     let curElem = "all";
+    let curWepType = "all";
     let curSort = "newest";
     let curQuery = "";
     let curCharId = CHARS.find(c => c.name === "로엔")?.id || CHARS[0]?.id;
     let curBuildIdx = 0;
     let curArtIdx = 0;
     let curWepIdx = 0;
+    const WEP_TYPE_EMOJI = { "한손검": "🗡️", "양손검": "⚔️", "장병기": "🔱", "활": "🏹", "법구": "📖" };
+
+    const ART_INFO = {
+      "그림자 사냥꾼": {
+        effect: "2세트: 일반·강공격 피해 +15% / 4세트: 현재 HP 증감 시 치명타 확률 +12% (최대 3스택 = +36%)",
+        why: "자체 HP 증감이나 푸리나 조합에서 치확 +36%를 상시로 받아 치피에 투자할 수 있어 딜 고점이 가장 높아요."
+      },
+      "불타오르는 화염의 마녀": {
+        effect: "2세트: 불 원소 피해 +15% / 4세트: 과부하·연소 피해 +40%, 증발·융해 보너스 +15%, 스킬 사용 시 불 피증 중첩",
+        why: "증발·융해 반응 계수 +15%와 불 피증 덕분에 푸리나 없는 정석 불 딜러 조합에서 가장 안정적인 성능을 내요."
+      },
+      "추억의 시메나와": {
+        effect: "2세트: 공격력 +18% / 4세트: 원소 에너지를 15pt 소모해 10초간 일반·강공격·낙하 공격 피해 +50%",
+        why: "원폭 의존도가 낮고 평타·강공격 비중이 큰 딜러에게 50%라는 높은 피증을 제공해 줘요."
+      },
+      "하늘 경계가 드러난 밤": {
+        effect: "2세트: 원마 +80 / 4세트: 파티 달빛 반응 시 필드 위 치확 +15%(초승)·+30%(보름) & 파티 달빛 반응 피해 +10%",
+        why: "원마와 치확 30%, 달빛 반응 피증을 동시에 챙겨 달빛 개화·감전·확산 딜러에게 대체 불가 1순위예요."
+      },
+      "바람이 시작되는 날": {
+        effect: "2세트: 공격력 +18% / 4세트: 일반·강공·스킬·원폭 명중 시 공격력 +25%(마도 캐릭터는 추가 치확 +20%)",
+        why: "마도 캐릭터 기준 공격력 +43%와 치확 +20%를 한 번에 얻어 세팅 효율이 압도적으로 높아요."
+      },
+      "샛별과 달의 여명": {
+        effect: "2세트: 원마 +80 / 4세트: 대기 상태에서 달빛 반응 피해 +20% (달빛 징조·보름 시 +40% 추가)",
+        why: "대기 상태에서 발동하는 달빛 반응 피해를 최대 +60%까지 끌어올려 오프필드 달빛 서브딜러 최적 세트예요."
+      },
+      "산산조각 난 별의 기억": {
+        effect: "2세트: 공격력 +18% / 4세트: 초전도 피해 +80% · 별 초전도 피해 +40%, 해당 적 공격 시 치확 +16%",
+        why: "별 초전도 반응 피해와 치확 +16%를 함께 올려 별 초전도 특화 딜러에게 가장 높은 기대값을 줘요."
+      },
+      "용광로의 메아리": {
+        effect: "2세트: 원소 충전 효율 +20% / 4세트: 별빛 반응·초전도 서포팅 및 파티 반응 피해 강화",
+        why: "원충 20%로 사이클을 안정시키면서 파티의 별빛 반응 화력을 끌어올려 주는 전용 서포터 세트예요."
+      },
+      "하늘의 은총": {
+        effect: "2세트: 원소 피해 보너스 관련 효과 / 4세트: 핵심 스킬·파티 시너지 강화",
+        why: "캐릭터의 주력 딜 계수와 파티 버프 구조에 가장 알맞은 전용 세트예요."
+      },
+      "핏빛 서약": {
+        effect: "2세트: 공격력 +18% / 4세트: 별 확산 반응 후 10초간 치확 +16% · 별 확산 반응 피해 +40%",
+        why: "공격력·치확·별 확산 피해를 모두 올려 별 확산 메인 딜러에게 가장 높은 딜을 보장해요."
+      },
+      "흑요석 비전": {
+        effect: "2세트: 밤혼 가호 상태에서 주는 피해 +15% / 4세트: 필드 위 밤혼 소모 시 치명타 확률 +40%",
+        why: "치확 +40%라는 파격적인 수치 덕분에 부옵을 치피와 공격력/체력에 몰아줄 수 있어 나타 딜러 1순위예요."
+      },
+      "잿더미성 용사의 두루마리": {
+        effect: "2세트: 밤혼 발산 시 원소 에너지 6pt 회복 / 4세트: 관련 원소 반응 시 파티 원소 피증 +12%(밤혼 가호 시 +40%)",
+        why: "파티 전체에 최대 40%의 원소 피해 보너스를 뿌려 서포터·서브딜러 1순위로 꼽혀요."
+      },
+      "절연의 기치": {
+        effect: "2세트: 원소 충전 효율 +20% / 4세트: 원충의 25%만큼 원소폭발 피해 증가 (최대 +75%)",
+        why: "원충을 챙길수록 원폭 딜이 같이 올라 원폭 의존도가 높은 딜러·서브딜러의 영원한 1순위예요."
+      },
+      "황금 극단": {
+        effect: "2세트: 원소전투 스킬 피해 +20% / 4세트: 원소전투 스킬 피해 +25% (대기 시 추가 +25%, 총 +70%)",
+        why: "대기 상태에서 스킬 딜이 최대 +70% 증가해 오프필드 E 딜러에게 압도적이에요."
+      },
+      "청록색 그림자": {
+        effect: "2세트: 바람 원소 피해 +15% / 4세트: 확산 피해 +60%, 확산된 원소의 적 내성 -40%",
+        why: "적 원소 내성 40% 감소 효과가 파티 전체 딜을 25~30% 가까이 올려주는 바람 서포터 필수 세트예요."
+      },
+      "깊은 숲의 기억": {
+        effect: "2세트: 풀 원소 피해 +15% / 4세트: 스킬·원폭 명중 시 적의 풀 원소 내성 -30%",
+        why: "파티에 풀 내성 감소 요원이 없으면 풀·개화 계열 딜이 크게 떨어지기 때문에 반드시 1명이 착용해요."
+      },
+      "도금된 꿈": {
+        effect: "2세트: 원마 +80 / 4세트: 원소 반응 후 파티 원소에 따라 공격력 +14% 또는 원마 +50 (최대 3중첩)",
+        why: "원마를 최대 +230pt까지 당겨올 수 있어 격화·만개·증발 등 원마 기반 딜러에게 좋아요."
+      },
+      "잃어버린 낙원의 꽃": {
+        effect: "2세트: 원마 +80 / 4세트: 개화·만개·발화 반응 피해 +40% (발동 시 중첩으로 추가 증가)",
+        why: "개화·만개·발화 반응 피해 증가량 자체가 가장 높아 순수 개화 트리거 캐릭터의 최고점 세트예요."
+      },
+      "얼음바람 속에서 길잃은 용사": {
+        effect: "2세트: 얼음 원소 피해 +15% / 4세트: 얼음 부착 적 공격 시 치확 +20%, 빙결 적 공격 시 추가 +20%",
+        why: "빙결 파티 기준 치확 +40%를 확보해 치명타 피해를 극대화할 수 있어요."
+      },
+      "풍요로운 꿈의 껍데기": {
+        effect: "2세트: 방어력 +30% / 4세트: 바위 피해 또는 대기 시 방어력 최대 +24%, 바위 원소 피해 +24%",
+        why: "방어력 계수를 쓰는 바위 캐릭터에게 방어력 +54%와 바위 피증 +24%를 모두 몰아줘요."
+      },
+      "조화로운 공상의 단편": {
+        effect: "2세트: 공격력 +18% / 4세트: 생명의 계약 수치 증감 시 주는 피해 +18% (최대 3중첩 = +54%)",
+        why: "생명의 계약 캐릭터가 상시 피증 +54%를 받아 다른 세트보다 딜 차이가 크게 나요."
+      },
+      "미완의 몽상": {
+        effect: "2세트: 공격력 +18% / 4세트: 연소 상태 적이 있을 때 주는 피해 +50%",
+        why: "연소·역연소 파티에서 상시 피증 +50%를 제공해 전용 세트 역할을 해요."
+      },
+      "긴 밤의 맹세": {
+        effect: "2세트: 낙하 공격 피해 +25% / 4세트: 낙하·강공·스킬 명중 시 낙하 공격 피해 최대 +75% (총 +100%)",
+        why: "낙하 공격 피해 보너스 합계가 +100%에 달해 낙공 특화 딜러의 최고점 세트예요."
+      },
+      "깊은 회랑의 피날레": {
+        effect: "2세트: 얼음 원소 피해 +15% / 4세트: 원소 에너지 0일 때 일반 공격 또는 원폭 피해 +60%",
+        why: "원소 에너지를 쓰지 않는 캐릭터가 상시 피증 +60%를 받아 1순위 전용 세트로 쓰여요."
+      },
+      "달을 엮는 밤노래": {
+        effect: "2세트: 원소 충전 효율 +20% / 4세트: 달빛 반응·원마 서포팅으로 파티 달빛 반응 화력 강화",
+        why: "원충과 파티 원마·달빛 반응 버프를 동시에 챙겨 달빛 파티 서포터 1순위로 꼽혀요."
+      },
+      "옛 왕실의 의식": {
+        effect: "2세트: 원소폭발 피해 +20% / 4세트: 원소폭발 발동 시 파티 전체 공격력 +20%",
+        why: "파티원 공격력 +20% 버프 덕분에 공계수 메인 딜러를 돕는 서포터의 정석 세트예요."
+      },
+      "견고한 천암": {
+        effect: "2세트: HP +20% / 4세트: 원소전투 스킬 명중 시 파티 공격력 +20% · 보호막 강화 +30%",
+        why: "오프필드 스킬이 계속 맞는 서포터·보호막 캐릭터가 파티 공버프와 실드를 동시에 챙길 수 있어요."
+      },
+      "지난날의 노래": {
+        effect: "2세트: 치유 보너스 +15% / 4세트: 누적 치유량에 비례해 온필드 캐릭터의 가하는 피해 고정 수치 추가",
+        why: "치유량이 높은 힐러가 아군 딜을 직접 보태주는 현대형 힐러 1순위 세트예요."
+      },
+      "바다에 물든 거대 조개": {
+        effect: "2세트: 치유 보너스 +15% / 4세트: 치유량을 기록해 3.5초마다 주변 적에게 최대 약 27,000 고정 물리 피해",
+        why: "힐을 하면서 추가 범위 피해까지 넣어 줘 힐러의 서브딜 기여도를 높여줘요."
+      },
+      "메아리숲의 야화": {
+        effect: "2세트: 공격력 +18% / 4세트: 스킬 후 바위 피해 +20% (결정화 보호막 보유 시 추가 +30%, 총 +50%)",
+        why: "바위 피증 +50%로 결정화를 곁들이는 바위 온필드 딜러에게 최고 효율을 내요."
+      },
+      "모래 위 누각의 역사": {
+        effect: "2세트: 바람 원소 피해 +15% / 4세트: 강공격 명중 시 공속 +10%, 일반·강공·낙공 피해 +40%",
+        why: "공속과 평타·강공 피증을 함께 올려 평타/강공 기반 바람 딜러에게 가장 좋아요."
+      },
+      "검투사의 피날레": {
+        effect: "2세트: 공격력 +18% / 4세트: 한손검·양손검·장병기 캐릭터 일반 공격 피해 +35%",
+        why: "보스 파밍으로 모으기 쉬우면서도 평타 위주 딜러에게 준수한 효율을 내요."
+      },
+      "대지를 유랑하는 악단": {
+        effect: "2세트: 원마 +80 / 4세트: 활·법구 캐릭터 강공격 피해 +35%",
+        why: "활·법구 강공격 딜러에게 원마와 강공 피증을 동시에 제공해 꾸준히 쓰여요."
+      },
+      "몰락한 마음": {
+        effect: "2세트: 물 원소 피해 +15% / 4세트: 원소전투 스킬 후 15초간 일반·강공격 피해 +30%",
+        why: "물 원소 평타·강공격 딜러에게 깔끔한 피증을 줘요."
+      },
+      "번개 같은 분노": {
+        effect: "2세트: 번개 원소 피해 +15% / 4세트: 과부하·감전·초전도·촉진 피해 증가 및 반응 시 E 쿨타임 -1초",
+        why: "원소전투 스킬 회전율이 핵심인 번개 촉진·감전 딜러에게 쿨감 효과가 대체 불가예요."
+      },
+      "유구한 반암": {
+        effect: "2세트: 바위 원소 피해 +15% / 4세트: 결정 조각 획득 시 파티 해당 원소 피해 +35%",
+        why: "바위 서포터가 파티 메인 원소 피증을 +35% 올려주는 버프 세트예요."
+      },
+      "창백의 화염": {
+        effect: "2세트: 물리 피해 +25% / 4세트: 스킬 명중 시 공격력 +9% (2중첩 시 물리 피증 2배, 총 물피 +50%)",
+        why: "물리 딜러에게 가장 높은 물리 피해와 공격력 보너스를 줘요."
+      },
+      "감로빛 꽃바다": {
+        effect: "2세트: HP +20% / 4세트: 원소전투 스킬·폭발 피해 +10% (피격 시 최대 +80%)",
+        why: "자해나 피격 기믹이 있는 HP 기반 딜러·서브딜러가 높은 스킬/원폭 피증을 챙길 수 있어요."
+      },
+      "진사 왕생록": {
+        effect: "2세트: 공격력 +18% / 4세트: 원폭 후 HP 감소 시 공격력 최대 +48% 추가 (총 +66%)",
+        why: "체력이 깎이는 원폭 딜러(소 등)에게 총 66%에 달하는 공격력을 몰아줘요."
+      },
+      "제사의 여운": {
+        effect: "2세트: 공격력 +18% / 4세트: 일반 공격 명중 시 확률적으로 공격력의 70%만큼 피해 증가",
+        why: "공속이 빠른 평타 메인 딜러의 기대 딜량을 끌어올려 줘요."
+      },
+      "교관": {
+        effect: "2세트: 원마 +80 / 4세트: 원소 반응 발동 시 파티 전체 원마 +120 (4성 세트)",
+        why: "4성 성유물이지만 파티 전체에 원마 +120을 주는 버프가 워낙 커서 원마 파티 서포터로 많이 써요."
+      },
+      "유배자": {
+        effect: "2세트: 원충 +20% / 4세트: 원폭 발동 시 다른 파티원 원소 에너지 6pt 회복 (4성 세트)",
+        why: "파티 원충 부담을 크게 덜어 주는 4성 가성비 서포터 세트예요."
+      },
+      "사랑받는 소녀": {
+        effect: "2세트: 치유 효과 +15% / 4세트: 스킬·원폭 후 10초간 파티원 받는 치유 +20%",
+        why: "순수 치유량 자체를 가장 크게 늘려야 할 때 선택하는 힐러 세트예요."
+      },
+      "불 위를 걷는 현인": {
+        effect: "2세트: 불 원소 내성 +40% / 4세트: 불 부착 적에게 주는 피해 +35%",
+        why: "불 원소가 계속 묻어 있는 깡불·역융해 조합 등에서 피증을 챙길 때 쓰여요."
+      },
+      "날아오르는 유성": {
+        effect: "2세트: 보호막 강화 +35% / 4세트: 보호막 상태일 때 일반·강공격 피해 +40%",
+        why: "보호막을 상시 유지하는 평타/강공격 딜러가 안정적으로 딜을 넣을 때 써요."
+      }
+    };
+
+    function getArtExplain(artName, charName, isTop) {
+      if (charName === "호두" && artName.includes("그림자 사냥꾼")) {
+        return {
+          title: isTop ? "1순위 이유 (호두 · 현재 메타)" : "성유물 효과 (호두 · 푸리나 조합)",
+          effect: ART_INFO["그림자 사냥꾼"].effect,
+          why: "푸리나와 함께 쓰면 파티 HP 증감이 계속 일어나 치확 +36%를 상시로 받아요. 그래서 기존 마녀 4세트보다 세팅 난이도가 낮고 최종 딜 고점도 가장 높아서 1순위예요! (푸리나 없는 파티라면 불타오르는 화염의 마녀 4세트가 1순위예요.)"
+        };
+      }
+      if (charName === "호두" && artName.includes("불타오르는 화염의 마녀")) {
+        return {
+          title: "대체/정석 선택 (푸리나 없는 호두)",
+          effect: ART_INFO["불타오르는 화염의 마녀"].effect,
+          why: "행추·야란·종려처럼 푸리나 없이 쓰는 전통 증발 파티에서는 그림자 4세트 스택을 못 채우므로 마녀 4세트가 가장 좋아요."
+        };
+      }
+      const keys = Object.keys(ART_INFO).sort((a, b) => b.length - a.length);
+      for (const k of keys) {
+        if (artName.includes(k) && !artName.includes("+")) {
+          return {
+            title: isTop ? "왜 1순위일까?" : "성유물 효과 & 특징",
+            effect: ART_INFO[k].effect,
+            why: ART_INFO[k].why
+          };
+        }
+      }
+      if (artName.includes("+")) {
+        return {
+          title: isTop ? "왜 1순위일까? (2+2 조합)" : "2세트 + 2세트 조합",
+          effect: "서로 다른 2세트 옵션을 섞어 주력 스탯을 바로 챙기는 조합이에요.",
+          why: "4세트 효과를 온전히 받기 어렵거나, 부옵션이 잘 뜬 2+2 파츠를 조합할 때 가장 안정적인 효율이 나와요."
+        };
+      }
+      return null;
+    }
     let curTier = "mid";
     let curResonances = [];
 
     const RESONANCES = [
-      { id: "불", label: "불 공명 (공+25%)", desc: "불 공명 공+25%" },
-      { id: "물", label: "물 공명 (HP+25%)", desc: "물 공명 HP+25%" },
-      { id: "얼음", label: "얼음 공명 (치확+15%)", desc: "얼음 공명 치확+15% 반영" },
-      { id: "풀", label: "풀 공명 (원마+50~100)", desc: "풀 공명 원마+80 반영" },
-      { id: "번개", label: "번개 공명 (원충 여유)", desc: "번개 공명 원충 -10% 여유" },
+      { id: "불", label: "불 공명 (공+25%)", desc: "불 공명(공+25%)으로 목표 공격력 -220 하향" },
+      { id: "물", label: "물 공명 (HP+25%)", desc: "물 공명(HP+25%)으로 목표 HP -3,500 하향" },
+      { id: "얼음", label: "얼음 공명 (치확+15%)", desc: "얼음 공명(치확+15%)으로 목표 치확 -15% 하향" },
+      { id: "풀", label: "풀 공명 (원마+50~100)", desc: "풀 공명(원마+80)으로 목표 원마 -80 하향" },
+      { id: "번개", label: "번개 공명 (원충 여유)", desc: "번개 공명(원충)으로 목표 원충 -10% 하향" },
     ];
 
     function classifyBuildLabel(b, idx, total) {
@@ -703,11 +944,11 @@
             if (!notes.includes("4성·3성 무기 기준 공격력 하향 조정")) notes.push("4성·3성 무기 기준 공격력 하향 조정");
           }
           if (isEnd) val = shiftNumberInStr(val, 200);
-          if (hasPyroRes) val = shiftNumberInStr(val, 220);
+          if (hasPyroRes) val = shiftNumberInStr(val, -220);
         }
-        if (lbl === "HP") {
+        if (lbl === "HP" || lbl === "체력") {
           if (isEnd) val = shiftNumberInStr(val, 3000);
-          if (hasHydroRes) val = shiftNumberInStr(val, 3800);
+          if (hasHydroRes) val = shiftNumberInStr(val, -3500);
         }
         if (lbl === "방어력" && isEnd) val = shiftNumberInStr(val, 250);
         if (lbl === "원소 마스터리") {
@@ -716,7 +957,7 @@
             notes.push("원마 무기 기준 +120 반영");
           }
           if (isEnd) val = shiftNumberInStr(val, 80);
-          if (hasDendroRes) val = shiftNumberInStr(val, 80);
+          if (hasDendroRes) val = shiftNumberInStr(val, -80);
         }
         if (lbl === "원소 충전") {
           if (isER) {
@@ -767,9 +1008,10 @@
       const q = curQuery.toLowerCase();
       const filtered = CHARS.filter(c => {
         const matchElem = curElem === "all" || c.element === curElem;
-        if (!matchElem) return false;
+        const matchWepType = curWepType === "all" || c.weaponType === curWepType;
+        if (!matchElem || !matchWepType) return false;
         if (!q) return true;
-        if (c.name.toLowerCase().includes(q) || c.region.toLowerCase().includes(q)) return true;
+        if (c.name.toLowerCase().includes(q) || c.region.toLowerCase().includes(q) || (c.weaponType || "").toLowerCase().includes(q)) return true;
         return c.builds.some(b =>
           b.weapons.some(w => w.toLowerCase().includes(q)) ||
           b.artifacts.some(a => a.toLowerCase().includes(q))
@@ -808,7 +1050,7 @@
             <img src="${c.icon}" alt="${c.name}" loading="lazy" />
           </div>
           <div class="c-name">${c.name}</div>
-          ${c.version ? `<div style="font-size:10px;color:var(--muted);font-family:var(--font-mono);">v${c.version}</div>` : ""}
+          <div style="font-size:10px;color:var(--muted);font-family:var(--font-mono);">${c.version ? `v${c.version}` : ""}${c.weaponType ? ` · ${c.weaponType}` : ""}</div>
         </button>
       `).join("");
 
@@ -852,6 +1094,7 @@
               <h2>${c.name}</h2>
               <div class="meta-row">
                 <span class="role-pill">${elemIcon(c.element)} ${c.element} · ${c.rarity}★</span>
+                ${c.weaponType ? `<span class="role-pill">${WEP_TYPE_EMOJI[c.weaponType] || "🗡️"} ${c.weaponType}</span>` : ""}
                 ${c.region ? `<span class="role-pill">${c.region}</span>` : ""}
                 ${c.asc ? `<span class="role-pill">돌파: ${c.asc}</span>` : ""}
               </div>
@@ -904,6 +1147,10 @@
           <div class="chips" id="artChips">
             ${arts.map((a, i) => `<button type="button" class="chip ${i === curArtIdx ? "selected" : (i === 0 ? "top" : "")}" data-aidx="${i}">${getArtIconHtml(a)}<span>${arts.length > 1 ? `${i + 1}순위 · ` : ""}${a}</span></button>`).join("")}
           </div>
+          ${(() => {
+            const ex = getArtExplain(selArt, c.name, curArtIdx === 0);
+            return ex ? `<div class="art-explain"><strong>📖 ${ex.title}</strong><br/><span style="color:#b8c3d8;">${ex.effect}</span><br/>→ ${ex.why}</div>` : "";
+          })()}
         </div>
 
         <div class="sec">
@@ -992,6 +1239,15 @@
         document.getElementById("elemFilters").querySelectorAll(".ef-btn").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         curElem = btn.dataset.elem;
+        renderList();
+      });
+    });
+
+    document.getElementById("wepFilters").querySelectorAll(".sort-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.getElementById("wepFilters").querySelectorAll(".sort-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        curWepType = btn.dataset.wtype;
         renderList();
       });
     });
