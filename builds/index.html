@@ -447,6 +447,87 @@
       margin-left: 4px;
       line-height: 1.4;
     }
+    .mat-section {
+      background: var(--card2);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .mat-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .mat-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+    .mat-mode-tabs {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .mat-mode-btn {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.7);
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .mat-mode-btn.active {
+      background: rgba(245, 197, 66, 0.2);
+      color: var(--gold);
+      border-color: rgba(245, 197, 66, 0.5);
+    }
+    .mat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      gap: 7px;
+    }
+    .mat-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 8px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border-soft);
+    }
+    .mat-item.r5 { border-color: rgba(245, 158, 11, 0.45); }
+    .mat-item.r4 { border-color: rgba(168, 85, 247, 0.42); }
+    .mat-item.r3 { border-color: rgba(59, 130, 246, 0.38); }
+    .mat-item.r2 { border-color: rgba(34, 197, 94, 0.35); }
+    .mat-ico {
+      width: 32px;
+      height: 32px;
+      border-radius: 7px;
+      object-fit: contain;
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .mat-meta { min-width: 0; flex: 1; }
+    .mat-name {
+      font-size: 11px;
+      font-weight: 600;
+      color: #e2e8f0;
+      line-height: 1.25;
+      word-break: keep-all;
+    }
+    .mat-cnt {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--gold);
+      margin-top: 2px;
+    }
 
     .stat-grid {
       display: grid;
@@ -680,14 +761,16 @@
     </div>
   </div>
 
-  <script src="data.js?v=202612152235"></script>
-  <script src="icons-eq.js?v=202612152235"></script>
-  <script src="constellations.js?v=202612152235"></script>
-  <script src="talents.js?v=202612152235"></script>
+  <script src="data.js?v=202612152245"></script>
+  <script src="icons-eq.js?v=202612152245"></script>
+  <script src="constellations.js?v=202612152245"></script>
+  <script src="talents.js?v=202612152245"></script>
+  <script src="materials.js?v=202612152245"></script>
   <script>
     const EQ_ICONS = window.EQ_ICONS || {};
     const CONSTELLATIONS = window.GENSHIN_CONSTELLATIONS || {};
     const TALENTS = window.GENSHIN_TALENTS || {};
+    const MATERIALS = window.GENSHIN_MATERIALS || { chars: {}, mats: {} };
     const ART_KEYS = Object.keys(EQ_ICONS).filter(k => k.startsWith("art:")).map(k => k.slice(4)).sort((a, b) => b.length - a.length);
 
     function getArtIconHtml(artName) {
@@ -734,6 +817,7 @@
     let curArtIdx = 0;
     let curWepIdx = 0;
     let curDetailTab = "build";
+    let curMatMode = "t10";
     const WEP_TYPE_EMOJI = { "한손검": "🗡️", "양손검": "⚔️", "장병기": "🔱", "활": "🏹", "법구": "📖" };
 
     const ART_INFO = {
@@ -1210,11 +1294,60 @@
 
         <div class="detail-tabs">
           <button type="button" class="d-tab ${curDetailTab === "build" ? "active" : ""}" data-dtab="build">⚔️ 세팅 가이드</button>
+          <button type="button" class="d-tab ${curDetailTab === "mats" ? "active" : ""}" data-dtab="mats">💎 육성 재화</button>
           <button type="button" class="d-tab ${curDetailTab === "talent" ? "active" : ""}" data-dtab="talent">📘 특성 설명</button>
           <button type="button" class="d-tab ${curDetailTab === "constel" ? "active" : ""}" data-dtab="constel">🌟 돌파 설명 (1~6돌)</button>
         </div>
 
-        ${curDetailTab === "talent" ? `
+        ${curDetailTab === "mats" ? (() => {
+          const cm = (MATERIALS.chars || {})[c.name];
+          const matMap = MATERIALS.mats || {};
+          if (!cm) return `<div class="tip-box">이 캐릭터의 육성 재화 정보를 아직 불러오지 못했어요.</div>`;
+          const renderMatCard = (mid, cnt) => {
+            const info = matMap[mid] || { name: "재료 " + mid, rank: 1, img: "" };
+            return `
+              <div class="mat-item r${info.rank || 1}">
+                ${info.img ? `<img class="mat-ico" src="${info.img}" alt="" />` : ""}
+                <div class="mat-meta">
+                  <div class="mat-name">${info.name}</div>
+                  <div class="mat-cnt">×${Number(cnt).toLocaleString()}</div>
+                </div>
+              </div>`;
+          };
+          const sortIds = (obj) => Object.entries(obj).sort((a, b) => ((matMap[b[0]]?.rank || 0) - (matMap[a[0]]?.rank || 0)) || Number(a[0]) - Number(b[0]));
+          const ascTotalMora = (cm.asc?.mora || 420000) + 1673400;
+          const mult = curMatMode === "t10x3" ? 3 : 1;
+          const tSrc = curMatMode === "t9" ? cm.t9 : cm.t10;
+          const tMora = (tSrc?.mora || 0) * mult;
+          const tEntries = sortIds(tSrc?.items || {}).map(([mid, cnt]) => [mid, cnt * mult]);
+          return `
+            <div class="mat-section">
+              <div class="mat-head">
+                <div class="mat-title">✨ 레벨 돌파 (Lv.1 → 90 · 6돌파)</div>
+                <span style="font-size:11px;color:var(--muted);">모라 2,093,400 (육성+돌파)</span>
+              </div>
+              <div class="mat-grid">
+                ${renderMatCard("202", ascTotalMora)}
+                ${renderMatCard("104003", 419)}
+                ${sortIds(cm.asc?.items || {}).map(([mid, cnt]) => renderMatCard(mid, cnt)).join("")}
+              </div>
+            </div>
+            <div class="mat-section">
+              <div class="mat-head">
+                <div class="mat-title">📘 특성 육성 재화</div>
+                <div class="mat-mode-tabs">
+                  <button type="button" class="mat-mode-btn ${curMatMode === "t9" ? "active" : ""}" data-mmode="t9">1특성 (1→9)</button>
+                  <button type="button" class="mat-mode-btn ${curMatMode === "t10" ? "active" : ""}" data-mmode="t10">1특성 (1→10)</button>
+                  <button type="button" class="mat-mode-btn ${curMatMode === "t10x3" ? "active" : ""}" data-mmode="t10x3">3특성 (올10)</button>
+                </div>
+              </div>
+              <div class="mat-grid">
+                ${renderMatCard("202", tMora)}
+                ${tEntries.map(([mid, cnt]) => renderMatCard(mid, cnt)).join("")}
+              </div>
+            </div>
+          `;
+        })() : curDetailTab === "talent" ? `
           <div class="constel-list">
             ${talents.length ? talents.map(tl => `
               <div class="constel-card ${tl.kind !== "고유 특성" ? "key" : ""}">
@@ -1324,6 +1457,13 @@
       panel.querySelectorAll(".d-tab").forEach(btn => {
         btn.addEventListener("click", () => {
           curDetailTab = btn.dataset.dtab;
+          renderDetail();
+        });
+      });
+
+      panel.querySelectorAll(".mat-mode-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          curMatMode = btn.dataset.mmode;
           renderDetail();
         });
       });
