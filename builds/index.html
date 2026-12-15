@@ -358,6 +358,96 @@
       border-color: var(--gold);
     }
 
+    .detail-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: rgba(11, 15, 23, 0.9);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+      margin-bottom: 12px;
+    }
+    .d-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 9px 8px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: 0.14s ease;
+    }
+    .d-tab.active {
+      background: linear-gradient(135deg, #f5c542, #eab308);
+      color: #161105;
+      box-shadow: 0 2px 8px rgba(245, 197, 66, 0.25);
+    }
+
+    .constel-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .constel-card {
+      background: var(--card2);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 11px 12px;
+    }
+    .constel-card.key {
+      border-color: rgba(245, 197, 66, 0.32);
+    }
+    .constel-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .constel-lv {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(245, 197, 66, 0.14);
+      color: var(--gold);
+      border: 1px solid rgba(245, 197, 66, 0.3);
+      flex-shrink: 0;
+    }
+    .constel-name {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+    .constel-desc {
+      font-size: 12.2px;
+      line-height: 1.55;
+      color: #cbd5e1;
+      white-space: pre-line;
+      word-break: keep-all;
+    }
+    .constel-lv.passive {
+      background: rgba(148, 163, 184, 0.16);
+      color: #cbd5e1;
+      border-color: rgba(148, 163, 184, 0.3);
+    }
+    .temp-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.18);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      vertical-align: middle;
+      margin-left: 4px;
+      line-height: 1.4;
+    }
+
     .stat-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -590,10 +680,14 @@
     </div>
   </div>
 
-  <script src="data.js?v=202612150935"></script>
-  <script src="icons-eq.js?v=202612150935"></script>
+  <script src="data.js?v=202612152235"></script>
+  <script src="icons-eq.js?v=202612152235"></script>
+  <script src="constellations.js?v=202612152235"></script>
+  <script src="talents.js?v=202612152235"></script>
   <script>
     const EQ_ICONS = window.EQ_ICONS || {};
+    const CONSTELLATIONS = window.GENSHIN_CONSTELLATIONS || {};
+    const TALENTS = window.GENSHIN_TALENTS || {};
     const ART_KEYS = Object.keys(EQ_ICONS).filter(k => k.startsWith("art:")).map(k => k.slice(4)).sort((a, b) => b.length - a.length);
 
     function getArtIconHtml(artName) {
@@ -639,6 +733,7 @@
     let curBuildIdx = 0;
     let curArtIdx = 0;
     let curWepIdx = 0;
+    let curDetailTab = "build";
     const WEP_TYPE_EMOJI = { "한손검": "🗡️", "양손검": "⚔️", "장병기": "🔱", "활": "🏹", "법구": "📖" };
 
     const ART_INFO = {
@@ -669,6 +764,10 @@
       "산산조각 난 별의 기억": {
         effect: "2세트: 공격력 +18% / 4세트: 초전도 피해 +80% · 별 초전도 피해 +40%, 해당 적 공격 시 치확 +16%",
         why: "별 초전도 반응 피해와 치확 +16%를 함께 올려 별 초전도 특화 딜러에게 가장 높은 기대값을 줘요."
+      },
+      "창세의 유물": {
+        effect: "2세트: 공격력 +18% / 4세트: 얼음 원소 피해 치확 +20%, 얼음 별빛 반응 공격 치확 추가 +20% (총 +40%)",
+        why: "별빛 반응(별 초전도·별 확산)을 쓰는 얼음 딜러에게 치확 +40%를 제공해 세팅 효율이 가장 높아요."
       },
       "용광로의 메아리": {
         effect: "2세트: 원소 충전 효율 +20% / 4세트: 별빛 반응·초전도 서포팅 및 파티 반응 피해 강화",
@@ -881,10 +980,10 @@
       return `세팅 ${idx + 1} · ${role}`;
     }
 
-    const F2P_WEPS = new Set(["해연의 피날레", "칠흑검", "에슈의 재앙", "늑대 송곳니", "아메노마 카게우치가타나", "에스피찰의 피리", "페보니우스 검", "제례검", "강철 벌침", "부식의 검", "여명신검", "서리 숨결", "잿빛의 강 뱃사공", "크시포스의 달빛", "꽃잎비", "이무기 검", "파도 그림자 대검", "페보니우스 대검", "제례 대검", "꽃 장식 대검", "수확의 갈고리", "빗물 베기", "아쿠오마루", "「슈퍼 울트라 패왕 마검」", "결투의 창", "「어획」", "페보니우스 장창", "용학살창", "협만의 노래", "백술창", "흑술창", "키타인 십자창", "달을 꿰뚫는 화살", "페보니우스 활", "제례활", "절현", "녹슨 활", "탄궁", "청록의 사냥활", "서풍 사냥활", "모운의 달", "곡궁", "그물을 뚫는 화살", "음유시인의 악장", "제례의 악장", "황금 호박 프로토타입", "드래곤 슬레이어 영웅담", "페보니우스 비전", "마도 서론", "제사의 옥", "만국 항해용해도", "방랑하는 저녁별", "서릿빛 새벽", "검은 골수의 등불"]);
+    const F2P_WEPS = new Set(["해연의 피날레", "칠흑검", "에슈의 재앙", "늑대 송곳니", "아메노마 카게우치가타나", "에스피찰의 피리", "페보니우스 검", "제례검", "강철 벌침", "부식의 검", "여명신검", "서리 숨결", "잿빛의 강 뱃사공", "크시포스의 달빛", "꽃잎비", "이무기 검", "파도 그림자 대검", "페보니우스 대검", "제례 대검", "꽃 장식 대검", "수확의 갈고리", "빗물 베기", "아쿠오마루", "「슈퍼 울트라 패왕 마검」", "라이언의 열정", "결투의 창", "「어획」", "페보니우스 장창", "용학살창", "협만의 노래", "백술창", "흑술창", "키타인 십자창", "달을 꿰뚫는 화살", "페보니우스 활", "제례활", "절현", "녹슨 활", "탄궁", "청록의 사냥활", "서풍 사냥활", "모운의 달", "곡궁", "그물을 뚫는 화살", "산들바람 활", "음유시인의 악장", "제례의 악장", "황금 호박 프로토타입", "드래곤 슬레이어 영웅담", "페보니우스 비전", "마도 서론", "제사의 옥", "만국 항해용해도", "방랑하는 저녁별", "서릿빛 새벽", "검은 골수의 등불"]);
     const W_CRIT_RATE = ["재앙", "화박연", "붉은 달의 형상", "적색 사막의 지팡이", "결투의 창", "백술창", "늑대 송곳니", "반암결록", "이무기 검", "사풍 원서", "제사의 옥", "극지의 별", "천공의 날개", "타오르는 천 개의 태양", "판정", "갈대 바다의 등대", "청록의 사냥활", "사냥꾼의 길", "탄궁", "검은 침식", "하란 월백의 후츠", "고요히 샘솟는 빛"];
-    const W_CRIT_DMG = ["호마의 지팡이", "약수", "안개를 가르는 회광", "쇄석의 붉은 뿔", "음유시인의 악장", "카구라의 진의", "툴레이툴라의 기억", "영원히 샘솟는 법전", "서핑 타임", "최초의 대마술", "잎을 가르는 빛", "우라쿠의 미스기리", "비뢰의 고동", "붉은 깃 별독수리", "현금 흐름 감독", "창백한 섬광", "여명신검", "진실의 함", "서릿빛 새벽"];
-    const W_ER = ["예초의 번개", "페보니우스 검", "페보니우스 대검", "페보니우스 장창", "페보니우스 활", "페보니우스 비전", "제례검", "제례 대검", "제례활", "천공의 검", "천공의 마루", "천공의 긍지", "「어획」", "잿빛의 강 뱃사공", "종말 탄식의 노래", "부식의 검", "서풍 사냥활"];
+    const W_CRIT_DMG = ["호마의 지팡이", "약수", "안개를 가르는 회광", "쇄석의 붉은 뿔", "음유시인의 악장", "카구라의 진의", "툴레이툴라의 기억", "영원히 샘솟는 법전", "서핑 타임", "최초의 대마술", "잎을 가르는 빛", "우라쿠의 미스기리", "비뢰의 고동", "붉은 깃 별독수리", "현금 흐름 감독", "창백한 섬광", "여명신검", "진실의 함", "서릿빛 새벽", "은빛 백야"];
+    const W_ER = ["예초의 번개", "페보니우스 검", "페보니우스 대검", "페보니우스 장창", "페보니우스 활", "페보니우스 비전", "제례검", "제례 대검", "제례활", "천공의 검", "천공의 마루", "천공의 긍지", "「어획」", "잿빛의 강 뱃사공", "종말 탄식의 노래", "부식의 검", "서풍 사냥활", "라이언의 열정"];
     const W_EM = ["떠오르는 천일 밤의 꿈", "별지기의 시선", "제례의 악장", "강철 벌침", "용학살창", "절현", "협만의 노래", "크시포스의 달빛", "마도 서론", "오래된 자유의 서약", "꽃 장식 대검", "빗물 베기", "수확의 갈고리", "방랑하는 저녁별", "밤을 엮는 거울", "검은 골수의 등불"];
     const W_LOW_ATK = ["결투의 창", "백술창", "흑술창", "이무기 검", "늑대 송곳니", "페보니우스 검", "페보니우스 대검", "페보니우스 장창", "페보니우스 활", "페보니우스 비전", "제례검", "제례 대검", "제례활", "제례의 악장", "「어획」", "강철 벌침", "아메노마 카게우치가타나", "에스피찰의 피리", "황금 호박 프로토타입", "드래곤 슬레이어 영웅담", "마도 서론", "음유시인의 악장", "절현", "탄궁", "서리 숨결"];
 
@@ -906,6 +1005,7 @@
       // Artifact crit cap hints
       let artCritNote = "";
       if (artName.includes("흑요석")) artCritNote = "흑요석 +40% (비전투 치확 60% 상한)";
+      else if (artName.includes("창세의 유물")) artCritNote = "창세 4셋 +40% (비전투 치확 60% 상한)";
       else if (artName.includes("그림자 사냥꾼")) artCritNote = "그림자 +36% (비전투 치확 64% 상한)";
       else if (artName.includes("얼음바람")) artCritNote = "얼음4셋 +20~40% (치확 낮추고 치피 몰빵)";
       else if (artName.includes("바람이 시작되는 날")) artCritNote = "바람4셋 +20% (비전투 치확 80% 상한)";
@@ -1049,7 +1149,7 @@
           <div class="avatar-box rarity-${c.rarity}">
             <img src="${c.icon}" alt="${c.name}" loading="lazy" />
           </div>
-          <div class="c-name">${c.name}</div>
+          <div class="c-name">${c.name}${c.provisional ? `<span class="temp-badge">임시</span>` : ""}</div>
           <div style="font-size:10px;color:var(--muted);font-family:var(--font-mono);">${c.version ? `v${c.version}` : ""}${c.weaponType ? ` · ${c.weaponType}` : ""}</div>
         </button>
       `).join("");
@@ -1083,6 +1183,9 @@
       const dyn = computeDynamicSpec(b, selArt, selWep);
       const done = isDone(c.id);
 
+      const constels = CONSTELLATIONS[c.name] || [];
+      const talents = TALENTS[c.name] || [];
+
       const panel = document.getElementById("detailPanel");
       panel.innerHTML = `
         <div class="detail-head">
@@ -1091,7 +1194,7 @@
               <img src="${c.icon}" alt="${c.name}" />
             </div>
             <div>
-              <h2>${c.name}</h2>
+              <h2>${c.name}${c.provisional ? `<span class="temp-badge" style="font-size:11.5px;padding:2px 8px;margin-left:6px;">임시</span>` : ""}</h2>
               <div class="meta-row">
                 <span class="role-pill">${elemIcon(c.element)} ${c.element} · ${c.rarity}★</span>
                 ${c.weaponType ? `<span class="role-pill">${WEP_TYPE_EMOJI[c.weaponType] || "🗡️"} ${c.weaponType}</span>` : ""}
@@ -1105,6 +1208,37 @@
           </button>
         </div>
 
+        <div class="detail-tabs">
+          <button type="button" class="d-tab ${curDetailTab === "build" ? "active" : ""}" data-dtab="build">⚔️ 세팅 가이드</button>
+          <button type="button" class="d-tab ${curDetailTab === "talent" ? "active" : ""}" data-dtab="talent">📘 특성 설명</button>
+          <button type="button" class="d-tab ${curDetailTab === "constel" ? "active" : ""}" data-dtab="constel">🌟 돌파 설명 (1~6돌)</button>
+        </div>
+
+        ${curDetailTab === "talent" ? `
+          <div class="constel-list">
+            ${talents.length ? talents.map(tl => `
+              <div class="constel-card ${tl.kind !== "고유 특성" ? "key" : ""}">
+                <div class="constel-head">
+                  <span class="constel-lv ${tl.kind === "고유 특성" ? "passive" : ""}">${tl.kind}</span>
+                  <span class="constel-name">${tl.name}</span>
+                </div>
+                <div class="constel-desc">${tl.desc || "정보 없음"}</div>
+              </div>
+            `).join("") : `<div class="tip-box">이 캐릭터의 특성 정보를 아직 불러오지 못했어요.</div>`}
+          </div>
+        ` : curDetailTab === "constel" ? `
+          <div class="constel-list">
+            ${constels.length ? constels.map(ct => `
+              <div class="constel-card ${ct.lv === 1 || ct.lv === 2 || ct.lv === 6 ? "key" : ""}">
+                <div class="constel-head">
+                  <span class="constel-lv">${ct.lv}돌</span>
+                  <span class="constel-name">${ct.name}</span>
+                </div>
+                <div class="constel-desc">${ct.desc || "정보 없음"}</div>
+              </div>
+            `).join("") : `<div class="tip-box">이 캐릭터의 돌파 정보를 아직 불러오지 못했어요.</div>`}
+          </div>
+        ` : `
         ${builds.length > 1 ? `
           <div class="build-tabs">
             ${builds.map((item, idx) => `
@@ -1177,6 +1311,7 @@
         </div>
 
         ${b.notes ? `<div class="tip-box">💡 <strong>육성 참고:</strong>\n${b.notes}</div>` : ""}
+        `}
       `;
 
       document.getElementById("btnToggleDone").addEventListener("click", () => {
@@ -1184,6 +1319,13 @@
         updateHeader();
         renderList();
         renderDetail();
+      });
+
+      panel.querySelectorAll(".d-tab").forEach(btn => {
+        btn.addEventListener("click", () => {
+          curDetailTab = btn.dataset.dtab;
+          renderDetail();
+        });
       });
 
       panel.querySelectorAll(".tier-btn").forEach(btn => {
