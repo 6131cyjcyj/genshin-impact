@@ -7,6 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="원신 도감" />
   <meta name="theme-color" content="#0e131d" />
+  <meta name="color-scheme" content="dark" />
   <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="manifest" href="manifest.webmanifest" />
@@ -35,10 +36,16 @@
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html {
+      background-color: #0e131d;
+      color-scheme: dark;
+    }
     html, body {
       margin: 0;
       padding: 0;
-      background: radial-gradient(circle at top center, #1a2438 0%, var(--bg) 55%);
+      background-color: #0e131d;
+      background-image: radial-gradient(circle at top center, #1a2438 0%, var(--bg) 55%);
+      background-repeat: no-repeat;
       color: var(--text);
       font-family: var(--font-sans);
       min-height: 100%;
@@ -48,7 +55,7 @@
     .wrap {
       max-width: 980px;
       margin: 0 auto;
-      padding: 14px 12px calc(32px + env(safe-area-inset-bottom));
+      padding: calc(14px + env(safe-area-inset-top)) 12px calc(32px + env(safe-area-inset-bottom));
     }
 
     .header {
@@ -359,8 +366,8 @@
     }
 
     .detail-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
+      display: flex;
+      flex-wrap: wrap;
       gap: 6px;
       background: rgba(11, 15, 23, 0.9);
       padding: 4px;
@@ -369,16 +376,104 @@
       margin-bottom: 12px;
     }
     .d-tab {
+      flex: 1 1 calc(33.33% - 6px);
+      min-width: 96px;
       border: none;
       background: transparent;
       color: var(--muted);
       font-family: inherit;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 800;
-      padding: 9px 8px;
+      padding: 9px 6px;
       border-radius: 9px;
       cursor: pointer;
       transition: 0.14s ease;
+    }
+    .team-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .team-card {
+      background: var(--card2);
+      border: 1px solid var(--border-soft);
+      border-radius: 13px;
+      padding: 12px;
+    }
+    .team-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .team-name {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+    .team-tag {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(245, 197, 66, 0.16);
+      color: var(--gold);
+      border: 1px solid rgba(245, 197, 66, 0.38);
+      flex-shrink: 0;
+    }
+    .team-members {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 9px;
+    }
+    .team-mem {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 7px 4px;
+      border-radius: 10px;
+      background: rgba(14, 19, 29, 0.72);
+      border: 1px solid var(--border-soft);
+      cursor: pointer;
+      font-family: inherit;
+      color: var(--text);
+      transition: 0.14s ease;
+    }
+    .team-mem.self {
+      border-color: rgba(245, 197, 66, 0.55);
+      background: rgba(245, 197, 66, 0.08);
+    }
+    .team-mem-av {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #141c2c;
+    }
+    .team-mem-av.r5 { background: linear-gradient(135deg, rgba(245, 158, 11, 0.34), rgba(14, 19, 29, 0.92)); }
+    .team-mem-av.r4 { background: linear-gradient(135deg, rgba(168, 85, 247, 0.32), rgba(14, 19, 29, 0.92)); }
+    .team-mem-av img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .team-mem-name {
+      font-size: 11px;
+      font-weight: 700;
+      color: #e2e8f0;
+      text-align: center;
+      line-height: 1.2;
+      word-break: keep-all;
+    }
+    .team-desc {
+      font-size: 12px;
+      line-height: 1.5;
+      color: #cbd5e1;
+      word-break: keep-all;
     }
     .d-tab.active {
       background: linear-gradient(135deg, #f5c542, #eab308);
@@ -761,16 +856,18 @@
     </div>
   </div>
 
-  <script src="data.js?v=202612152245"></script>
-  <script src="icons-eq.js?v=202612152245"></script>
-  <script src="constellations.js?v=202612152245"></script>
-  <script src="talents.js?v=202612152245"></script>
-  <script src="materials.js?v=202612152245"></script>
+  <script src="data.js?v=202612160935"></script>
+  <script src="icons-eq.js?v=202612160935"></script>
+  <script src="constellations.js?v=202612160935"></script>
+  <script src="talents.js?v=202612160935"></script>
+  <script src="materials.js?v=202612160935"></script>
+  <script src="teams.js?v=202612160935"></script>
   <script>
     const EQ_ICONS = window.EQ_ICONS || {};
     const CONSTELLATIONS = window.GENSHIN_CONSTELLATIONS || {};
     const TALENTS = window.GENSHIN_TALENTS || {};
     const MATERIALS = window.GENSHIN_MATERIALS || { chars: {}, mats: {} };
+    const TEAMS = window.GENSHIN_TEAMS || {};
     const ART_KEYS = Object.keys(EQ_ICONS).filter(k => k.startsWith("art:")).map(k => k.slice(4)).sort((a, b) => b.length - a.length);
 
     function getArtIconHtml(artName) {
@@ -1294,12 +1391,42 @@
 
         <div class="detail-tabs">
           <button type="button" class="d-tab ${curDetailTab === "build" ? "active" : ""}" data-dtab="build">⚔️ 세팅 가이드</button>
+          <button type="button" class="d-tab ${curDetailTab === "teams" ? "active" : ""}" data-dtab="teams">👥 추천 파티</button>
           <button type="button" class="d-tab ${curDetailTab === "mats" ? "active" : ""}" data-dtab="mats">💎 육성 재화</button>
           <button type="button" class="d-tab ${curDetailTab === "talent" ? "active" : ""}" data-dtab="talent">📘 특성 설명</button>
           <button type="button" class="d-tab ${curDetailTab === "constel" ? "active" : ""}" data-dtab="constel">🌟 돌파 설명 (1~6돌)</button>
         </div>
 
-        ${curDetailTab === "mats" ? (() => {
+        ${curDetailTab === "teams" ? (() => {
+          const tlist = TEAMS[c.name] || [];
+          if (!tlist.length) return `<div class="tip-box">이 캐릭터의 추천 파티 정보를 준비 중이에요.</div>`;
+          return `
+            <div class="team-list">
+              ${tlist.map(tm => `
+                <div class="team-card">
+                  <div class="team-head">
+                    <span class="team-name">${tm.name}</span>
+                    <span class="team-tag">${tm.tag}</span>
+                  </div>
+                  <div class="team-members">
+                    ${tm.members.map(mName => {
+                      const mc = CHARS.find(x => x.name === mName);
+                      const isSelf = mName === c.name;
+                      return `
+                        <button type="button" class="team-mem ${isSelf ? "self" : ""}" data-jump="${mc ? mc.id : ""}">
+                          <div class="team-mem-av ${mc ? "r" + mc.rarity : ""}">
+                            ${mc ? `<img src="${mc.icon}" alt="${mName}" loading="lazy" />` : ""}
+                          </div>
+                          <span class="team-mem-name">${mName}</span>
+                        </button>`;
+                    }).join("")}
+                  </div>
+                  <div class="team-desc">${tm.desc}</div>
+                </div>
+              `).join("")}
+            </div>
+          `;
+        })() : curDetailTab === "mats" ? (() => {
           const cm = (MATERIALS.chars || {})[c.name];
           const matMap = MATERIALS.mats || {};
           if (!cm) return `<div class="tip-box">이 캐릭터의 육성 재화 정보를 아직 불러오지 못했어요.</div>`;
@@ -1458,6 +1585,22 @@
         btn.addEventListener("click", () => {
           curDetailTab = btn.dataset.dtab;
           renderDetail();
+        });
+      });
+
+      panel.querySelectorAll(".team-mem[data-jump]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const tid = btn.dataset.jump;
+          if (!tid || tid === curCharId) return;
+          curCharId = tid;
+          curBuildIdx = 0;
+          curArtIdx = 0;
+          curWepIdx = 0;
+          renderList();
+          renderDetail();
+          if (window.innerWidth < 760) {
+            document.getElementById("detailPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+          }
         });
       });
 
