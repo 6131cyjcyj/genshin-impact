@@ -2284,29 +2284,20 @@
       var elx = $('inviteLinkText');
       var link = elx.textContent;
       if (!link) return;
-      var done = function () { showToast('초대 링크를 복사했어요. 친구에게 보내 주세요!'); };
-      var selectText = function () {
-        try {
-          var range = document.createRange();
-          range.selectNodeContents(elx);
-          var sel = window.getSelection();
-          sel.removeAllRanges();
-          sel.addRange(range);
-        } catch (e) {}
-      };
-      var manual = function () {
-        selectText();
-        showToast('초대 링크를 길게 눌러 직접 복사해 주세요.');
-      };
-      if (!IS_MINIAPP && navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(link).then(done).catch(manual);
-      } else {
-        selectText();
-        try {
-          if (document.execCommand && document.execCommand('copy')) { done(); return; }
-        } catch (e) {}
-        manual();
-      }
+      // 링크를 먼저 선택해 두고(길게 눌러 복사 가능), 가능하면 바로 복사까지 시도한다.
+      try {
+        var range = document.createRange();
+        range.selectNodeContents(elx);
+        var sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+      } catch (e) {}
+      var copied = false;
+      try {
+        copied = !!(document.execCommand && document.execCommand('copy'));
+      } catch (e) {}
+      if (copied) showToast('초대 링크를 복사했어요. 친구에게 보내 주세요!');
+      else showToast('초대 링크를 길게 눌러 직접 복사해 주세요.');
     });
 
     $('codeInput').addEventListener('input', function () {
