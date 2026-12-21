@@ -256,6 +256,10 @@
     .stone-dot.white { background: radial-gradient(circle at 34% 30%, #fff, #efe6d4 60%, #bfae93); box-shadow: 0 1px 3px rgba(0,0,0,.3); }
     .stone-dot.any { background: linear-gradient(135deg, #1a1a1a 0 48%, #efe6d4 52% 100%); box-shadow: 0 1px 3px rgba(0,0,0,.3); }
     .stone-btn .stone-dot { width: 18px; height: 18px; }
+    @media (max-width: 380px) {
+      .stone-btn { font-size: 13px; padding: 8px 4px; gap: 5px; }
+      .stone-btn .stone-dot { width: 15px; height: 15px; }
+    }
 
     .notice {
       background: linear-gradient(180deg, #fff3dc, #f6e4c2);
@@ -271,9 +275,11 @@
     .room-code-row span { font-size: 13px; color: var(--ink-soft); }
     .room-code-row strong { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 30px; letter-spacing: .14em; color: var(--brown-8); }
     .invite-row { display: flex; gap: 8px; margin-bottom: 10px; }
-    .invite-row input {
-      min-width: 0; flex: 1; font: inherit; font-size: 12px; padding: 10px 12px;
+    .invite-link-text {
+      min-width: 0; flex: 1; font-size: 12px; padding: 10px 12px;
       border-radius: 10px; border: 1px solid #c29b6c; background: #fff9ef; color: #5a3a22;
+      user-select: text; -webkit-user-select: text;
+      word-break: break-all; overflow-wrap: anywhere; line-height: 1.45;
     }
     .waiting { margin: 0 0 10px; font-size: 13.5px; color: var(--brown-7); font-weight: 700; }
     .join-row { display: flex; gap: 8px; }
@@ -564,7 +570,7 @@
             <strong id="roomCodeText">------</strong>
           </div>
           <div class="invite-row">
-            <input id="inviteLinkInput" type="text" readonly aria-label="초대 링크" />
+            <div id="inviteLinkText" class="invite-link-text" aria-label="초대 링크"></div>
             <button id="copyLinkBtn" class="btn" type="button">복사</button>
           </div>
           <p id="hostStatus" class="waiting">친구가 입장하기를 기다리는 중…</p>
@@ -1713,7 +1719,7 @@
       app.online.connected = false;
 
       $('roomCodeText').textContent = code;
-      $('inviteLinkInput').value = inviteLinkFor(code);
+      $('inviteLinkText').textContent = inviteLinkFor(code);
       $('roomBox').hidden = false;
       $('createRoomBtn').disabled = true;
       $('hostStatus').textContent = '방을 여는 중…';
@@ -1748,7 +1754,7 @@
             code = genCode();
             app.online.code = code;
             $('roomCodeText').textContent = code;
-            $('inviteLinkInput').value = inviteLinkFor(code);
+            $('inviteLinkText').textContent = inviteLinkFor(code);
             $('hostStatus').textContent = '방을 여는 중…';
             openPeer();
             return;
@@ -2275,19 +2281,31 @@
       resetOnlineScreenUI();
     });
     $('copyLinkBtn').addEventListener('click', function () {
-      var inp = $('inviteLinkInput');
-      var link = inp.value;
+      var elx = $('inviteLinkText');
+      var link = elx.textContent;
       if (!link) return;
       var done = function () { showToast('초대 링크를 복사했어요. 친구에게 보내 주세요!'); };
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(link).then(done).catch(function () {
-          try { inp.focus(); inp.select(); inp.setSelectionRange(0, inp.value.length); } catch (e) {}
-          showToast('링크를 길게 눌러 직접 복사해 주세요.');
-        });
+      var selectText = function () {
+        try {
+          var range = document.createRange();
+          range.selectNodeContents(elx);
+          var sel = window.getSelection();
+          sel.removeAllRanges();
+          sel.addRange(range);
+        } catch (e) {}
+      };
+      var manual = function () {
+        selectText();
+        showToast('초대 링크를 길게 눌러 직접 복사해 주세요.');
+      };
+      if (!IS_MINIAPP && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(link).then(done).catch(manual);
       } else {
-        try { inp.focus(); inp.select(); inp.setSelectionRange(0, inp.value.length); } catch (e) {}
-        if (document.execCommand && document.execCommand('copy')) done();
-        else showToast('링크를 길게 눌러 직접 복사해 주세요.');
+        selectText();
+        try {
+          if (document.execCommand && document.execCommand('copy')) { done(); return; }
+        } catch (e) {}
+        manual();
       }
     });
 
