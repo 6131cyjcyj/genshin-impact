@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#3b5bdb">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=20261223">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=20261223">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=20261223">
+<link rel="manifest" href="manifest.webmanifest?v=20261223">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>로마자 표기법 퀴즈</title>
 <style>
@@ -1129,7 +1133,7 @@ function startWordSource(source, ids){
   if(pool.length===0){ Wd.done=true; renderWord(); return; }
   wordNext();
 }
-function wordNext(){
+function wordNext(focusInput){
   const Wd=S.word;
   if(Wd.queue.length===0){
     if(Wd.source!=='filter'){ Wd.done=true; renderWord(); return; }
@@ -1140,6 +1144,12 @@ function wordNext(){
   const i=Wd.queue.shift();
   Wd.cur=WORDS[i]; Wd.answered=false; Wd.res=null; Wd.qNo++;
   renderWord();
+  if(focusInput===true){
+    const inp=$('#wordInput');
+    if(inp && typeof matchMedia==='function' && matchMedia('(hover: hover) and (pointer: fine)').matches){
+      try{ inp.focus({preventScroll:true}); }catch(e){ inp.focus(); }
+    }
+  }
 }
 function submitWord(){
   const Wd=S.word; if(!Wd.cur || Wd.answered) return;
@@ -1232,7 +1242,7 @@ function renderWord(){
       '<button id="wordSubmit" class="primary" type="button">채점하기</button>'+
     '</div>';
     const input=$('#wordInput');
-    input.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); submitWord(); } });
+    input.addEventListener('keydown', e=>{ if(e.key==='Enter' && !e.isComposing && e.keyCode!==229){ e.preventDefault(); e.stopPropagation(); if(e.repeat) return; submitWord(); } });
     input.addEventListener('input', ()=>{ const em=$('#wordEmpty'); if(em) em.hidden=true; });
     $('#wordSubmit').addEventListener('click', submitWord);
     $('#wordHintBtn').addEventListener('click', ()=>{
@@ -1338,9 +1348,32 @@ function renderNotes(){
 }
 
 /* ============================================================
+   Enter 키로 다음 문제 (채점 후)
+   ============================================================ */
+function handleEnterNext(e){
+  if(e.key!=='Enter' || e.defaultPrevented) return;
+  if(e.isComposing || e.keyCode===229) return;
+  if(e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+  if(e.repeat) return;
+  const ae=document.activeElement;
+  if(ae && ae!==document.body && ae!==document.documentElement){
+    const tag=(ae.tagName||'').toLowerCase();
+    if(tag==='input'||tag==='textarea'||tag==='select'||tag==='button'||tag==='a'||ae.isContentEditable) return;
+  }
+  if(S.tab==='word'){
+    const Wd=S.word;
+    if(!Wd.done && Wd.answered && Wd.cur){ e.preventDefault(); wordNext(true); }
+  } else if(S.tab==='jamo'){
+    const J=S.jamo;
+    if(!J.done && J.answered && J.cur){ e.preventDefault(); jamoNext(); }
+  }
+}
+
+/* ============================================================
    초기화
    ============================================================ */
 function init(){
+  document.addEventListener('keydown', handleEnterNext);
   $$('nav.tabs button').forEach(b=>b.addEventListener('click', ()=>setTab(b.dataset.tab)));
   $$('#jamoRangeSeg button').forEach(b=>b.addEventListener('click', ()=>{
     S.jamoRange=b.dataset.range; store.set(K_SET+'jamoRange', S.jamoRange); startJamo();
