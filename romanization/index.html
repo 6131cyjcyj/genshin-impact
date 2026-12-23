@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3b5bdb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>로마자 표기법 퀴즈</title>
+<style>
+:root{
+  --bg:#f3f5fb; --panel:#ffffff; --ink:#15202d; --muted:#5a687c; --line:#dce3ee;
+  --accent:#3b5bdb; --accent-bg:#3b5bdb; --accent-soft:#e6ebff;
+  --ok:#0b8a63; --ok-bg:#0e8763; --ok-soft:#def7ee;
+  --bad:#c92a2a; --bad-bg:#c92a2a; --bad-soft:#ffe7e7;
+  --warn:#946200; --warn-bg:#8f5f00; --warn-soft:#fff3d1;
+  --shadow:0 1px 2px rgba(16,32,56,.06),0 8px 24px rgba(16,32,56,.07);
+  --radius:18px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0d141c; --panel:#16202b; --ink:#e9eff7; --muted:#9eb0c4; --line:#283546;
+    --accent:#9cb0ff; --accent-bg:#3d52c4; --accent-soft:#1f2c50;
+    --ok:#3fd3a0; --ok-bg:#0e8763; --ok-soft:#113227;
+    --bad:#ff8585; --bad-bg:#c92a2a; --bad-soft:#3b1b1e;
+    --warn:#f0c36d; --warn-bg:#8f5f00; --warn-soft:#382c12;
+    --shadow:0 1px 2px rgba(0,0,0,.45),0 10px 28px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:'Pretendard','Apple SD Gothic Neo','Noto Sans KR',system-ui,-apple-system,sans-serif;
+  line-height:1.5; -webkit-font-smoothing:antialiased; word-break:keep-all;
+  overflow-x:hidden;
+}
+button{font-family:inherit}
+#app{max-width:860px; margin:0 auto; padding:12px 14px calc(30px + env(safe-area-inset-bottom));}
+.mono, .lat{font-family:'JetBrains Mono','Pretendard',ui-monospace,SFMono-Regular,Menlo,monospace}
+.kok{font-family:'Pretendard',sans-serif}
+
+/* ---------- header ---------- */
+header.top{display:flex; align-items:flex-start; justify-content:space-between; gap:10px; padding:6px 2px 8px; flex-wrap:wrap}
+header.top h1{font-size:21px; margin:0; letter-spacing:-.02em; line-height:1.25}
+header.top .sub{font-size:11.5px; color:var(--muted); margin-top:2px}
+.stats{display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end}
+.chip{display:inline-flex; align-items:center; gap:4px; font-size:12px; font-weight:700; padding:4px 10px; border-radius:999px; background:var(--accent-soft); color:var(--accent); white-space:nowrap}
+.chip.soft{background:var(--panel); color:var(--muted); border:1px solid var(--line)}
+.chip.warn{background:var(--warn-soft); color:var(--warn)}
+.chiprow{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:4px}
+
+/* ---------- tabs ---------- */
+nav.tabs{position:sticky; top:0; z-index:20; display:grid; grid-template-columns:repeat(4,1fr); gap:6px; padding:8px 0 10px;
+  background:linear-gradient(var(--bg) 78%, transparent);}
+nav.tabs button{min-height:46px; border-radius:14px; border:1px solid var(--line); background:var(--panel); color:var(--muted);
+  font-size:13.5px; font-weight:800; cursor:pointer; padding:0 4px; white-space:nowrap; transition:background .12s,color .12s,border-color .12s}
+nav.tabs button.on{background:var(--accent-bg); color:#fff; border-color:transparent; box-shadow:var(--shadow)}
+nav.tabs button:active{transform:scale(.98)}
+.panel[hidden]{display:none}
+
+/* ---------- controls ---------- */
+.seg{display:flex; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:4px; gap:2px; overflow-x:auto; min-width:0; scrollbar-width:none}
+.seg::-webkit-scrollbar{display:none}
+.seg button{flex:1 0 auto; min-height:44px; padding:0 12px; border:0; border-radius:10px; background:transparent; color:var(--muted);
+  font-size:13.5px; font-weight:800; cursor:pointer; white-space:nowrap}
+.seg button.on{background:var(--accent-soft); color:var(--accent)}
+.controlrow{display:flex; gap:8px; align-items:stretch; margin-top:8px; min-width:0}
+.controlrow .seg{flex:1; min-width:0}
+.ghost{min-height:44px; padding:0 14px; border-radius:12px; border:1px solid var(--line); background:var(--panel); color:var(--muted);
+  font-weight:800; font-size:13.5px; cursor:pointer; white-space:nowrap; flex:none}
+.ghost:active{transform:scale(.98)}
+.ghost.wide{width:100%; margin-top:10px}
+.ghost.danger{border-color:var(--bad); color:var(--bad); background:var(--bad-soft)}
+.ghost:disabled{opacity:.45; cursor:default}
+
+.progress{display:flex; align-items:center; gap:10px; margin-top:12px; font-size:12.5px; font-weight:800; color:var(--muted)}
+.progress .bar{flex:1; height:8px; background:var(--line); border-radius:999px; overflow:hidden; min-width:36px}
+.progress .bar i{display:block; height:100%; width:0; background:var(--accent-bg); border-radius:999px; transition:width .25s}
+.progress .sc{white-space:nowrap; color:var(--accent)}
+.progress .tx{white-space:nowrap}
+
+/* ---------- quiz card ---------- */
+.qcard{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:18px 16px 18px; box-shadow:var(--shadow); margin-top:12px; min-width:0}
+.qglyph{font-size:86px; line-height:1.15; font-weight:800; text-align:center; padding:4px 0 0; letter-spacing:-.02em}
+.qpos{text-align:center; font-size:15px; font-weight:800; margin-top:6px}
+.qprompt{text-align:center; font-size:13.5px; color:var(--muted); margin-top:2px}
+.opts{display:grid; gap:10px; margin-top:16px}
+.opt{min-height:56px; border-radius:14px; border:1.5px solid var(--line); background:var(--panel); color:var(--ink);
+  font-size:20px; font-weight:800; cursor:pointer; padding:8px 14px; text-align:left; letter-spacing:.01em;
+  display:flex; align-items:center; justify-content:center; gap:8px; transition:background .12s,border-color .12s,transform .05s}
+.opt .num{font-size:12px; color:var(--muted); font-weight:700; min-width:16px; text-align:right}
+.opt:not(:disabled):hover{border-color:var(--accent)}
+.opt:not(:disabled):active{transform:scale(.985)}
+.opt.correct{background:var(--ok-soft); border-color:var(--ok)}
+.opt.correct .mark{color:var(--ok)}
+.opt.wrong{background:var(--bad-soft); border-color:var(--bad)}
+.opt.wrong .mark{color:var(--bad)}
+.opt.dim{opacity:.5}
+.opt:disabled{cursor:default}
+.opt .mark{font-weight:900; margin-left:2px}
+
+.fb{margin-top:14px; border-radius:14px; padding:13px 14px; border:1px solid var(--line); background:var(--bg)}
+.fb.ok{border-color:var(--ok); background:var(--ok-soft)}
+.fb.no{border-color:var(--bad); background:var(--bad-soft)}
+.fb-title{font-weight:800; font-size:15.5px}
+.fb-title b{font-family:'JetBrains Mono','Pretendard',monospace; font-size:17px}
+.fb-art{font-size:12px; color:var(--muted); font-weight:800; margin-top:5px}
+.fb-text{font-size:14.5px; margin-top:6px}
+.fb-ex{font-size:13px; color:var(--muted); margin-top:6px}
+
+.primary{width:100%; min-height:52px; margin-top:14px; border:0; border-radius:14px; background:var(--accent-bg); color:#fff;
+  font-size:16.5px; font-weight:800; cursor:pointer; box-shadow:var(--shadow); transition:transform .05s}
+.primary:active{transform:scale(.99)}
+
+/* ---------- word quiz ---------- */
+.wko{font-size:42px; font-weight:800; text-align:center; margin:12px 0 2px; letter-spacing:-.01em; line-height:1.25}
+.wprompt{text-align:center; color:var(--muted); font-size:13.5px; margin-bottom:14px}
+.inputrow{display:flex; gap:8px; min-width:0}
+#wordInput{flex:1; min-width:0; min-height:54px; border-radius:14px; border:1.5px solid var(--line); background:var(--panel); color:var(--ink);
+  font-family:'JetBrains Mono','Pretendard',ui-monospace,monospace; font-size:20px; font-weight:700; padding:4px 14px; outline:none}
+#wordInput::placeholder{color:var(--muted); opacity:.65; font-weight:500; font-size:15px; font-family:'Pretendard',sans-serif}
+#wordInput:focus{border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft)}
+.empty-msg{color:var(--bad); font-size:13px; font-weight:700; margin-top:8px}
+.hintbox{margin-top:10px; border-radius:12px; padding:10px 12px; background:var(--accent-soft); font-size:13px; display:grid; gap:3px}
+.hintbox b{font-weight:800}
+
+.verdict{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:8px; justify-content:center}
+.vbadge{font-size:14px; font-weight:800; padding:4px 12px; border-radius:999px; color:#fff; letter-spacing:.01em}
+.v-correct .vbadge{background:var(--ok-bg)}
+.v-near .vbadge{background:var(--warn-bg)}
+.v-wrong .vbadge{background:var(--bad-bg)}
+.vsub{font-size:13.5px; color:var(--muted); font-weight:700}
+.vsub b{font-family:'JetBrains Mono','Pretendard',monospace; font-size:16px; color:var(--ink)}
+
+.diffbox{margin-top:14px; display:grid; gap:8px; border:1px solid var(--line); border-radius:14px; padding:12px 12px; background:var(--bg)}
+.diffrow{display:flex; align-items:baseline; gap:8px; min-width:0}
+.dlab{font-size:11px; font-weight:800; color:var(--muted); width:42px; flex:none; letter-spacing:.02em}
+.dchars{font-family:'JetBrains Mono',ui-monospace,monospace; font-size:21px; font-weight:700; letter-spacing:.02em; word-break:break-all; line-height:1.55}
+.d-same{color:var(--ink)}
+.d-wrong{background:var(--bad-soft); color:var(--bad); text-decoration:line-through; text-decoration-thickness:2px; border-radius:4px; padding:0 1px}
+.d-extra{background:var(--bad-soft); color:var(--bad); text-decoration:line-through; border-radius:4px; padding:0 1px; opacity:.9}
+.d-miss{background:var(--ok-soft); color:var(--ok); border-bottom:2px dashed var(--ok); border-radius:4px; padding:0 1px}
+.d-fix{background:var(--ok-soft); color:var(--ok); border-radius:4px; padding:0 1px; font-weight:800}
+.legend{font-size:11.5px; color:var(--muted); margin-top:8px; line-height:1.5}
+.legend s{color:var(--bad); text-decoration-thickness:2px}
+.legend u{color:var(--ok); text-decoration-style:dashed}
+
+.notes{display:grid; gap:6px; margin-top:10px}
+.note{border-radius:12px; padding:10px 12px; background:var(--warn-soft); border:1px solid var(--warn); font-size:13.5px}
+.diags{margin-top:12px; border-radius:14px; padding:12px 14px; background:var(--bad-soft); border:1px solid var(--bad); font-size:14px}
+.diags b{font-size:13.5px}
+.diags ul{margin:6px 0 0; padding-left:18px}
+.diags li{margin:5px 0}
+.infobox{margin-top:12px; border-radius:14px; border:1px solid var(--line); background:var(--bg); padding:12px 14px; font-size:14px}
+.inforow{display:flex; gap:8px; margin:2px 0; flex-wrap:wrap}
+.infolab{flex:none; width:56px; font-size:12px; font-weight:800; color:var(--muted); padding-top:2px}
+.explain{margin:8px 0 0; font-size:14px; color:var(--ink)}
+
+/* ---------- summary card ---------- */
+.summary{text-align:center; padding:22px 16px}
+.semoji{font-size:38px; line-height:1}
+.sbig{font-size:28px; font-weight:800; letter-spacing:-.01em; margin-top:4px}
+.ssub{color:var(--muted); font-size:14px; margin:6px 0 0}
+.summary .primary{margin-top:16px}
+.wronglist{margin-top:14px; display:grid; gap:6px; text-align:left}
+.wrongitem{display:flex; align-items:center; gap:10px; padding:8px 12px; border:1px solid var(--line); border-radius:12px; background:var(--bg)}
+.wrongitem .wk{font-size:19px; font-weight:800; min-width:34px}
+.wrongitem .ws{font-size:12px; color:var(--muted); flex:1; min-width:0}
+.wrongitem .wa{font-family:'JetBrains Mono',monospace; font-weight:800; font-size:15px; color:var(--ok)}
+
+/* ---------- notes tab ---------- */
+.notecard{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:16px; margin-top:12px; box-shadow:var(--shadow); min-width:0}
+.notecard h2{font-size:17px; margin:0 0 4px}
+.notecard .desc{font-size:13px; color:var(--muted); margin:0}
+.notegroup{margin-top:14px}
+.notegroup h3{font-size:13.5px; margin:0 0 2px; color:var(--accent)}
+.noteitem{display:flex; align-items:center; gap:10px; padding:9px 12px; border:1px solid var(--line); border-radius:12px; background:var(--bg); margin-top:8px; min-width:0}
+.noteitem .nk{font-size:19px; font-weight:800; flex:none; min-width:34px}
+.noteitem .nmid{flex:1; min-width:0}
+.noteitem .ns{font-size:12px; color:var(--muted); font-weight:700}
+.noteitem .na{font-family:'JetBrains Mono','Pretendard',monospace; font-size:14px; font-weight:800; color:var(--ok); word-break:break-all}
+.noteitem .cnt{font-size:11.5px; font-weight:800; color:var(--bad); background:var(--bad-soft); border-radius:999px; padding:2px 8px; white-space:nowrap}
+.noteitem button{min-height:44px}
+.emptybox{margin-top:14px; text-align:center; color:var(--muted); font-size:14px; padding:22px 10px; border:1.5px dashed var(--line); border-radius:14px}
+
+/* ---------- chart tab ---------- */
+.chartcard{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:16px; margin-top:12px; box-shadow:var(--shadow); min-width:0}
+.chartcard h2{font-size:17px; margin:0 0 4px; letter-spacing:-.01em}
+.chartcard h3{font-size:14px; margin:16px 0 6px; color:var(--accent)}
+.chartcard p{margin:6px 0; font-size:13.5px; color:var(--muted)}
+.chartcard p b{color:var(--ink)}
+.tbl-wrap{overflow-x:auto; -webkit-overflow-scrolling:touch; border:1px solid var(--line); border-radius:12px; margin-top:6px; max-width:100%}
+table{border-collapse:collapse; width:100%; font-size:13.5px; min-width:300px}
+th,td{padding:8px 10px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top}
+th{background:var(--bg); font-size:12px; color:var(--muted); font-weight:800; white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.r{font-family:'JetBrains Mono',ui-monospace,monospace; font-weight:700; white-space:nowrap}
+td.nw{white-space:nowrap; font-weight:800}
+.vgrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(54px,1fr)); gap:6px; margin-top:6px}
+.vcell{border:1px solid var(--line); border-radius:10px; padding:6px 2px; text-align:center; background:var(--bg)}
+.vcell .vj{font-size:19px; font-weight:800; line-height:1.2}
+.vcell .vr{font-size:14px; font-weight:800; color:var(--accent); font-family:'JetBrains Mono',ui-monospace,monospace}
+.rulebox{border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin-top:8px; background:var(--bg); font-size:13.5px}
+.rulebox .rt{font-weight:800}
+.rulebox .ra{font-size:12px; color:var(--accent); font-weight:800; margin-left:6px}
+.rulebox .rx{color:var(--muted); margin-top:3px; font-size:13px}
+.rulebox .rx b{color:var(--ink)}
+
+footer.foot{margin-top:18px; padding:0 4px; font-size:11.5px; color:var(--muted); line-height:1.6}
+footer.foot a{color:var(--accent)}
+
+@media (min-width:560px){
+  .opts{grid-template-columns:1fr 1fr}
+  #app{padding-left:20px; padding-right:20px}
+  .qglyph{font-size:96px}
+  header.top h1{font-size:24px}
+}
+@media (max-width:360px){
+  nav.tabs button{font-size:12.5px}
+  .wko{font-size:36px}
+  .dchars{font-size:19px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div>
+      <h1>로마자 표기법 퀴즈</h1>
+      <div class="sub">국어의 로마자 표기법 · 문화체육관광부고시 제2024-27호</div>
+    </div>
+    <div class="stats">
+      <span class="chip" id="statStreak">연속 0</span>
+      <span class="chip soft" id="statRate">아직 0문제</span>
+      <span class="chip soft" id="statTotal">누적 0문제</span>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="퀴즈 종류">
+    <button type="button" data-tab="jamo" class="on" role="tab">자모 퀴즈</button>
+    <button type="button" data-tab="word" role="tab">단어 쓰기</button>
+    <button type="button" data-tab="chart" role="tab">요약표</button>
+    <button type="button" data-tab="note" role="tab">오답 노트</button>
+  </nav>
+
+  <main>
+    <!-- ===== 자모 4지선다 ===== -->
+    <section class="panel" id="tab-jamo">
+      <div class="seg" id="jamoRangeSeg" role="tablist" aria-label="범위">
+        <button type="button" data-range="all" class="on">전체</button>
+        <button type="button" data-range="vowel">모음만</button>
+        <button type="button" data-range="consonant">자음만</button>
+      </div>
+      <div class="controlrow">
+        <div class="seg" id="jamoModeSeg">
+          <button type="button" data-mode="set" class="on">10문제 세트</button>
+          <button type="button" data-mode="endless">계속 풀기</button>
+        </div>
+        <button type="button" class="ghost" id="jamoRestart">새로 시작</button>
+      </div>
+      <div class="progress">
+        <span class="tx" id="jamoProg">문제 1 / 10</span>
+        <span class="bar"><i id="jamoBar"></i></span>
+        <span class="sc" id="jamoScore">정답 0</span>
+      </div>
+      <div id="jamoStage"></div>
+    </section>
+
+    <!-- ===== 단어 쓰기 ===== -->
+    <section class="panel" id="tab-word" hidden>
+      <div class="seg" id="wordCatSeg" role="tablist" aria-label="단어 유형">
+        <button type="button" data-cat="all" class="on">전체</button>
+        <button type="button" data-cat="basic">기본</button>
+        <button type="button" data-cat="sound">음운 변화</button>
+        <button type="button" data-cat="place">지명·행정구역</button>
+      </div>
+      <div class="progress">
+        <span class="tx" id="wordProg">이번 세션 0문제 · 정답 0</span>
+        <span class="bar"><i id="wordBar"></i></span>
+        <span class="sc" id="wordScore"></span>
+      </div>
+      <div id="wordStage"></div>
+    </section>
+
+    <!-- ===== 요약표 ===== -->
+    <section class="panel" id="tab-chart" hidden>
+      <div class="chartcard">
+        <h2>제1장 표기의 기본 원칙</h2>
+        <div class="rulebox"><span class="rt">제1항</span><div class="rx">국어의 로마자 표기는 국어의 <b>표준 발음법에 따라 적는 것</b>을 원칙으로 한다.</div></div>
+        <div class="rulebox"><span class="rt">제2항</span><div class="rx">로마자 이외의 부호는 되도록 사용하지 않는다.</div></div>
+      </div>
+
+      <div class="chartcard">
+        <h2>제2장 제1항 · 모음</h2>
+        <h3>1. 단모음 (10개)</h3>
+        <div class="vgrid">
+          <div class="vcell"><div class="vj">ㅏ</div><div class="vr">a</div></div>
+          <div class="vcell"><div class="vj">ㅓ</div><div class="vr">eo</div></div>
+          <div class="vcell"><div class="vj">ㅗ</div><div class="vr">o</div></div>
+          <div class="vcell"><div class="vj">ㅜ</div><div class="vr">u</div></div>
+          <div class="vcell"><div class="vj">ㅡ</div><div class="vr">eu</div></div>
+          <div class="vcell"><div class="vj">ㅣ</div><div class="vr">i</div></div>
+          <div class="vcell"><div class="vj">ㅐ</div><div class="vr">ae</div></div>
+          <div class="vcell"><div class="vj">ㅔ</div><div class="vr">e</div></div>
+          <div class="vcell"><div class="vj">ㅚ</div><div class="vr">oe</div></div>
+          <div class="vcell"><div class="vj">ㅟ</div><div class="vr">wi</div></div>
+        </div>
+        <h3>2. 이중 모음 (11개)</h3>
+        <div class="vgrid">
+          <div class="vcell"><div class="vj">ㅑ</div><div class="vr">ya</div></div>
+          <div class="vcell"><div class="vj">ㅕ</div><div class="vr">yeo</div></div>
+          <div class="vcell"><div class="vj">ㅛ</div><div class="vr">yo</div></div>
+          <div class="vcell"><div class="vj">ㅠ</div><div class="vr">yu</div></div>
+          <div class="vcell"><div class="vj">ㅒ</div><div class="vr">yae</div></div>
+          <div class="vcell"><div class="vj">ㅖ</div><div class="vr">ye</div></div>
+          <div class="vcell"><div class="vj">ㅘ</div><div class="vr">wa</div></div>
+          <div class="vcell"><div class="vj">ㅙ</div><div class="vr">wae</div></div>
+          <div class="vcell"><div class="vj">ㅝ</div><div class="vr">wo</div></div>
+          <div class="vcell"><div class="vj">ㅞ</div><div class="vr">we</div></div>
+          <div class="vcell"><div class="vj">ㅢ</div><div class="vr">ui</div></div>
+        </div>
+        <p><b>[붙임 1]</b> ‘ㅢ’는 ‘ㅣ’로 소리 나더라도 ui로 적는다. — 보기: 광희문 Gwanghuimun</p>
+        <p><b>[붙임 2]</b> 장모음의 표기는 따로 하지 않는다.</p>
+      </div>
+
+      <div class="chartcard">
+        <h2>제2장 제2항 · 자음</h2>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>구분</th><th>한글</th><th>로마자</th><th>비고</th></tr></thead>
+            <tbody>
+              <tr><td class="nw" rowspan="3">파열음</td><td class="nw">ㄱ</td><td class="r">g, k</td><td>모음 앞 g · 자음 앞/어말 k</td></tr>
+              <tr><td class="nw">ㄲ</td><td class="r">kk</td><td>—</td></tr>
+              <tr><td class="nw">ㅋ</td><td class="r">k</td><td>—</td></tr>
+              <tr><td class="nw" rowspan="3">파열음</td><td class="nw">ㄷ</td><td class="r">d, t</td><td>모음 앞 d · 자음 앞/어말 t</td></tr>
+              <tr><td class="nw">ㄸ</td><td class="r">tt</td><td>—</td></tr>
+              <tr><td class="nw">ㅌ</td><td class="r">t</td><td>—</td></tr>
+              <tr><td class="nw" rowspan="3">파열음</td><td class="nw">ㅂ</td><td class="r">b, p</td><td>모음 앞 b · 자음 앞/어말 p</td></tr>
+              <tr><td class="nw">ㅃ</td><td class="r">pp</td><td>—</td></tr>
+              <tr><td class="nw">ㅍ</td><td class="r">p</td><td>—</td></tr>
+              <tr><td class="nw" rowspan="3">파찰음</td><td class="nw">ㅈ</td><td class="r">j</td><td>—</td></tr>
+              <tr><td class="nw">ㅉ</td><td class="r">jj</td><td>—</td></tr>
+              <tr><td class="nw">ㅊ</td><td class="r">ch</td><td>—</td></tr>
+              <tr><td class="nw" rowspan="3">마찰음</td><td class="nw">ㅅ</td><td class="r">s</td><td>—</td></tr>
+              <tr><td class="nw">ㅆ</td><td class="r">ss</td><td>—</td></tr>
+              <tr><td class="nw">ㅎ</td><td class="r">h</td><td>—</td></tr>
+              <tr><td class="nw" rowspan="3">비음</td><td class="nw">ㄴ</td><td class="r">n</td><td>—</td></tr>
+              <tr><td class="nw">ㅁ</td><td class="r">m</td><td>—</td></tr>
+              <tr><td class="nw">ㅇ</td><td class="r">ng</td><td>받침(종성)에서만 소리 남</td></tr>
+              <tr><td class="nw">유음</td><td class="nw">ㄹ</td><td class="r">r, l</td><td>모음 앞 r · 자음 앞/어말 l · ㄹㄹ은 ll</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p><b>[붙임 1]</b> ‘ㄱ, ㄷ, ㅂ’은 모음 앞에서는 ‘g, d, b’로, 자음 앞이나 어말에서는 ‘k, t, p’로 적는다. ([ ] 안의 발음에 따라 표기함.)<br>보기: 구미 Gumi · 영동 Yeongdong · 백암 Baegam · 옥천 Okcheon · 합덕 Hapdeok · 호법 Hobeop · 월곶[월곧] Wolgot · 벚꽃[벋꼳] beotkkot · 한밭[한받] Hanbat</p>
+        <p><b>[붙임 2]</b> ‘ㄹ’은 모음 앞에서는 ‘r’로, 자음 앞이나 어말에서는 ‘l’로 적는다. 단, ‘ㄹㄹ’은 ‘ll’로 적는다.<br>보기: 구리 Guri · 설악 Seorak · 칠곡 Chilgok · 임실 Imsil · 울릉 Ulleung · 대관령[대괄령] Daegwallyeong</p>
+      </div>
+
+      <div class="chartcard">
+        <h2>제3장 표기상의 유의점</h2>
+
+        <div class="rulebox">
+          <span class="rt">제1항 1. 자음 사이 동화</span><span class="ra">변화의 결과대로</span>
+          <div class="rx">백마[뱅마] <b>Baengma</b> · 신문로[신문노] <b>Sinmunno</b> · 종로[종노] <b>Jongno</b> · 왕십리[왕심니] <b>Wangsimni</b> · 별내[별래] <b>Byeollae</b> · 신라[실라] <b>Silla</b></div>
+        </div>
+        <div class="rulebox">
+          <span class="rt">제1항 2. ‘ㄴ, ㄹ’이 덧나는 경우</span>
+          <div class="rx">학여울[항녀울] <b>Hangnyeoul</b> · 알약[알략] <b>allyak</b></div>
+        </div>
+        <div class="rulebox">
+          <span class="rt">제1항 3. 구개음화</span>
+          <div class="rx">해돋이[해도지] <b>haedoji</b> · 같이[가치] <b>gachi</b> · 굳히다[구치다] <b>guchida</b></div>
+        </div>
+        <div class="rulebox">
+          <span class="rt">제1항 4. 거센소리</span>
+          <div class="rx">좋고[조코] <b>joko</b> · 놓다[노타] <b>nota</b> · 잡혀[자펴] <b>japyeo</b> · 낳지[나치] <b>nachi</b><br>다만, 체언에서 ‘ㄱ, ㄷ, ㅂ’ 뒤에 ‘ㅎ’이 따를 때에는 ‘ㅎ’을 밝혀 적는다. — 묵호[무코] <b>Mukho</b> · 집현전[지편전] <b>Jiphyeonjeon</b></div>
+        </div>
+        <div class="rulebox">
+          <span class="rt">제1항 [붙임] 된소리되기</span>
+          <div class="rx">표기에 반영하지 않는다. — 압구정 <b>Apgujeong</b> · 낙동강 <b>Nakdonggang</b> · 죽변 <b>Jukbyeon</b> · 낙성대 <b>Nakseongdae</b> · 합정 <b>Hapjeong</b> · 팔당 <b>Paldang</b> · 샛별 <b>saetbyeol</b> · 울산 <b>Ulsan</b></div>
+        </div>
+        <div class="rulebox">
+          <span class="rt">제2항 붙임표(-)</span>
+          <div class="rx">발음상 혼동의 우려가 있을 때에는 음절 사이에 붙임표(-)를 쓸 수 있다. — 중앙 <b>Jung-ang</b> · 반구대 <b>Ban-gudae</b> · 세운 <b>Se-un</b> · 해운대 <b>Hae-undae</b></div>
+        </div>
+        <div class="rulebox">
+          <span class="rt">제3항 고유 명사</span>
+          <div class="rx">고유 명사는 첫 글자를 대문자로 적는다. — 부산 <b>Busan</b> · 세종 <b>Sejong</b></div>
+        </div>
+        <div class="rulebox">
+          <span class="rt">제4항 인명</span>
+          <div class="rx">성과 이름의 순서로 띄어 쓴다. 이름은 붙여 쓰는 것이 원칙이되 붙임표(-) 허용. 민용하 <b>Min Yongha (Min Yong-ha)</b> · 송나리 <b>Song Nari (Song Na-ri)</b><br>(1) 이름에서 일어나는 음운 변화는 표기에 반영하지 않는다. — 한복남 <b>Han Boknam (Han Bok-nam)</b> · 홍빛나 <b>Hong Bitna (Hong Bit-na)</b><br>(2) 성의 표기는 따로 정한다.</div>
+        </div>
+        <div class="rulebox">
+          <span class="rt">제5항 행정 구역</span>
+          <div class="rx">‘도, 시, 군, 구, 읍, 면, 리, 동’의 단위와 ‘가’는 각각 do, si, gun, gu, eup, myeon, ri, dong, ga로 적고 그 앞에 붙임표(-)를 넣는다. 붙임표 앞뒤의 음운 변화는 반영하지 않는다.<br>충청북도 <b>Chungcheongbuk-do</b> · 제주도 <b>Jeju-do</b> · 의정부시 <b>Uijeongbu-si</b> · 양주군 <b>Yangju-gun</b> · 도봉구 <b>Dobong-gu</b> · 신창읍 <b>Sinchang-eup</b> · 삼죽면 <b>Samjuk-myeon</b> · 인왕리 <b>Inwang-ri</b> · 당산동 <b>Dangsan-dong</b> · 봉천 1동 <b>Bongcheon 1(il)-dong</b> · 종로 2가 <b>Jongno 2(i)-ga</b> · 퇴계로 3가 <b>Toegyero 3(sam)-ga</b><br><b>[붙임]</b> ‘시, 군, 읍’ 단위는 생략할 수 있다. — 청주시 <b>Cheongju</b> · 함평군 <b>Hampyeong</b> · 순창읍 <b>Sunchang</b></div>
+        </div>
+        <div class="rulebox">
+          <span class="rt">제6항 국가유산명 · 자연 지물명 · 인공 축조물명</span>
+          <div class="rx">붙임표(-) 없이 붙여 쓴다.<br>남산 <b>Namsan</b> · 속리산 <b>Songnisan</b> · 금강 <b>Geumgang</b> · 독도 <b>Dokdo</b> · 경복궁 <b>Gyeongbokgung</b> · 무량수전 <b>Muryangsujeon</b> · 연화교 <b>Yeonhwagyo</b> · 극락전 <b>Geungnakjeon</b> · 안압지 <b>Anapji</b> · 남한산성 <b>Namhansanseong</b> · 화랑대 <b>Hwarangdae</b> · 불국사 <b>Bulguksa</b> · 현충사 <b>Hyeonchungsa</b> · 독립문 <b>Dongnimmun</b> · 오죽헌 <b>Ojukheon</b> · 촉석루 <b>Chokseongnu</b> · 종묘 <b>Jongmyo</b> · 다보탑 <b>Dabotap</b></div>
+        </div>
+        <div class="rulebox">
+          <span class="rt">제7항 인명 · 회사명 · 단체명</span>
+          <div class="rx">그동안 써 온 표기를 쓸 수 있다.</div>
+        </div>
+        <div class="rulebox">
+          <span class="rt">제8항 학술 연구 논문 등 한글 복원 전제 표기</span>
+          <div class="rx">‘ㄱ, ㄷ, ㅂ, ㄹ’은 ‘g, d, b, l’로만 적고, 음가 없는 ‘ㅇ’은 붙임표(-)로 표기하되 어두에서는 생략한다.<br>집 <b>jib</b> · 짚 <b>jip</b> · 밖 <b>bakk</b> · 값 <b>gabs</b> · 붓꽃 <b>buskkoch</b> · 먹는 <b>meogneun</b> · 독립 <b>doglib</b> · 문리 <b>munli</b> · 물엿 <b>mul-yeos</b> · 굳이 <b>gud-i</b> · 좋다 <b>johda</b> · 가곡 <b>gagog</b> · 조랑말 <b>jolangmal</b> · 없었습니다 <b>eobs-eoss-seubnida</b></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 오답 노트 ===== -->
+    <section class="panel" id="tab-note" hidden>
+      <div id="noteStage"></div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    출처: 국립국어원 한국어 어문 규범 — <a href="https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0004" target="_blank" rel="noopener">국어의 로마자 표기법</a> (문화체육관광부고시 제2024-27호, 2024. 5. 23. 시행) · 예시 단어와 조항은 규정 원문을 따랐습니다.
+  </footer>
+</div>
+
+<script>
+/* ============================================================
+   데이터: 자모 46문제
+   ============================================================ */
+const JAMO = [
+  // --- 단모음 (10) ---
+  {kind:'vowel', groupLabel:'단모음', jamo:'ㅏ', ans:'a', opts:['a','eo','o','ae'], art:'제2장 제1항 1. 단모음', explain:'ㅏ는 a로 적어요. ㅓ(eo)·ㅗ(o)와 구분하세요.', ex:'가 ga · 바다 bada'},
+  {kind:'vowel', groupLabel:'단모음', jamo:'ㅓ', ans:'eo', opts:['eo','o','eu','e'], art:'제2장 제1항 1. 단모음', explain:'ㅓ는 eo로 적어요. o(ㅗ)나 eu(ㅡ)와 헷갈리지 않게!', ex:'서울 Seoul · 어머니 eomeoni'},
+  {kind:'vowel', groupLabel:'단모음', jamo:'ㅗ', ans:'o', opts:['o','eo','u','ou'], art:'제2장 제1항 1. 단모음', explain:'ㅗ는 o로 적어요.', ex:'도로 doro · 오이 oi'},
+  {kind:'vowel', groupLabel:'단모음', jamo:'ㅜ', ans:'u', opts:['u','eu','oo','ou'], art:'제2장 제1항 1. 단모음', explain:'ㅜ는 u로 적어요.', ex:'부산 Busan · 우유 uyu'},
+  {kind:'vowel', groupLabel:'단모음', jamo:'ㅡ', ans:'eu', opts:['eu','u','eo','ue'], art:'제2장 제1항 1. 단모음', explain:'ㅡ는 eu로 적어요. u(ㅜ)와 구분하세요.', ex:'그림 geurim · 음악 eumak'},
+  {kind:'vowel', groupLabel:'단모음', jamo:'ㅣ', ans:'i', opts:['i','ee','e','ui'], art:'제2장 제1항 1. 단모음', explain:'ㅣ는 i로 적어요.', ex:'시장 sijang · 이 i'},
+  {kind:'vowel', groupLabel:'단모음', jamo:'ㅐ', ans:'ae', opts:['ae','e','ai','eh'], art:'제2장 제1항 1. 단모음', explain:'ㅐ는 ae로 적어요. ㅔ(e)와 구분하세요.', ex:'대구 Daegu · 개 gae'},
+  {kind:'vowel', groupLabel:'단모음', jamo:'ㅔ', ans:'e', opts:['e','ae','ei','eh'], art:'제2장 제1항 1. 단모음', explain:'ㅔ는 e로 적어요. ㅐ(ae)와 구분하세요.', ex:'제주 Jeju · 세 se'},
+  {kind:'vowel', groupLabel:'단모음', jamo:'ㅚ', ans:'oe', opts:['oe','wi','we','oi'], art:'제2장 제1항 1. 단모음', explain:'ㅚ는 oe로 적어요.', ex:'회사 hoesa · 괴물 goemul'},
+  {kind:'vowel', groupLabel:'단모음', jamo:'ㅟ', ans:'wi', opts:['wi','oe','ui','we'], art:'제2장 제1항 1. 단모음', explain:'ㅟ는 wi로 적어요.', ex:'위 wi · 쥐 jwi'},
+  // --- 이중 모음 (11) ---
+  {kind:'vowel', groupLabel:'이중 모음', jamo:'ㅑ', ans:'ya', opts:['ya','yeo','yo','ia'], art:'제2장 제1항 2. 이중 모음', explain:'ㅑ는 ya로 적어요.', ex:'야구 yagu · 약 yak'},
+  {kind:'vowel', groupLabel:'이중 모음', jamo:'ㅕ', ans:'yeo', opts:['yeo','yo','ye','yu'], art:'제2장 제1항 2. 이중 모음', explain:'ㅕ는 yeo로 적어요.', ex:'여자 yeoja · 겨울 gyeoul'},
+  {kind:'vowel', groupLabel:'이중 모음', jamo:'ㅛ', ans:'yo', opts:['yo','yeo','yu','io'], art:'제2장 제1항 2. 이중 모음', explain:'ㅛ는 yo로 적어요.', ex:'교실 gyosil · 요리 yori'},
+  {kind:'vowel', groupLabel:'이중 모음', jamo:'ㅠ', ans:'yu', opts:['yu','yo','iu','yeo'], art:'제2장 제1항 2. 이중 모음', explain:'ㅠ는 yu로 적어요.', ex:'유리 yuri · 휴지 hyuji'},
+  {kind:'vowel', groupLabel:'이중 모음', jamo:'ㅒ', ans:'yae', opts:['yae','ye','yai','ya'], art:'제2장 제1항 2. 이중 모음', explain:'ㅒ는 yae로 적어요.', ex:'얘기 yaegi'},
+  {kind:'vowel', groupLabel:'이중 모음', jamo:'ㅖ', ans:'ye', opts:['ye','yae','yei','e'], art:'제2장 제1항 2. 이중 모음', explain:'ㅖ는 ye로 적어요.', ex:'예 ye · 계 gye'},
+  {kind:'vowel', groupLabel:'이중 모음', jamo:'ㅘ', ans:'wa', opts:['wa','wo','oa','weo'], art:'제2장 제1항 2. 이중 모음', explain:'ㅘ는 wa로 적어요.', ex:'과자 gwaja · 화 hwa'},
+  {kind:'vowel', groupLabel:'이중 모음', jamo:'ㅙ', ans:'wae', opts:['wae','we','wa','woe'], art:'제2장 제1항 2. 이중 모음', explain:'ㅙ는 wae로 적어요.', ex:'왜 wae · 돼지 dwaeji'},
+  {kind:'vowel', groupLabel:'이중 모음', jamo:'ㅝ', ans:'wo', opts:['wo','weo','uo','wae'], art:'제2장 제1항 2. 이중 모음', explain:'ㅝ는 wo로 적어요.', ex:'원 won · 워 wo'},
+  {kind:'vowel', groupLabel:'이중 모음', jamo:'ㅞ', ans:'we', opts:['we','wae','wo','wei'], art:'제2장 제1항 2. 이중 모음', explain:'ㅞ는 we로 적어요.', ex:'웨 we · 웨딩 weding'},
+  {kind:'vowel', groupLabel:'이중 모음', jamo:'ㅢ', ans:'ui', opts:['ui','i','eui','wi'], art:'제2장 제1항 2. 이중 모음 [붙임 1]', explain:'‘ㅢ’는 ‘ㅣ’로 소리 나더라도 ui로 적어요.', ex:'의자 uija · 광희문 Gwanghuimun'},
+  // --- 자음 (25) ---
+  {kind:'consonant', groupLabel:'파열음', pos:'모음 앞 / 어두', jamo:'ㄱ', ans:'g', opts:['g','k','ng','gh'], art:'제2장 제2항 1. 파열음 [붙임 1]', explain:'‘ㄱ’은 모음 앞에서 g로 적어요.', ex:'구미 Gumi · 가 ga'},
+  {kind:'consonant', groupLabel:'파열음', pos:'자음 앞 / 어말', jamo:'ㄱ', ans:'k', opts:['k','g','ng','kh'], art:'제2장 제2항 1. 파열음 [붙임 1]', explain:'‘ㄱ’은 자음 앞이나 어말에서 k로 적어요.', ex:'옥천 Okcheon · 칠곡 Chilgok'},
+  {kind:'consonant', groupLabel:'파열음', pos:'초성', jamo:'ㄲ', ans:'kk', opts:['kk','k','g','kj'], art:'제2장 제2항 1. 파열음', explain:'ㄲ은 된소리 글자로 kk로 적어요.', ex:'깨 kkae · 꿈 kkum'},
+  {kind:'consonant', groupLabel:'파열음', pos:'초성', jamo:'ㅋ', ans:'k', opts:['k','kk','g','kh'], art:'제2장 제2항 1. 파열음', explain:'ㅋ은 k로 적어요.', ex:'코 ko · 키 ki'},
+  {kind:'consonant', groupLabel:'파열음', pos:'모음 앞 / 어두', jamo:'ㄷ', ans:'d', opts:['d','t','dd','dh'], art:'제2장 제2항 1. 파열음 [붙임 1]', explain:'‘ㄷ’은 모음 앞에서 d로 적어요.', ex:'대구 Daegu · 다리 dari'},
+  {kind:'consonant', groupLabel:'파열음', pos:'자음 앞 / 어말', jamo:'ㄷ', ans:'t', opts:['t','d','tt','th'], art:'제2장 제2항 1. 파열음 [붙임 1]', explain:'‘ㄷ’은 자음 앞이나 어말에서 t로 적어요.', ex:'한밭 Hanbat · 월곶 Wolgot'},
+  {kind:'consonant', groupLabel:'파열음', pos:'초성', jamo:'ㄸ', ans:'tt', opts:['tt','t','d','tj'], art:'제2장 제2항 1. 파열음', explain:'ㄸ은 tt로 적어요.', ex:'딸 ttal · 떡 tteok'},
+  {kind:'consonant', groupLabel:'파열음', pos:'초성', jamo:'ㅌ', ans:'t', opts:['t','tt','d','th'], art:'제2장 제2항 1. 파열음', explain:'ㅌ은 t로 적어요.', ex:'태양 taeyang · 토끼 tokki'},
+  {kind:'consonant', groupLabel:'파열음', pos:'모음 앞 / 어두', jamo:'ㅂ', ans:'b', opts:['b','p','v','bb'], art:'제2장 제2항 1. 파열음 [붙임 1]', explain:'‘ㅂ’은 모음 앞에서 b로 적어요.', ex:'부산 Busan · 바다 bada'},
+  {kind:'consonant', groupLabel:'파열음', pos:'자음 앞 / 어말', jamo:'ㅂ', ans:'p', opts:['p','b','f','pp'], art:'제2장 제2항 1. 파열음 [붙임 1]', explain:'‘ㅂ’은 자음 앞이나 어말에서 p로 적어요.', ex:'호법 Hobeop · 합덕 Hapdeok'},
+  {kind:'consonant', groupLabel:'파열음', pos:'초성', jamo:'ㅃ', ans:'pp', opts:['pp','p','b','pf'], art:'제2장 제2항 1. 파열음', explain:'ㅃ은 pp로 적어요.', ex:'빵 ppang · 뽀뽀 ppoppo'},
+  {kind:'consonant', groupLabel:'파열음', pos:'초성', jamo:'ㅍ', ans:'p', opts:['p','pp','b','f'], art:'제2장 제2항 1. 파열음', explain:'ㅍ은 p로 적어요.', ex:'판문점 Panmunjeom · 파 pa'},
+  {kind:'consonant', groupLabel:'파찰음', pos:'초성 / 모음 앞', jamo:'ㅈ', ans:'j', opts:['j','ch','z','jj'], art:'제2장 제2항 2. 파찰음', explain:'ㅈ은 j로 적어요.', ex:'제주 Jeju · 잡혀 japyeo'},
+  {kind:'consonant', groupLabel:'파찰음', pos:'초성', jamo:'ㅉ', ans:'jj', opts:['jj','j','ch','zz'], art:'제2장 제2항 2. 파찰음', explain:'ㅉ은 jj로 적어요.', ex:'짜장 jjajang · 찌개 jjigae'},
+  {kind:'consonant', groupLabel:'파찰음', pos:'초성', jamo:'ㅊ', ans:'ch', opts:['ch','j','c','jj'], art:'제2장 제2항 2. 파찰음', explain:'ㅊ은 ch로 적어요.', ex:'청주 Cheongju · 같이 gachi'},
+  {kind:'consonant', groupLabel:'마찰음', pos:'초성', jamo:'ㅅ', ans:'s', opts:['s','sh','c','ss'], art:'제2장 제2항 3. 마찰음', explain:'ㅅ은 s로 적어요. sh가 아니에요!', ex:'서울 Seoul · 신라 Silla'},
+  {kind:'consonant', groupLabel:'마찰음', pos:'초성', jamo:'ㅆ', ans:'ss', opts:['ss','s','sh','c'], art:'제2장 제2항 3. 마찰음', explain:'ㅆ은 ss로 적어요.', ex:'쌀 ssal · 쓰다 sseuda'},
+  {kind:'consonant', groupLabel:'마찰음', pos:'초성', jamo:'ㅎ', ans:'h', opts:['h','kh','x','j'], art:'제2장 제2항 3. 마찰음', explain:'ㅎ은 h로 적어요.', ex:'한강 Hangang · 놓다 nota'},
+  {kind:'consonant', groupLabel:'비음', pos:'초성', jamo:'ㄴ', ans:'n', opts:['n','l','m','ng'], art:'제2장 제2항 4. 비음', explain:'ㄴ은 n으로 적어요.', ex:'나 na · 신라 Silla'},
+  {kind:'consonant', groupLabel:'비음', pos:'초성', jamo:'ㅁ', ans:'m', opts:['m','n','b','ng'], art:'제2장 제2항 4. 비음', explain:'ㅁ은 m으로 적어요.', ex:'마 ma · 백마 Baengma'},
+  {kind:'consonant', groupLabel:'비음', pos:'받침(종성)', jamo:'ㅇ', ans:'ng', opts:['ng','n','m','표기하지 않음'], art:'제2장 제2항 4. 비음', explain:'받침 ‘ㅇ’은 ng로 적어요. 초성 ‘ㅇ’은 소리 값이 없어 적지 않아요.', ex:'강 gang · 영동 Yeongdong'},
+  {kind:'consonant', groupLabel:'유음', pos:'모음 앞', jamo:'ㄹ', ans:'r', opts:['r','l','rr','n'], art:'제2장 제2항 5. 유음 [붙임 2]', explain:'‘ㄹ’은 모음 앞에서 r로 적어요.', ex:'구리 Guri · 설악 Seorak'},
+  {kind:'consonant', groupLabel:'유음', pos:'자음 앞 / 어말', jamo:'ㄹ', ans:'l', opts:['l','r','ll','n'], art:'제2장 제2항 5. 유음 [붙임 2]', explain:'‘ㄹ’은 자음 앞이나 어말에서 l로 적어요.', ex:'칠곡 Chilgok · 임실 Imsil'},
+  {kind:'consonant', groupLabel:'유음', pos:'겹쳐 날 때', jamo:'ㄹㄹ', ans:'ll', opts:['ll','lr','rl','rr'], art:'제2장 제2항 5. 유음 [붙임 2]', explain:'‘ㄹㄹ’은 ll로 적어요.', ex:'울릉 Ulleung · 대관령 Daegwallyeong'},
+  {kind:'consonant', groupLabel:'비음', pos:'초성 (음가 없음)', jamo:'ㅇ', ans:'표기하지 않음', opts:['표기하지 않음','ng','n','g'], art:'제2장 제2항 4. 비음', explain:'초성 ‘ㅇ’은 소리 값이 없어 로마자로 적지 않아요.', ex:'아이 ai · 여기 yeogi'}
+];
+JAMO.forEach((x,i)=>{ x.idx=i; x.idStr='j'+i; });
+
+/* ============================================================
+   데이터: 단어 86개 (공식 예시 중심)
+   ============================================================ */
+function W(ko, rom, o){
+  return Object.assign({ko, rom, pron:'', art:'', rule:'', cat:'basic', explain:'', alts:[], traps:[], hyphen:'none', spaced:false}, o||{});
+}
+const WHY_OPT = '붙임표(-)는 발음 혼동의 우려가 있을 때 쓰는 것으로, 생략해도 허용돼요(제3장 제2항).';
+const WHY_SI  = '‘시’는 행정 구역 단위라 붙임표(-)와 함께 쓰는 것이 원칙이지만, ‘시·군·읍’은 생략할 수 있어요(제3장 제5항 [붙임]).';
+const WHY_GUN = '‘군’은 행정 구역 단위라 붙임표(-)와 함께 쓰는 것이 원칙이지만, ‘시·군·읍’은 생략할 수 있어요(제3장 제5항 [붙임]).';
+const WHY_EUP = '‘읍’은 행정 구역 단위라 붙임표(-)와 함께 쓰는 것이 원칙이지만, ‘시·군·읍’은 생략할 수 있어요(제3장 제5항 [붙임]).';
+const WHY_NAME = '이름의 음절 사이에 붙임표(-)를 쓰는 것도 허용돼요(제3장 제4항).';
+
+const WORDS = [
+  /* ---------- 기본 (제2장 중심) ---------- */
+  W('광희문','Gwanghuimun',{pron:'[광히문]',art:'제2장 제1항 2. 이중 모음 [붙임 1]',rule:'ㅢ = ui',cat:'basic',
+    explain:'‘ㅢ’는 [ㅣ]로 소리 나더라도 ui로 적어요. 광희문은 [광히문]으로 발음되지만 Gwanghuimun으로 적습니다.',
+    traps:[['gwanghimun|gwangheemun|gwanghuimoon','ㅢ는 [ㅣ]로 소리 나더라도 ui로 적어요(제2장 제1항 2. [붙임 1]). 광희문 → Gwanghuimun.']]}),
+  W('구미','Gumi',{pron:'[구미]',art:'제2장 제2항 1. 파열음 [붙임 1]',rule:'ㄱ (모음 앞) = g',cat:'basic',
+    explain:'‘ㄱ’은 모음 앞에서 g로 적어요. 구미의 ㄱ은 모음 ㅜ 앞에 오므로 Gumi입니다.',
+    traps:[['kumi|goomi','ㄱ은 모음 앞에서 g로 적어요(제2장 제2항 1. [붙임 1]).']]}),
+  W('영동','Yeongdong',{pron:'[영동]',art:'제2장 제1항·제2항',rule:'ㅕ = yeo · 받침 ㅇ = ng',cat:'basic',
+    explain:'ㅕ는 yeo, 받침 ㅇ은 ng로 적고, ㄷ은 모음 앞에서 d로 적어요. 영동 → Yeongdong.',
+    traps:[['youngdong|yeongtong|yongdong','ㅕ는 yeo로 적어요(제2장 제1항 2. 이중 모음). 영동 → Yeongdong.']]}),
+  W('백암','Baegam',{pron:'[배감]',art:'제2장 제2항 1. 파열음 [붙임 1]',rule:'ㄱ (모음 앞) = g',cat:'basic',
+    explain:'백암은 [배감]으로 발음돼 ㄱ이 모음 ㅏ 앞에 오므로 g로 적어요. → Baegam.',
+    traps:[['baekam|begam|baegamx','ㄱ이 모음 ㅏ 앞에 오므로 g로 적어요(제2장 제2항 1. [붙임 1]). 백암은 [배감]으로 발음돼요.']]}),
+  W('옥천','Okcheon',{pron:'[옥천]',art:'제2장 제2항 1. 파열음 [붙임 1]',rule:'ㄱ (자음 앞) = k',cat:'basic',
+    explain:'‘ㄱ’은 자음(ㅊ) 앞에서 k로 적고, ㅊ은 ch로 적어요. → Okcheon.',
+    traps:[['okjeon|okchun|okchon','ㄱ은 자음 앞에서 k로 적어요(제2장 제2항 1. [붙임 1]). ㅊ은 ch로 적어요(제2장 제2항 2).']]}),
+  W('합덕','Hapdeok',{pron:'[합떡]',art:'제2장 제2항 1. 파열음 [붙임 1]',rule:'ㅂ (자음 앞) = p · ㄷ (모음 앞) = d',cat:'basic',
+    explain:'ㅂ은 자음 앞에서 p, ㄷ은 모음 앞에서 d로 적어요. [합떡]처럼 된소리로 나는 것은 표기에 반영하지 않아 Hapdeok입니다.',
+    traps:[['habdeok|hapdeog|hapddeok|hapduck|hapdeock','ㅂ은 자음 앞에서 p, ㄷ은 모음 앞에서 d로 적어요. 된소리 [합떡]은 반영하지 않아요.']]}),
+  W('호법','Hobeop',{pron:'[호법]',art:'제2장 제2항 1. 파열음 [붙임 1]',rule:'ㅂ (어말) = p',cat:'basic',
+    explain:'‘ㅂ’은 어말에서 p로 적어요. → Hobeop.',
+    traps:[['hobeob|hobub|hobup|hobeopx','ㅂ은 어말에서 p로 적어요(제2장 제2항 1. [붙임 1]).']]}),
+  W('월곶','Wolgot',{pron:'[월곧]',art:'제2장 제2항 1. 파열음 [붙임 1]',rule:'[ ] 안의 발음에 따라',cat:'basic',
+    explain:'[ ] 안의 발음에 따라 적어요. 월곶은 [월곧]으로 발음되므로 받침 ㅊ을 t로 적어 Wolgot입니다. ㄹ은 자음 앞에서 l.',
+    traps:[['wolgoj|wolgoc|wolgod|wolgotx','월곶은 [월곧]으로 발음돼요. [ ] 안의 발음에 따라 받침을 t로 적어 Wolgot(제2장 제2항 1. [붙임 1]).']]}),
+  W('벚꽃','beotkkot',{pron:'[벋꼳]',art:'제2장 제2항 1. 파열음 [붙임 1]',rule:'[ ] 안의 발음에 따라 · 일반 명사',cat:'basic',
+    explain:'[벋꼳]으로 발음되므로 받침 ㅊ은 [ㄷ]을 살려 t, 꽃의 ㄲ은 kk로 적어 beotkkot. 일반 명사라 첫 글자를 소문자로 써요.',
+    traps:[['beotkot|beotgot|beochkkot|beotggot|beotko$','[벋꼳]으로 발음돼요. 받침 ㅊ은 [ㄷ]이므로 t, ㄲ은 kk로 적어 beotkkot(제2장 제2항 1. [붙임 1]).']]}),
+  W('한밭','Hanbat',{pron:'[한받]',art:'제2장 제2항 1. 파열음 [붙임 1]',rule:'[ ] 안의 발음에 따라',cat:'basic',
+    explain:'[한받]으로 발음되므로 받침 ㅌ을 t로 적어 Hanbat입니다.',
+    traps:[['hanbad|hanbap|hanbatt|hanbatt','[한받]으로 발음돼요. [ ] 안의 발음에 따라 받침 ㅌ을 t로 적어 Hanbat.']]}),
+  W('구리','Guri',{pron:'[구리]',art:'제2장 제2항 5. 유음 [붙임 2]',rule:'ㄹ (모음 앞) = r',cat:'basic',
+    explain:'‘ㄹ’은 모음 앞에서 r로 적어요. → Guri.',
+    traps:[['kuri|guly|guli','ㄹ은 모음 앞에서 r로 적어요(제2장 제2항 5. [붙임 2]).']]}),
+  W('설악','Seorak',{pron:'[서락]',art:'제2장 제2항 5. 유음 [붙임 2]',rule:'ㄹ (모음 앞) = r · ㄱ (어말) = k',cat:'basic',
+    explain:'설악은 [서락]으로 발음돼 ㄹ이 모음 앞에서 r, ㄱ이 어말에서 k가 돼요. → Seorak.',
+    traps:[['seolak|seorag|seolag|sulak','ㄹ은 모음 앞에서 r, ㄱ은 어말에서 k로 적어요(제2장 제2항 1·5. [붙임]). 설악은 [서락]으로 발음돼요.']]}),
+  W('칠곡','Chilgok',{pron:'[칠곡]',art:'제2장 제2항 5. 유음 [붙임 2]',rule:'ㄹ (자음 앞) = l · ㄱ (어말) = k',cat:'basic',
+    explain:'ㄹ은 자음 앞에서 l, ㄱ은 자음 앞이나 어말에서 k로 적어요. → Chilgok.',
+    traps:[['chilgog|chirkok|chilgug|chilkok','ㄹ은 자음 앞에서 l, ㄱ은 자음 앞·어말에서 k로 적어요.']]}),
+  W('임실','Imsil',{pron:'[임실]',art:'제2장 제2항 5. 유음 [붙임 2]',rule:'ㄹ (어말) = l',cat:'basic',
+    explain:'‘ㄹ’은 어말에서 l로 적어요. → Imsil.',
+    traps:[['imsir|imsill|imsile','ㄹ은 어말에서 l로 적어요(제2장 제2항 5. [붙임 2]).']]}),
+  W('울릉','Ulleung',{pron:'[울릉]',art:'제2장 제2항 5. 유음 [붙임 2]',rule:'ㄹㄹ = ll',cat:'basic',
+    explain:'받침 ㄹ과 다음 음절의 ㄹ이 겹치면 ‘ㄹㄹ’은 ll로 적어요. 울릉 → Ulleung.',
+    traps:[['ulreung|ullung|ulrung|ulreong','ㄹㄹ은 ll로 적어요(제2장 제2항 5. [붙임 2]).']]}),
+  W('민용하','Min Yongha',{art:'제3장 제4항 인명',rule:'인명 · 성 먼저, 띄어 쓰기',cat:'basic',hyphen:'name',spaced:true,
+    explain:'인명은 성과 이름의 순서로 띄어 쓰고, 이름은 붙여 쓰는 것이 원칙이에요. 붙임표를 넣은 Min Yong-ha도 허용됩니다.',
+    alts:[{t:'Min Yong-ha',why:WHY_NAME}],
+    traps:[['yonghamin|mingyongha','성과 이름의 순서로 띄어 써요: Min Yongha(제3장 제4항).']]}),
+  W('송나리','Song Nari',{art:'제3장 제4항 인명',rule:'인명 · 성 먼저, 띄어 쓰기',cat:'basic',hyphen:'name',spaced:true,
+    explain:'성과 이름의 순서로 띄어 쓰고 이름은 붙여 써요. Song Na-ri도 허용됩니다.',
+    alts:[{t:'Song Na-ri',why:WHY_NAME}],
+    traps:[['narisong','성과 이름의 순서로 띄어 써요: Song Nari(제3장 제4항).']]}),
+  W('한복남','Han Boknam',{art:'제3장 제4항 (1) 인명',rule:'인명 · 이름의 음운 변화 미반영',cat:'basic',hyphen:'name',spaced:true,
+    explain:'이름에서 일어나는 음운 변화는 표기에 반영하지 않아요. 한복남은 [한봉남]으로 발음되지만 Han Boknam(또는 Han Bok-nam)으로 적어요.',
+    alts:[{t:'Han Bok-nam',why:WHY_NAME}],
+    traps:[['hanbongnam|hanbong-nam|boknamhan','이름에서 일어나는 음운 변화는 표기에 반영하지 않아요(제3장 제4항 (1)). Han Boknam.']]}),
+  W('홍빛나','Hong Bitna',{art:'제3장 제4항 (1) 인명',rule:'인명 · 이름의 음운 변화 미반영',cat:'basic',hyphen:'name',spaced:true,
+    explain:'이름에서 일어나는 음운 변화는 표기에 반영하지 않아요. 홍빛나는 [홍빈나]로 발음되지만 Hong Bitna(또는 Hong Bit-na)로 적어요.',
+    alts:[{t:'Hong Bit-na',why:WHY_NAME}],
+    traps:[['hongbinna|hongbin-na','이름에서 일어나는 음운 변화는 표기에 반영하지 않아요(제3장 제4항 (1)). Hong Bitna.']]}),
+
+  /* ---------- 음운 변화 ---------- */
+  W('대관령','Daegwallyeong',{pron:'[대괄령]',art:'제2장 제2항 5. 유음 [붙임 2]',rule:'ㄹㄹ = ll',cat:'sound',
+    explain:'대관령은 [대괄령]으로 발음돼 받침 ㄹ과 ㄹ이 겹쳐 ‘ㄹㄹ’이 되므로 ll로 적어요. → Daegwallyeong.',
+    traps:[['daegwanryeong|daegwanryong|daegwalryeong|daegwallyong','ㄹㄹ은 ll로 적어요(제2장 제2항 5. [붙임 2]). 대관령 → Daegwallyeong.']]}),
+  W('백마','Baengma',{pron:'[뱅마]',art:'제3장 제1항 1. 자음 사이 동화',rule:'자음 동화 (ㄱ+ㅁ→ㅇ+ㅁ)',cat:'sound',
+    explain:'백마는 [뱅마]로 발음돼요. ㄱ이 ㅁ 앞에서 ㅇ으로 동화되므로 결과 발음에 따라 Baengma로 적어요.',
+    traps:[['baekma|baegma|bekma|begma','백마는 [뱅마]로 발음돼요. ㄱ이 ㅁ 앞에서 ㅇ으로 동화되므로 Baengma(제3장 제1항 1).']]}),
+  W('신문로','Sinmunno',{pron:'[신문노]',art:'제3장 제1항 1. 자음 사이 동화',rule:'자음 동화 (ㄹ→ㄴ)',cat:'sound',
+    explain:'신문로는 [신문노]로 발음돼요. ㄴ 뒤의 ㄹ이 ㄴ으로 동화되므로 Sinmunno로 적어요.',
+    traps:[['sinmunro|shinmunro|sinmunlo|shinmunlo|sinmullo','신문로는 [신문노]로 발음돼요. ㄹ이 ㄴ으로 동화되므로 Sinmunno(제3장 제1항 1).']]}),
+  W('종로','Jongno',{pron:'[종노]',art:'제3장 제1항 1. 자음 사이 동화',rule:'자음 동화 (ㄹ→ㄴ)',cat:'sound',
+    explain:'종로는 [종노]로 발음돼요. 받침 ㅇ 뒤의 ㄹ이 ㄴ으로 동화되므로 Jongno로 적어요. “종로”를 그대로 옮긴 Jongro가 아니에요.',
+    traps:[['jongro|jonglo','종로는 [종노]로 발음돼요. ㄹ이 ㄴ으로 동화되므로 Jongno(제3장 제1항 1).']]}),
+  W('왕십리','Wangsimni',{pron:'[왕심니]',art:'제3장 제1항 1. 자음 사이 동화',rule:'자음 동화 (ㅂ+ㄹ→ㅁ+ㄴ)',cat:'sound',
+    explain:'왕십리는 [왕심니]로 발음돼요. ㅂ이 ㄹ 앞에서 ㅁ으로 바뀌고 ㄹ은 ㄴ이 되므로 Wangsimni로 적어요.',
+    traps:[['wangsipri|wangsipni|wangsibli|wangsibni|wangshimni','왕십리는 [왕심니]로 발음돼요. ㅂ+ㄹ이 [ㅁ+ㄴ]으로 동화되므로 Wangsimni(제3장 제1항 1).']]}),
+  W('별내','Byeollae',{pron:'[별래]',art:'제3장 제1항 1. 자음 사이 동화',rule:'자음 동화 (ㄹ+ㄴ→ㄹ+ㄹ)',cat:'sound',
+    explain:'별내는 [별래]로 발음돼요. ㄹ 뒤의 ㄴ이 ㄹ로 바뀌어 ‘ㄹㄹ’이 되므로 ll로 적어 Byeollae.',
+    traps:[['byeolnae|byeollnae|byulnae|byeollee','별내는 [별래]로 발음돼요. ㄴ이 ㄹ로 동화돼 ‘ㄹㄹ’→ ll, Byeollae(제3장 제1항 1).']]}),
+  W('신라','Silla',{pron:'[실라]',art:'제3장 제1항 1. 자음 사이 동화',rule:'자음 동화 (ㄴ+ㄹ→ㄹ+ㄹ)',cat:'sound',
+    explain:'신라는 [실라]로 발음돼요. ㄴ이 ㄹ 앞에서 ㄹ로 바뀌어 ‘ㄹㄹ’이 되므로 ll로 적어 Silla.',
+    traps:[['sinra|sinla|shinra|shinla|sinlla|shilla','신라는 [실라]로 발음돼요. ㄴ+ㄹ이 ㄹㄹ이 되므로 Silla(제3장 제1항 1).']]}),
+  W('학여울','Hangnyeoul',{pron:'[항녀울]',art:'제3장 제1항 2. ㄴ, ㄹ 덧남',rule:'ㄴ 첨가',cat:'sound',
+    explain:'학여울은 [항녀울]로 발음돼요. ㄱ 받침 뒤에 ㄴ이 덧나므로 결과 발음에 따라 Hangnyeoul로 적어요.',
+    traps:[['hagyeoul|hakyeoul|hagyeul|hakyeul|hagyeol|hangnyeul','학여울은 [항녀울]로 발음돼요. ㄴ이 덧나므로 Hangnyeoul(제3장 제1항 2).']]}),
+  W('알약','allyak',{pron:'[알략]',art:'제3장 제1항 2. ㄴ, ㄹ 덧남',rule:'ㄹ 첨가 · 일반 명사',cat:'sound',
+    explain:'알약은 [알략]으로 발음돼요. ㄹ이 덧나므로 allyak으로 적어요. 일반 명사라 소문자로 씁니다.',
+    traps:[['aryak|alyak|ariak|alyac|allryak','알약은 [알략]으로 발음돼요. ㄹ이 덧나 allyak(제3장 제1항 2). 일반 명사라 소문자.']]}),
+  W('해돋이','haedoji',{pron:'[해도지]',art:'제3장 제1항 3. 구개음화',rule:'구개음화 (ㄷ+이→지) · 일반 명사',cat:'sound',
+    explain:'해돋이는 [해도지]로 발음돼요. 구개음화로 ㄷ이 [지]로 소리 나므로 haedoji로 적어요. 일반 명사라 소문자.',
+    traps:[['haedosi|haedodi|haedoshi|haedoti','해돋이는 [해도지]로 발음돼요. 구개음화로 ㄷ이 [지]로 소리 나 haedoji(제3장 제1항 3). 일반 명사라 소문자.']]}),
+  W('같이','gachi',{pron:'[가치]',art:'제3장 제1항 3. 구개음화',rule:'구개음화 (ㅌ+이→치) · 일반 명사',cat:'sound',
+    explain:'같이는 [가치]로 발음돼요. 구개음화로 ㅌ이 [치]로 소리 나므로 gachi로 적어요. 일반 명사라 소문자.',
+    traps:[['gati|kati|gathi|gatih|kachi','같이는 [가치]로 발음돼요. 구개음화로 ㅌ이 [치]로 소리 나 gachi(제3장 제1항 3). 일반 명사라 소문자.']]}),
+  W('굳히다','guchida',{pron:'[구치다]',art:'제3장 제1항 3. 구개음화',rule:'구개음화 (ㄷ+히→치) · 일반 명사',cat:'sound',
+    explain:'굳히다는 [구치다]로 발음돼요. ㄷ+히가 구개음화해 [치]로 소리 나므로 guchida로 적어요.',
+    traps:[['gudhida|guthida|gudhita|gudida|guthita|goodhida','굳히다는 [구치다]로 발음돼요. 구개음화로 [치]로 소리 나 guchida(제3장 제1항 3).']]}),
+  W('좋고','joko',{pron:'[조코]',art:'제3장 제1항 4. 거센소리',rule:'거센소리 (ㅎ+ㄱ→ㅋ) · 일반 명사',cat:'sound',
+    explain:'좋고는 [조코]로 발음돼요. ㅎ과 ㄱ이 합해 거센소리 [ㅋ]이 되므로 joko로 적어요.',
+    traps:[['johgo|jotgo|johko|joohgo|johgoh','좋고는 [조코]로 발음돼요. ㅎ과 ㄱ이 합해 [코]가 되므로 joko(제3장 제1항 4).']]}),
+  W('놓다','nota',{pron:'[노타]',art:'제3장 제1항 4. 거센소리',rule:'거센소리 (ㅎ+ㄷ→ㅌ) · 일반 명사',cat:'sound',
+    explain:'놓다는 [노타]로 발음돼요. ㅎ과 ㄷ이 합해 거센소리 [ㅌ]이 되므로 nota로 적어요.',
+    traps:[['nohda|notda|noda|notha|nohdah','놓다는 [노타]로 발음돼요. ㅎ과 ㄷ이 합해 [타]가 되므로 nota(제3장 제1항 4).']]}),
+  W('잡혀','japyeo',{pron:'[자펴]',art:'제3장 제1항 4. 거센소리',rule:'거센소리 (ㅂ+ㅎ→ㅍ)',cat:'sound',
+    explain:'잡혀는 [자펴]로 발음돼요. ㅂ과 ㅎ이 합해 거센소리 [ㅍ]이 되므로 japyeo로 적어요.',
+    traps:[['japhyeo|japheo|japhyo|japhiyeo','잡혀는 [자펴]로 발음돼요. ㅂ+ㅎ이 [ㅍ]이 되므로 japyeo(제3장 제1항 4).']]}),
+  W('낳지','nachi',{pron:'[나치]',art:'제3장 제1항 4. 거센소리',rule:'거센소리 (ㅎ+ㅈ→ㅊ) · 일반 명사',cat:'sound',
+    explain:'낳지는 [나치]로 발음돼요. ㅎ과 ㅈ이 합해 거센소리 [ㅊ]이 되므로 nachi로 적어요.',
+    traps:[['nahji|nadji|naji|natchi|nahj i','낳지는 [나치]로 발음돼요. ㅎ+ㅈ이 [ㅊ]이 되므로 nachi(제3장 제1항 4).']]}),
+  W('묵호','Mukho',{pron:'[무코]',art:'제3장 제1항 4. 다만',rule:'체언의 ㅎ 밝혀 적기',cat:'sound',
+    explain:'묵호는 [무코]로 발음되지만, 체언에서 ㄱ 뒤에 ㅎ이 따를 때에는 ㅎ을 밝혀 적어요. → Mukho.',
+    traps:[['muko|mukko|mugo|mukoh','묵호는 [무코]지만 체언에서 ㄱ 뒤의 ㅎ을 밝혀 Mukho로 적어요(제3장 제1항 4. 다만).']]}),
+  W('집현전','Jiphyeonjeon',{pron:'[지편전]',art:'제3장 제1항 4. 다만',rule:'체언의 ㅎ 밝혀 적기',cat:'sound',
+    explain:'집현전은 [지편전]으로 발음되지만, 체언에서 ㅂ 뒤에 ㅎ이 따를 때에는 ㅎ을 밝혀 적어요. → Jiphyeonjeon.',
+    traps:[['jipyeonjeon|jibhyeonjeon|jipyeonjun|jiphyunjeon|jipeonjeon','집현전은 [지편전]이지만 체언에서 ㅂ 뒤의 ㅎ을 밝혀 Jiphyeonjeon으로 적어요(제3장 제1항 4. 다만).']]}),
+  W('압구정','Apgujeong',{pron:'[압꾸정]',art:'제3장 제1항 [붙임] 된소리',rule:'된소리 미반영',cat:'sound',
+    explain:'압구정은 [압꾸정]으로 발음되지만 된소리되기는 표기에 반영하지 않아요. ㅂ은 자음 앞에서 p → Apgujeong.',
+    traps:[['apkkujeong|apkujeong|apgujung|apgujong','압구정은 [압꾸정]이지만 된소리되기는 표기에 반영하지 않아요(제3장 제1항 [붙임]). Apgujeong.']]}),
+  W('낙동강','Nakdonggang',{pron:'[낙똥강]',art:'제3장 제1항 [붙임] 된소리',rule:'된소리 미반영',cat:'sound',
+    explain:'낙동강은 [낙똥강]으로 발음되지만 된소리는 반영하지 않아요. ㄱ은 자음 앞·어말에서 k → Nakdonggang.',
+    traps:[['nakttonggang|nakdongkang|nakttongkang|naktonggang','낙동강은 [낙똥강]이지만 된소리되기는 표기에 반영하지 않아요(제3장 제1항 [붙임]). Nakdonggang.']]}),
+  W('죽변','Jukbyeon',{pron:'[죽뼌]',art:'제3장 제1항 [붙임] 된소리',rule:'된소리 미반영',cat:'sound',
+    explain:'죽변은 [죽뼌]으로 발음되지만 된소리는 반영하지 않아요. → Jukbyeon.',
+    traps:[['jukppyeon|jukpyeon|jukbyun|jukbyon','죽변은 [죽뼌]이지만 된소리되기는 표기에 반영하지 않아요(제3장 제1항 [붙임]). Jukbyeon.']]}),
+  W('낙성대','Nakseongdae',{pron:'[낙썽대]',art:'제3장 제1항 [붙임] 된소리',rule:'된소리 미반영',cat:'sound',
+    explain:'낙성대는 [낙썽대]지만 된소리는 반영하지 않아요. → Nakseongdae.',
+    traps:[['nakssongdae|naksongdae|nakseongde','낙성대는 [낙썽대]지만 된소리되기는 표기에 반영하지 않아요(제3장 제1항 [붙임]). Nakseongdae.']]}),
+  W('합정','Hapjeong',{pron:'[합쩡]',art:'제3장 제1항 [붙임] 된소리',rule:'된소리 미반영',cat:'sound',
+    explain:'합정은 [합쩡]으로 발음되지만 된소리는 반영하지 않아요. ㅂ은 자음 앞에서 p → Hapjeong.',
+    traps:[['hapjjong|hapcheong|hapjung|habjeong','합정은 [합쩡]이지만 된소리되기는 표기에 반영하지 않아요(제3장 제1항 [붙임]). Hapjeong.']]}),
+  W('팔당','Paldang',{pron:'[팔땅]',art:'제3장 제1항 [붙임] 된소리',rule:'된소리 미반영',cat:'sound',
+    explain:'팔당은 [팔땅]으로 발음되지만 된소리는 반영하지 않아요. → Paldang.',
+    traps:[['palttang|paltang|paldeng','팔당은 [팔땅]이지만 된소리되기는 표기에 반영하지 않아요(제3장 제1항 [붙임]). Paldang.']]}),
+  W('샛별','saetbyeol',{pron:'[샏뼐]',art:'제3장 제1항 [붙임] 된소리',rule:'된소리 미반영 · 일반 명사',cat:'sound',
+    explain:'샛별은 [샏뼐]으로 발음되지만 된소리는 반영하지 않아요. 일반 명사라 소문자 → saetbyeol.',
+    traps:[['saetppyeol|saetbyul|saetbyol|setbyeol','샛별은 [샏뼐]이지만 된소리되기는 표기에 반영하지 않아요(제3장 제1항 [붙임]). 일반 명사라 소문자 saetbyeol.']]}),
+  W('울산','Ulsan',{pron:'[울싼]',art:'제3장 제1항 [붙임] 된소리',rule:'된소리 미반영',cat:'sound',
+    explain:'울산은 [울싼]으로 발음되지만 된소리는 반영하지 않아요. → Ulsan.',
+    traps:[['ulssan|ulzan|ulsahn','울산은 [울싼]이지만 된소리되기는 표기에 반영하지 않아요(제3장 제1항 [붙임]). Ulsan.']]}),
+
+  /* ---------- 지명·행정구역 ---------- */
+  W('중앙','Jung-ang',{pron:'[중앙]',art:'제3장 제2항 붙임표',rule:'붙임표(-) 허용',cat:'place',hyphen:'optional',
+    explain:'발음상 혼동의 우려가 있을 때 음절 사이에 붙임표(-)를 쓸 수 있어요. Jung-ang(Jungang도 가능).',
+    alts:[{t:'Jungang',why:WHY_OPT}],
+    traps:[['joongang|joong-ang','중앙은 Jung-ang 또는 Jungang으로 적어요(제3장 제2항). ㅜ는 u, ㅓ는 eo예요.']]}),
+  W('반구대','Ban-gudae',{pron:'[반구대]',art:'제3장 제2항 붙임표',rule:'붙임표(-) 허용',cat:'place',hyphen:'optional',
+    explain:'발음 혼동을 피하기 위해 음절 사이에 붙임표를 넣어요. Ban-gudae(Bangudae도 가능).',
+    alts:[{t:'Bangudae',why:WHY_OPT}],
+    traps:[['bangoondae|bangoodae|bangoondae','반구대는 Ban-gudae 또는 Bangudae로 적어요(제3장 제2항). ㅜ는 u.']]}),
+  W('세운','Se-un',{pron:'[세운]',art:'제3장 제2항 붙임표',rule:'붙임표(-) 허용',cat:'place',hyphen:'optional',
+    explain:'발음 혼동을 피하기 위해 붙임표를 넣어요. Se-un(Seun도 가능).',
+    alts:[{t:'Seun',why:WHY_OPT}],
+    traps:[['sewoon|se-oon|seoun','세운은 Se-un 또는 Seun으로 적어요(제3장 제2항). ㅡ는 eu예요.']]}),
+  W('해운대','Hae-undae',{pron:'[해운대]',art:'제3장 제2항 붙임표',rule:'붙임표(-) 허용',cat:'place',hyphen:'optional',
+    explain:'발음 혼동을 피하기 위해 붙임표를 넣어요. Hae-undae(Haeundae도 가능).',
+    alts:[{t:'Haeundae',why:WHY_OPT}],
+    traps:[['haeoondae|heundae|haeoondae','해운대는 Hae-undae 또는 Haeundae로 적어요(제3장 제2항).']]}),
+  W('부산','Busan',{pron:'[부산]',art:'제3장 제3항 고유 명사',rule:'고유 명사 대문자',cat:'place',
+    explain:'고유 명사는 첫 글자를 대문자로 적어요. ㅂ은 모음 앞에서 b, ㅅ은 s → Busan.',
+    traps:[['pusan|boosan|bussan','고유 명사는 첫 글자를 대문자로 적어요(제3장 제3항). ㅂ은 모음 앞에서 b → Busan.']]}),
+  W('세종','Sejong',{pron:'[세종]',art:'제3장 제3항 고유 명사',rule:'고유 명사 대문자',cat:'place',
+    explain:'고유 명사는 첫 글자를 대문자로 적어요. → Sejong.',
+    traps:[['sejeong|sejung|sejongh','ㅔ는 e, 받침 ㅇ은 ng로 적어요(제2장 제1항·제2항). 세종 → Sejong.']]}),
+  W('충청북도','Chungcheongbuk-do',{pron:'[충청북또]',art:'제3장 제5항 행정 구역',rule:'행정 구역 단위 · 붙임표(-)',cat:'place',hyphen:'admin',
+    explain:'행정 구역 단위 ‘도’는 do로 적고 그 앞에 붙임표(-)를 넣어요. ‘충청북’까지 붙여 쓰고 -do → Chungcheongbuk-do. [충청북또]의 된소리는 반영하지 않아요.',
+    traps:[['chungchungbukdo|chungcheongbugdo|chungchungbuk-do|chungcheongbuckdo','충청북도는 Chungcheongbuk-do. ㅓ는 eo, 행정 구역 단위 ‘도’는 do, 앞에 붙임표(-)를 넣어요(제3장 제5항).']]}),
+  W('제주도','Jeju-do',{pron:'[제주도]',art:'제3장 제5항 행정 구역',rule:'행정 구역 단위 · 붙임표(-)',cat:'place',hyphen:'admin',
+    explain:'행정 구역 단위 ‘도’는 do로 적고 그 앞에 붙임표(-)를 넣어요. → Jeju-do.',
+    traps:[['cheju|jejoo|jejuto|jejuddo','제주도는 Jeju-do. ㅈ은 j, ㅔ는 e, ㅜ는 u로 적고 ‘도’ 앞에 붙임표(-)를 넣어요(제3장 제5항).']]}),
+  W('의정부시','Uijeongbu-si',{pron:'[의정부시]',art:'제3장 제5항 행정 구역',rule:'행정 구역 단위 · 붙임표(-)',cat:'place',hyphen:'admin',
+    explain:'행정 구역 단위 ‘시’는 si로 적고 그 앞에 붙임표(-)를 넣어요. ‘시·군·읍’은 생략할 수 있어 Uijeongbu도 가능합니다.',
+    alts:[{t:'Uijeongbu',why:WHY_SI}],
+    traps:[['uijungbu|euijeongbu|uijongbu|uijeongboo','의는 ui, 정은 jeong, 부는 bu로 적고 ‘시’ 앞에 붙임표(-)를 넣어요: Uijeongbu-si(제3장 제5항).']]}),
+  W('양주군','Yangju-gun',{pron:'[양주군]',art:'제3장 제5항 행정 구역',rule:'행정 구역 단위 · 붙임표(-)',cat:'place',hyphen:'admin',
+    explain:'행정 구역 단위 ‘군’은 gun으로 적고 그 앞에 붙임표(-)를 넣어요. ‘군’은 생략할 수 있어 Yangju도 가능합니다.',
+    alts:[{t:'Yangju',why:WHY_GUN}],
+    traps:[['yangjoo|yangjugoon|yangjukun','양주군은 Yangju-gun. ‘군’은 gun, 앞에 붙임표(-)를 넣어요(제3장 제5항).']]}),
+  W('도봉구','Dobong-gu',{pron:'[도봉구]',art:'제3장 제5항 행정 구역',rule:'행정 구역 단위 · 붙임표(-)',cat:'place',hyphen:'admin',
+    explain:'행정 구역 단위 ‘구’는 gu로 적고 그 앞에 붙임표(-)를 넣어요. → Dobong-gu.',
+    traps:[['dobongku|dobong-goo|dobongkoo','‘구’는 gu로 적고 앞에 붙임표(-)를 넣어요: Dobong-gu(제3장 제5항).']]}),
+  W('신창읍','Sinchang-eup',{pron:'[신창읍]',art:'제3장 제5항 행정 구역',rule:'행정 구역 단위 · 붙임표(-)',cat:'place',hyphen:'admin',
+    explain:'행정 구역 단위 ‘읍’은 eup으로 적고 그 앞에 붙임표(-)를 넣어요. ‘읍’은 생략할 수 있어 Sinchang도 가능합니다.',
+    alts:[{t:'Sinchang',why:WHY_EUP}],
+    traps:[['shinchang|sinchangeop|sinchang-up|sinchanguhp','신창읍은 Sinchang-eup. ‘읍’은 eup, 앞에 붙임표(-)를 넣어요(제3장 제5항).']]}),
+  W('삼죽면','Samjuk-myeon',{pron:'[삼죽면]',art:'제3장 제5항 행정 구역',rule:'행정 구역 단위 · 붙임표(-)',cat:'place',hyphen:'admin',
+    explain:'행정 구역 단위 ‘면’은 myeon으로 적고 그 앞에 붙임표(-)를 넣어요. → Samjuk-myeon.',
+    traps:[['samjukmyun|samjukmyon|samjugmyeon|samjukmyun','‘면’은 myeon으로 적고 앞에 붙임표(-)를 넣어요: Samjuk-myeon(제3장 제5항).']]}),
+  W('인왕리','Inwang-ri',{pron:'[인왕리]',art:'제3장 제5항 행정 구역',rule:'행정 구역 단위 · 붙임표(-)',cat:'place',hyphen:'admin',
+    explain:'행정 구역 단위 ‘리’는 ri로 적고 그 앞에 붙임표(-)를 넣어요. 붙임표 앞뒤에서 일어나는 음운 변화(인왕리→[인왕니])는 표기에 반영하지 않아요.',
+    traps:[['inwangni|inwangli|inwangry','붙임표(-) 앞뒤의 음운 변화는 표기에 반영하지 않아요. ‘리’는 ri → Inwang-ri(제3장 제5항).']]}),
+  W('당산동','Dangsan-dong',{pron:'[당산동]',art:'제3장 제5항 행정 구역',rule:'행정 구역 단위 · 붙임표(-)',cat:'place',hyphen:'admin',
+    explain:'행정 구역 단위 ‘동’은 dong으로 적고 그 앞에 붙임표(-)를 넣어요. → Dangsan-dong.',
+    traps:[['dangsandongx|dangsundong','‘동’은 dong으로 적고 앞에 붙임표(-)를 넣어요: Dangsan-dong(제3장 제5항).']]}),
+  W('봉천 1동','Bongcheon 1(il)-dong',{pron:'[봉천일동]',art:'제3장 제5항 행정 구역',rule:'행정 구역 단위 · 숫자 읽는 소리',cat:'place',hyphen:'admin',
+    explain:'숫자 1은 읽는 소리 ‘일’을 괄호에 넣어 1(il)로 적고, 행정 구역 단위 ‘동’ 앞에 붙임표(-)를 넣어요. → Bongcheon 1(il)-dong.',
+    alts:[{t:'Bongcheon il-dong',why:'숫자 1을 읽는 소리 ‘il’로 적어도 좋아요. 원칙 표기는 Bongcheon 1(il)-dong(제3장 제5항).'}],
+    traps:[['bongcheondong|bongchun|bongcheonildongx','숫자 1은 읽는 소리 ‘il’을 괄호에 넣어 1(il)-dong으로 적어요(제3장 제5항).']]}),
+  W('종로 2가','Jongno 2(i)-ga',{pron:'[종로 이가]',art:'제3장 제5항 행정 구역',rule:'행정 구역 단위 · 숫자 읽는 소리',cat:'place',hyphen:'admin',
+    explain:'종로는 [종노]로 발음돼 Jongno, 숫자 2는 읽는 소리 ‘이’를 괄호에 넣어 2(i), ‘가’ 앞에 붙임표(-) → Jongno 2(i)-ga.',
+    alts:[{t:'Jongno i-ga',why:'숫자 2의 읽는 소리 ‘i’를 그대로 적어도 좋아요. 원칙 표기는 Jongno 2(i)-ga.'}],
+    traps:[['jongro|jonglo','종로는 [종노]로 발음돼 ㄹ이 ㄴ으로 동화돼요(Jongno). 숫자 2는 읽는 소리 2(i), ‘가’ 앞에 붙임표(-)를 넣어요(제3장 제5항).']]}),
+  W('퇴계로 3가','Toegyero 3(sam)-ga',{pron:'[퇴계로 삼가]',art:'제3장 제5항 행정 구역',rule:'ㅚ = oe · 행정 구역 단위',cat:'place',hyphen:'admin',
+    explain:'‘퇴’의 ㅚ는 oe로 적어 Toe, 계는 gye, 로는 ro → Toegyero. 숫자 3은 읽는 소리 ‘삼’을 괄호에 넣어 3(sam), ‘가’ 앞에 붙임표(-) → Toegyero 3(sam)-ga.',
+    alts:[{t:'Toegyero sam-ga',why:'숫자 3의 읽는 소리 ‘sam’을 그대로 적어도 좋아요. 원칙 표기는 Toegyero 3(sam)-ga.'}],
+    traps:[['toigye|toekye|toigyero|toekyero|toegero|toegyeo','‘퇴’의 ㅚ는 oe → Toe, 계는 gye → Toegyero. 숫자 3은 3(sam), ‘가’ 앞에 붙임표(-)를 넣어요(제3장 제5항).']]}),
+  W('청주시','Cheongju-si',{pron:'[청주시]',art:'제3장 제5항 행정 구역',rule:'행정 구역 단위 생략',cat:'place',hyphen:'admin',
+    explain:'행정 구역 단위 ‘시’는 si로 적고 앞에 붙임표(-)를 넣어요. ‘시·군·읍’은 생략할 수 있어 Cheongju로만 써도 됩니다.',
+    alts:[{t:'Cheongju',why:WHY_SI}],
+    traps:[['chungju|cheongjoo|cheongjus i|cheongju-si','청주시는 Cheongju(-si). ㅓ는 eo, ㅜ는 u예요(제2장 제1항). ‘시’는 생략할 수 있어요(제3장 제5항 [붙임]).']]}),
+  W('함평군','Hampyeong-gun',{pron:'[함평군]',art:'제3장 제5항 행정 구역',rule:'행정 구역 단위 생략',cat:'place',hyphen:'admin',
+    explain:'행정 구역 단위 ‘군’은 gun으로 적고 앞에 붙임표(-)를 넣어요. ‘군’은 생략할 수 있어 Hampyeong도 가능합니다.',
+    alts:[{t:'Hampyeong',why:WHY_GUN}],
+    traps:[['hampyong|hampyoung|hampyeonggoon','함평군은 Hampyeong(-gun). ㅕ는 yeo예요. ‘군’은 생략할 수 있어요(제3장 제5항 [붙임]).']]}),
+  W('순창읍','Sunchang-eup',{pron:'[순창읍]',art:'제3장 제5항 행정 구역',rule:'행정 구역 단위 생략',cat:'place',hyphen:'admin',
+    explain:'행정 구역 단위 ‘읍’은 eup으로 적고 앞에 붙임표(-)를 넣어요. ‘읍’은 생략할 수 있어 Sunchang도 가능합니다.',
+    alts:[{t:'Sunchang',why:WHY_EUP}],
+    traps:[['soonchang|sunchangeub|sunchang-up|sunchangup','순창읍은 Sunchang(-eup). ㅜ는 u예요. ‘읍’은 생략할 수 있어요(제3장 제5항 [붙임]).']]}),
+  W('남산','Namsan',{pron:'[남산]',art:'제3장 제6항 자연 지물',rule:'붙임표 없이 붙여 쓰기',cat:'place',
+    explain:'자연 지물명은 붙임표(-) 없이 붙여 써요. → Namsan.',
+    traps:[['namsahn|nam-san','자연 지물명은 붙임표(-) 없이 붙여 써요(제3장 제6항). → Namsan.']]}),
+  W('속리산','Songnisan',{pron:'[송니산]',art:'제3장 제6항 자연 지물 + 제1항 1',rule:'자음 동화 (ㄱ+ㄹ→ㅇ+ㄴ)',cat:'place',
+    explain:'속리산은 [송니산]으로 발음돼요. ㄱ이 ㄹ 앞에서 ㅇ으로 동화되므로 Songnisan. 붙임표 없이 붙여 씁니다.',
+    traps:[['sokrisan|soklisan|songrisan|sokrisan','속리산은 [송니산]으로 발음돼 ㄱ+ㄹ이 [ㅇ+ㄴ]으로 동화돼요(제3장 제1항 1). → Songnisan.']]}),
+  W('금강','Geumgang',{pron:'[금강]',art:'제3장 제6항 자연 지물',rule:'받침 ㅁ = m · ㄱ = g',cat:'place',
+    explain:'자연 지물명은 붙임표 없이 붙여 써요. 금강은 [금강]이라 ㅡ는 eu, ㅁ은 m, 강의 ㄱ은 모음 앞 g → Geumgang.',
+    traps:[['kumgang|geumkang|keumgang','금강은 Geumgang. ㅡ는 eu, ㄱ은 모음 앞에서 g예요.']]}),
+  W('독도','Dokdo',{pron:'[독또]',art:'제3장 제6항 자연 지물',rule:'ㄱ(자음 앞)=k · ㄷ(모음 앞)=d',cat:'place',
+    explain:'독도는 [독또]로 발음되지만 된소리는 반영하지 않아요. ㄱ은 자음 앞에서 k, ㄷ은 모음 앞에서 d → Dokdo.',
+    traps:[['tokdo|dokto|dogdo|dokddo','독도는 Dokdo. ㄱ은 자음 앞에서 k, ㄷ은 모음 앞에서 d로 적어요.']]}),
+  W('경복궁','Gyeongbokgung',{pron:'[경복궁]',art:'제3장 제6항 인공 축조물',rule:'받침 ㅇ = ng · ㄱ = k/g',cat:'place',
+    explain:'인공 축조물명은 붙임표 없이 붙여 써요. 경복궁 → Gyeongbokgung.',
+    traps:[['kyongbokkung|gyeongbokkung|gyungbokgung|gyeongbokgoong','경복궁은 Gyeongbokgung. ㅕ는 yeo, 받침 ㅇ은 ng, ㄱ은 자음 앞 k·모음 앞 g예요.']]}),
+  W('무량수전','Muryangsujeon',{art:'제3장 제6항 인공 축조물',rule:'ㄹ = r · ㅑ = ya',cat:'place',
+    explain:'인공 축조물명은 붙임표 없이 붙여 써요. 무량수전 → Muryangsujeon.',
+    traps:[['mulyangsujeon|muryangsujun|muryangsujeong','무량수전은 Muryangsujeon. ㄹ은 모음 앞에서 r예요.']]}),
+  W('연화교','Yeonhwagyo',{art:'제3장 제6항 인공 축조물',rule:'ㅕ = yeo · ㅘ = wa',cat:'place',
+    explain:'인공 축조물명은 붙임표 없이 붙여 써요. 연화교 → Yeonhwagyo.',
+    traps:[['yeonhwagyo-x|yonhwagyo','연화교는 Yeonhwagyo. ㅕ는 yeo, ㅘ는 wa예요.']]}),
+  W('극락전','Geungnakjeon',{pron:'[긍낙쩐]',art:'제3장 제6항 인공 축조물 + 제1항 1',rule:'자음 동화 (ㄱ+ㄹ→ㅇ+ㄴ)',cat:'place',
+    explain:'극락전은 [긍낙쩐]으로 발음돼요. ㄱ+ㄹ이 [ㅇ+ㄴ]으로 동화되므로 Geungnakjeon. 된소리 [쩐]은 반영하지 않아요.',
+    traps:[['geukrakjeon|geuknakjeon|geungrakjeon|geukragjeon|geungnakjun','극락전은 [긍낙쩐]으로 발음돼 ㄱ+ㄹ이 [ㅇ+ㄴ]으로 동화돼요(제3장 제1항 1). → Geungnakjeon.']]}),
+  W('안압지','Anapji',{pron:'[아납찌]',art:'제3장 제6항 인공 축조물',rule:'ㅂ(자음 앞) = p',cat:'place',
+    explain:'안압지는 [아납찌]로 발음돼요. ㅂ이 자음(ㅈ) 앞에서 p가 되고 된소리 [찌]는 반영하지 않아 Anapji.',
+    traps:[['anabji|anapchi|anapgi|anapzi','안압지는 [아납찌]로 발음돼 ㅂ을 p로 적어요. 된소리는 반영하지 않아 Anapji(제2장 제2항 1. [붙임 1]).']]}),
+  W('남한산성','Namhansanseong',{art:'제3장 제6항 인공 축조물',rule:'붙임표 없이 붙여 쓰기',cat:'place',
+    explain:'인공 축조물명은 붙임표 없이 붙여 써요. 남한산성 → Namhansanseong.',
+    traps:[['namhansansong|namhansanseong-x','남한산성은 Namhansanseong. ㅓ는 eo예요.']]}),
+  W('화랑대','Hwarangdae',{art:'제3장 제6항 인공 축조물',rule:'ㅘ = wa',cat:'place',
+    explain:'인공 축조물명은 붙임표 없이 붙여 써요. 화랑대 → Hwarangdae.',
+    traps:[['hwarangde|hwalangdae|hwarangdai','화랑대는 Hwarangdae. ㅘ는 wa, ㄹ은 모음 앞에서 r예요.']]}),
+  W('불국사','Bulguksa',{pron:'[불국싸]',art:'제3장 제6항 인공 축조물',rule:'ㄹ(자음 앞)=l · 된소리 미반영',cat:'place',
+    explain:'불국사는 [불국싸]로 발음되지만 된소리 [싸]는 반영하지 않아요. ㄹ은 자음 앞에서 l → Bulguksa.',
+    traps:[['bulgukssa|bulkooksa|bulguksa-x|bulguksah','불국사는 [불국싸]지만 된소리되기는 표기에 반영하지 않아요. → Bulguksa.']]}),
+  W('현충사','Hyeonchungsa',{art:'제3장 제6항 인공 축조물',rule:'ㅎ = h · ㅕ = yeo',cat:'place',
+    explain:'인공 축조물명은 붙임표 없이 붙여 써요. 현충사 → Hyeonchungsa.',
+    traps:[['hyunchungsa|hyonchungsa|hyeonchungsah','현충사는 Hyeonchungsa. ㅕ는 yeo예요.']]}),
+  W('독립문','Dongnimmun',{pron:'[동님문]',art:'제3장 제6항 인공 축조물 + 제1항 1',rule:'자음 동화',cat:'place',
+    explain:'독립문은 [동님문]으로 발음돼요. ㄱ이 ㄹ 앞에서 ㅇ으로, ㅂ이 ㅁ 앞에서 ㅁ으로 동화되므로 Dongnimmun.',
+    traps:[['dokripmun|doklibmun|dongripmun|tokripmun|dokribmun','독립문은 [동님문]으로 발음돼요. ㄱ+ㄹ→ㅇ+ㄴ, ㅂ+ㅁ→ㅁ+ㅁ으로 동화돼 Dongnimmun(제3장 제1항 1).']]}),
+  W('오죽헌','Ojukheon',{pron:'[오주컨]',art:'제3장 제6항 인공 축조물 + 제1항 4 다만',rule:'체언의 ㅎ 밝혀 적기',cat:'place',
+    explain:'오죽헌은 [오주컨]으로 발음되지만 체언에서 ㄱ 뒤의 ㅎ을 밝혀 적어요. → Ojukheon.',
+    traps:[['ojukheun|ojukeon|ojukhan|ojukheon-x','오죽헌은 [오주컨]이지만 체언에서 ㄱ 뒤의 ㅎ을 밝혀 Ojukheon으로 적어요(제3장 제1항 4. 다만).']]}),
+  W('촉석루','Chokseongnu',{pron:'[촉썽누]',art:'제3장 제6항 인공 축조물 + 제1항 1',rule:'자음 동화',cat:'place',
+    explain:'촉석루는 [촉썽누]로 발음돼요. ㄱ 뒤의 ㄹ이 ㄴ으로 동화되고 ㄹ이 ㄴ이 되어 Chokseongnu. 된소리는 반영하지 않아요.',
+    traps:[['chokseokru|chokseongru|chokseongno|chogseokru','촉석루는 [촉썽누]로 발음돼 ㄱ+ㄹ이 [ㅇ+ㄴ]으로 동화돼요. → Chokseongnu(제3장 제1항 1).']]}),
+  W('종묘','Jongmyo',{pron:'[종묘]',art:'제3장 제6항 국가유산명',rule:'붙임표 없이 붙여 쓰기',cat:'place',
+    explain:'국가유산명은 붙임표 없이 붙여 써요. 종묘 → Jongmyo.',
+    traps:[['jongmyo-x|jongmyou','종묘는 Jongmyo. 받침 ㅇ은 ng예요.']]}),
+  W('다보탑','Dabotap',{pron:'[다보탑]',art:'제3장 제6항 국가유산명',rule:'ㅂ(모음 앞)=b · (어말)=p',cat:'place',
+    explain:'국가유산명은 붙임표 없이 붙여 써요. ㅂ이 모음 앞에서는 b, 어말에서는 p → Dabotap.',
+    traps:[['dabotab|dabodap|dabottap','다보탑은 Dabotap. ㅂ은 모음 앞에서 b, 어말에서 p로 적어요.']]}),
+  W('인왕산','Inwangsan',{pron:'[인왕산]',art:'제3장 제6항 자연 지물',rule:'붙임표 없이 붙여 쓰기',cat:'place',
+    explain:'자연 지물명은 붙임표 없이 붙여 써요. 인왕산 → Inwangsan.',
+    traps:[['inwangni|inwangli|inwangsahn','인왕산은 Inwangsan. 붙임표 없이 붙여 쓰는 자연 지물명이에요(제3장 제6항).']]}),
+  W('한강','Hangang',{pron:'[한강]',art:'제3장 제6항 자연 지물',rule:'받침 ㄴ=n · ㅇ=ng',cat:'place',
+    explain:'자연 지물명은 붙임표 없이 붙여 써요. 한강 → Hangang.',
+    traps:[['hanggang|hankang|hangangh','한강은 Hangang. 받침 ㅇ은 ng, ㄱ은 모음 앞에서 g예요.']]})
+];
+WORDS.forEach((w,i)=>{ w.idx=i; w.idStr='w'+i; });
+
+/* ============================================================
+   채점 엔진 (순수 함수)
+   ============================================================ */
+function normLoose(s){
+  return String(s).normalize('NFKC').toLowerCase()
+    .replace(/\([^)]*\)/g,'')
+    .replace(/[\s\-–—·'’.]/g,'');
+}
+function levenshtein(a,b){
+  const m=a.length, n=b.length;
+  if(!m) return n; if(!n) return m;
+  let prev=new Array(n+1), cur=new Array(n+1);
+  for(let j=0;j<=n;j++) prev[j]=j;
+  for(let i=1;i<=m;i++){
+    cur[0]=i;
+    for(let j=1;j<=n;j++){
+      cur[j]=Math.min(prev[j]+1, cur[j-1]+1, prev[j-1]+(a[i-1]===b[j-1]?0:1));
+    }
+    const t=prev; prev=cur; cur=t;
+  }
+  return prev[n];
+}
+function diffOps(a,b){
+  const m=a.length, n=b.length;
+  const dp=Array.from({length:m+1},()=>new Uint16Array(n+1));
+  for(let i=m-1;i>=0;i--) for(let j=n-1;j>=0;j--) dp[i][j] = a[i]===b[j] ? dp[i+1][j+1]+1 : Math.max(dp[i+1][j], dp[i][j+1]);
+  const raw=[]; let i=0,j=0;
+  while(i<m && j<n){
+    if(a[i]===b[j]){ raw.push({t:'same',a:a[i],b:b[j]}); i++; j++; }
+    else if(dp[i+1][j] >= dp[i][j+1]){ raw.push({t:'del',a:a[i],b:''}); i++; }
+    else { raw.push({t:'ins',a:'',b:b[j]}); j++; }
+  }
+  while(i<m){ raw.push({t:'del',a:a[i],b:''}); i++; }
+  while(j<n){ raw.push({t:'ins',a:'',b:b[j]}); j++; }
+  const ops=[]; let k=0;
+  while(k<raw.length){
+    if(raw[k].t==='del' && raw[k+1] && raw[k+1].t==='ins'){ ops.push({t:'sub',a:raw[k].a,b:raw[k+1].b}); k+=2; }
+    else if(raw[k].t==='ins' && raw[k+1] && raw[k+1].t==='del'){ ops.push({t:'sub',a:raw[k+1].a,b:raw[k].b}); k+=2; }
+    else { ops.push(raw[k]); k++; }
+  }
+  return ops;
+}
+function hyphenNoteFor(word, cand){
+  if(word.hyphen==='optional') return '붙임표(-)는 발음상 혼동의 우려가 있을 때 쓰는 것으로, 생략해도 허용돼요(제3장 제2항).';
+  if(word.hyphen==='admin') return '행정 구역 단위 앞에는 붙임표(-)를 넣어요(제3장 제5항). 원칙 표기는 ‘'+cand.t+'’예요.';
+  if(word.hyphen==='name') return '이름은 붙여 쓰는 것이 원칙이고, 음절 사이에 붙임표(-)를 쓰는 것도 허용돼요(제3장 제4항).';
+  return '붙임표(-) 위치를 확인해 보세요. 원칙 표기는 ‘'+cand.t+'’예요.';
+}
+function explainNotes(u, cand, word){
+  const notes=[];
+  const ut=u.trim(), ul=ut.toLowerCase(), ct=cand.t, cl=ct.toLowerCase();
+  const proper=/^[A-Z]/.test(ct);
+  if(proper && !/^[A-Z]/.test(ut)) notes.push('고유 명사는 첫 글자를 대문자로 적어요(제3장 제3항). 철자는 맞았어요!');
+  else if(!proper && /[A-Z]/.test(ut)) notes.push('철자는 맞았어요. 일반 명사는 소문자로 적어요.');
+  const stripP=s=>s.replace(/\([^)]*\)/g,'');
+  const a=stripP(ul).replace(/\s+/g,''), b=stripP(cl).replace(/\s+/g,'');
+  const hyDiff = a!==b && a.replace(/-/g,'')===b.replace(/-/g,'');
+  const spDiff = stripP(ul).replace(/-/g,'') !== stripP(cl).replace(/-/g,'') && stripP(ul).replace(/[-\s]/g,'')===stripP(cl).replace(/[-\s]/g,'');
+  const paDiff = /[()]/.test(cl) && !/[()]/.test(ul);
+  if(paDiff) notes.push('숫자를 읽는 소리를 괄호에 넣어 적어요: 1(il) · 2(i) · 3(sam) (제3장 제5항).');
+  if(hyDiff) notes.push(hyphenNoteFor(word, cand));
+  if(spDiff) notes.push(word.spaced ? '성과 이름 사이는 띄어 써요(제3장 제4항).' : '띄어쓰기가 달랐어요. 원칙 표기는 ‘'+ct+'’예요.');
+  if(!cand.main && cand.why) notes.push(cand.why);
+  if(!notes.length) notes.push('철자는 맞았어요. 대소문자·붙임표·띄어쓰기 같은 표기 관습만 달랐어요.');
+  return Array.from(new Set(notes));
+}
+function genericDiagnosis(uEx, aMiss){
+  const out=[]; const push=m=>{ if(m && !out.includes(m)) out.push(m); };
+  const has=(s,x)=>s.includes(x);
+  const uEx2=uEx.replace(/ng/g,''), aMiss2=aMiss.replace(/ng/g,'');
+  if((has(aMiss2,'r')&&has(uEx2,'l'))||(has(aMiss2,'l')&&has(uEx2,'r'))) push('ㄹ은 모음 앞에서 r, 자음 앞이나 어말에서 l로 적어요(제2장 제2항 5. 유음 [붙임 2]).');
+  if((has(aMiss2,'g')&&has(uEx2,'k'))||(has(aMiss2,'k')&&has(uEx2,'g'))) push('ㄱ은 모음 앞에서 g, 자음 앞이나 어말에서 k로 적어요(제2장 제2항 1. 파열음 [붙임 1]).');
+  if((has(aMiss2,'d')&&has(uEx2,'t'))||(has(aMiss2,'t')&&has(uEx2,'d'))) push('ㄷ은 모음 앞에서 d, 자음 앞이나 어말에서 t로 적어요(제2장 제2항 1. 파열음 [붙임 1]).');
+  if((has(aMiss2,'b')&&has(uEx2,'p'))||(has(aMiss2,'p')&&has(uEx2,'b'))) push('ㅂ은 모음 앞에서 b, 자음 앞이나 어말에서 p로 적어요(제2장 제2항 1. 파열음 [붙임 1]).');
+  if((has(uEx,'eo')&&has(aMiss,'o')&&!has(aMiss,'eo'))||(has(uEx,'o')&&has(aMiss,'eo')&&!has(uEx,'eo'))) push('ㅓ는 eo, ㅗ는 o로 적어요(제2장 제1항 1. 단모음).');
+  if((has(uEx,'eu')&&has(aMiss,'u')&&!has(aMiss,'eu'))||(has(uEx,'u')&&has(aMiss,'eu')&&!has(uEx,'eu'))) push('ㅡ는 eu, ㅜ는 u로 적어요(제2장 제1항 1. 단모음).');
+  if((has(uEx,'ae')&&has(aMiss,'e')&&!has(aMiss,'ae'))||(has(uEx,'e')&&has(aMiss,'ae')&&!has(uEx,'ae'))) push('ㅐ는 ae, ㅔ는 e로 적어요(제2장 제1항 1. 단모음).');
+  if((has(uEx,'oe')&&(has(aMiss,'wi')||has(aMiss,'we')))||((has(uEx,'wi')||has(uEx,'we'))&&has(aMiss,'oe'))) push('ㅚ는 oe, ㅟ는 wi, ㅞ는 we로 적어요(제2장 제1항 1·2).');
+  if(has(aMiss,'ui')&&!has(uEx,'ui')&&has(uEx,'i')) push('ㅢ는 [ㅣ]로 소리 나더라도 ui로 적어요(제2장 제1항 2. [붙임 1]).');
+  if((has(uEx,'ch')&&has(aMiss,'j')&&!has(aMiss,'ch'))||(has(uEx,'j')&&has(aMiss,'ch')&&!has(uEx,'ch'))) push('ㅈ은 j, ㅊ은 ch로 적어요(제2장 제2항 2. 파찰음).');
+  if((has(uEx,'kk')&&!has(aMiss,'kk'))||(has(uEx,'tt')&&!has(aMiss,'tt'))||(has(uEx,'pp')&&!has(aMiss,'pp'))||(has(uEx,'jj')&&!has(aMiss,'jj'))||(has(uEx,'ss')&&!has(aMiss,'ss'))) push('된소리되기는 표기에 반영하지 않아요(제3장 제1항 [붙임]). 된소리 글자(ㄲ·ㄸ·ㅃ·ㅉ·ㅆ)일 때만 kk·tt·pp·jj·ss를 써요.');
+  if(has(aMiss,'ng')&&has(uEx,'n')&&!has(uEx,'ng')) push('받침 ㅇ은 ng로 적어요(제2장 제2항 4. 비음).');
+  if(has(aMiss,'h')&&!has(uEx,'h')) push('정답에 ‘h’가 들어가요. 체언에서 ㄱ·ㄷ·ㅂ 뒤의 ㅎ은 밝혀 적어요(제3장 제1항 4. 다만).');
+  return out;
+}
+function gradeWord(word, rawInput){
+  const u = String(rawInput).trim().replace(/\s+/g,' ');
+  if(!u) return null;
+  const cands=[{t:word.rom, why:null, main:true}].concat((word.alts||[]).map(a=>({t:a.t, why:a.why||'규정에서 허용되는 다른 표기예요.', main:false})));
+  for(const c of cands){
+    if(u === c.t) return {verdict:'correct', exact:true, cand:c, notes:(c.main?[]:[c.why]), diags:[], ops:null, sim:1};
+  }
+  for(const c of cands){
+    if(normLoose(u) === normLoose(c.t)){
+      return {verdict:'correct', exact:false, cand:c, notes:explainNotes(u, c, word), diags:[], ops:null, sim:1};
+    }
+  }
+  const uClean=normLoose(u), tClean=normLoose(word.rom);
+  const ops=diffOps(uClean, tClean);
+  const dist=levenshtein(uClean, tClean);
+  const sim=1 - dist / Math.max(1, tClean.length);
+  const verdict = (sim >= 0.6 || (sim >= 0.5 && dist <= 2)) ? 'near' : 'wrong';
+  const diags=[];
+  const push=m=>{ if(m && !diags.includes(m)) diags.push(m); };
+  const probe=u.toLowerCase().replace(/[\s\-]/g,'');
+  (word.traps||[]).forEach(([src,msg])=>{ try{ if(new RegExp(src,'i').test(probe)) push(msg); }catch(e){} });
+  let uEx='', aMiss='';
+  ops.forEach(op=>{ if(op.t==='sub'||op.t==='del') uEx+=op.a; if(op.t==='sub'||op.t==='ins') aMiss+=op.b; });
+  genericDiagnosis(uEx, aMiss).forEach(push);
+  if(diags.length===0) push('정답과 다른 부분을 빨간 취소선과 초록색으로 표시했어요. 철자를 다시 확인해 보세요.');
+  return {verdict, exact:false, cand:{t:word.rom, main:true}, notes:[], diags:diags.slice(0,4), ops, sim};
+}
+
+/* ============================================================
+   저장소
+   ============================================================ */
+const store = {
+  get(k, d){ try{ const v=localStorage.getItem(k); return v==null ? (d===undefined?null:d) : JSON.parse(v); }catch(e){ return d===undefined?null:d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} },
+  del(k){ try{ localStorage.removeItem(k); }catch(e){} },
+  keys(prefix){ const out=[]; try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k && k.indexOf(prefix)===0) out.push(k); } }catch(e){} return out; }
+};
+const K_WRONG='romquiz:wrong:';
+const K_STAT='romquiz:stat:';
+const K_SET='romquiz:set:';
+function addWrong(kind, idx){
+  const k=K_WRONG+kind+':'+kind[0]+idx;
+  const cur=store.get(k, null);
+  const n=(cur && cur.n) ? cur.n+1 : 1;
+  store.set(k, {n:n, ts:Date.now()});
+}
+function removeWrong(kind, idx){ store.del(K_WRONG+kind+':'+kind[0]+idx); }
+function wrongIdxs(kind){
+  const pre=K_WRONG+kind+':'+kind[0];
+  return store.keys(pre).map(k=>parseInt(k.slice(pre.length),10)).filter(n=>Number.isFinite(n));
+}
+function addStat(ok){
+  const total=store.get(K_STAT+'total',0)+1;
+  const correct=store.get(K_STAT+'correct',0)+(ok?1:0);
+  const streak= ok ? store.get(K_STAT+'streak',0)+1 : 0;
+  const best=Math.max(store.get(K_STAT+'best',0), streak);
+  store.set(K_STAT+'total', total); store.set(K_STAT+'correct', correct);
+  store.set(K_STAT+'streak', streak); store.set(K_STAT+'best', best);
+}
+
+/* ============================================================
+   UI 상태
+   ============================================================ */
+const $ = (s, r)=>{ r=r||document; return r.querySelector(s); };
+const $$ = (s, r)=>{ r=r||document; return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
+function esc(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function shuffle(arr){
+  for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const t=arr[i]; arr[i]=arr[j]; arr[j]=t; }
+  return arr;
+}
+const S = {
+  tab: 'jamo',
+  jamoRange: store.get(K_SET+'jamoRange','all'),
+  jamoMode: store.get(K_SET+'jamoMode','set'),
+  wordCat: store.get(K_SET+'wordCat','all'),
+  jamo: {source:'filter', poolIds:null, queue:[], limit:10, qNo:0, idx:0, cur:null, opts:[], answered:false, picked:null, answeredOk:false, correct:0, wrong:[], done:false},
+  word: {source:'filter', poolIds:null, queue:[], limit:Infinity, qNo:0, cur:null, answered:false, res:null, session:0, correct:0, done:false},
+  clearArmed:0
+};
+if(['all','vowel','consonant'].indexOf(S.jamoRange)<0) S.jamoRange='all';
+if(['set','endless'].indexOf(S.jamoMode)<0) S.jamoMode='set';
+if(['all','basic','sound','place'].indexOf(S.wordCat)<0) S.wordCat='all';
+
+function renderStats(){
+  const total=store.get(K_STAT+'total',0), correct=store.get(K_STAT+'correct',0);
+  const streak=store.get(K_STAT+'streak',0);
+  const elS=$('#statStreak'), elR=$('#statRate'), elT=$('#statTotal');
+  if(elS) elS.textContent='연속 '+streak;
+  if(elR) elR.textContent= total ? '정답률 '+Math.round(correct/total*100)+'%' : '아직 0문제';
+  if(elT) elT.textContent='누적 '+total+'문제';
+}
+
+/* ============================================================
+   탭
+   ============================================================ */
+function setTab(t){
+  S.tab=t;
+  $$('nav.tabs button').forEach(b=>b.classList.toggle('on', b.dataset.tab===t));
+  ['jamo','word','chart','note'].forEach(n=>{
+    const el=$('#tab-'+n); if(el) el.hidden = (n!==t);
+  });
+  try{ sessionStorage.setItem('romquiz:tab', t); }catch(e){}
+  if(t==='note') renderNotes();
+}
+
+/* ============================================================
+   자모 퀴즈
+   ============================================================ */
+function jamoPoolIdxs(){
+  const all=JAMO.map((x,i)=>i);
+  if(S.jamoRange==='all') return all;
+  return all.filter(i=>JAMO[i].kind===S.jamoRange);
+}
+function startJamo(){
+  const J=S.jamo;
+  J.source='filter'; J.poolIds=null;
+  let pool=jamoPoolIdxs();
+  J.limit = S.jamoMode==='set' ? Math.min(10, pool.length) : Infinity;
+  J.queue=shuffle(pool.slice()); J.idx=0; J.qNo=0; J.correct=0; J.wrong=[]; J.done=false; J.cur=null; J.answered=false;
+  nextJamoQuestion();
+}
+function startJamoWrong(ids){
+  const J=S.jamo;
+  let pool;
+  if(ids && ids.length){ pool=ids.slice(); }
+  else {
+    const pre=K_WRONG+'jamo:j';
+    pool=store.keys(K_WRONG+'jamo:').map(k=>parseInt(k.slice(pre.length),10)).filter(n=>Number.isFinite(n)&&JAMO[n]);
+  }
+  J.source='wrong'; J.poolIds=pool.slice();
+  J.queue=shuffle(pool.slice()); J.idx=0; J.qNo=0; J.correct=0; J.wrong=[]; J.done=false; J.cur=null; J.answered=false;
+  J.limit=pool.length;
+  if(pool.length===0){ J.done=true; renderJamo(); return; }
+  nextJamoQuestion();
+}
+function nextJamoQuestion(){
+  const J=S.jamo;
+  if(J.queue.length===0){
+    if(J.source==='wrong'){ J.done=true; renderJamo(); return; }
+    const pool=jamoPoolIdxs();
+    if(pool.length===0){ J.done=true; renderJamo(); return; }
+    J.queue=shuffle(pool.slice());
+  }
+  const i=J.queue.shift();
+  J.cur=JAMO[i]; J.answered=false; J.picked=null; J.answeredOk=false; J.qNo++;
+  J.opts=shuffle(J.cur.opts.slice());
+  renderJamo();
+}
+function jamoAnswer(opt){
+  const J=S.jamo;
+  if(!J.cur || J.answered) return;
+  J.answered=true; J.picked=opt;
+  const ok = opt===J.cur.ans;
+  J.answeredOk=ok; J.idx++;
+  if(ok){ J.correct++; addStat(true); removeWrong('jamo', J.cur.idx); }
+  else { J.wrong.push(J.cur); addStat(false); addWrong('jamo', J.cur.idx); }
+  renderJamo(); renderStats();
+  const fb=$('#jamoStage .fb'); if(fb && fb.scrollIntoView){ try{ fb.scrollIntoView({block:'nearest', behavior:'smooth'}); }catch(e){} }
+}
+function jamoNext(){
+  const J=S.jamo;
+  if(J.idx>=J.limit){ J.done=true; renderJamo(); return; }
+  if(J.source==='wrong' && J.queue.length===0){ J.done=true; renderJamo(); return; }
+  nextJamoQuestion();
+}
+function jamoSummaryHtml(){
+  const J=S.jamo;
+  let title, sub;
+  if(J.limit===0 && J.source==='wrong'){ title='틀린 자모가 없어요'; sub='오답 노트가 비어 있어요.'; }
+  else if(J.source==='wrong'){ title='틀린 자모를 모두 풀었어요!'; sub=J.idx+'문제 중 '+J.correct+'개 정답'; }
+  else { title=J.idx+'문제 중 '+J.correct+'개 정답'; sub= J.correct===J.idx ? '완벽해요! 전부 맞혔어요.' : '틀린 문제는 오답 노트에 저장했어요.'; }
+  const wrongHtml = J.wrong.length ? '<div class="wronglist">'+J.wrong.map(it=>
+      '<div class="wrongitem"><span class="wk">'+esc(it.jamo)+'</span><span class="ws">'+esc((it.kind==='vowel'?'모음':'자음')+(it.pos?' · '+it.pos:''))+'</span><span class="wa">'+esc(it.ans)+'</span></div>').join('')+'</div>' : '';
+  return '<div class="qcard summary">'+
+    '<div class="sbig">'+esc(title)+'</div>'+
+    '<p class="ssub">'+esc(sub)+'</p>'+ wrongHtml +
+    '<button class="primary" id="jamoAgainBtn" type="button">'+(J.source==='wrong'?'자모 퀴즈 새로 풀기':'같은 설정으로 다시 풀기')+'</button>'+
+    (J.wrong.length?'<button class="ghost wide" id="jamoWrongAgainBtn" type="button">틀린 것만 다시 풀기</button>':'')+
+  '</div>';
+}
+function renderJamo(){
+  const J=S.jamo, stage=$('#jamoStage');
+  if(!stage) return;
+  $$('#jamoRangeSeg button').forEach(b=>b.classList.toggle('on', b.dataset.range===S.jamoRange));
+  $$('#jamoModeSeg button').forEach(b=>b.classList.toggle('on', b.dataset.mode===S.jamoMode));
+  const prog=$('#jamoProg'), bar=$('#jamoBar'), sc=$('#jamoScore');
+  const barWrap = bar ? bar.parentElement : null;
+  if(J.done){
+    prog.textContent='완료 · '+J.correct+' / '+J.idx+' 정답';
+    if(barWrap) barWrap.style.display='none';
+  } else if(J.limit===Infinity){
+    prog.textContent='문제 '+J.qNo+' · 계속 풀기';
+    if(barWrap) barWrap.style.display='none';
+  } else {
+    prog.textContent='문제 '+Math.min(J.qNo, J.limit)+' / '+J.limit+(J.source==='wrong'?' · 오답':'');
+    if(barWrap) barWrap.style.display='';
+    bar.style.width = Math.round(Math.min(1, J.idx / Math.max(1,J.limit))*100)+'%';
+  }
+  sc.textContent='정답 '+J.correct;
+
+  if(J.done){
+    stage.innerHTML=jamoSummaryHtml();
+    const a=$('#jamoAgainBtn'); if(a) a.addEventListener('click', ()=>{ if(J.source==='wrong'){ S.jamo.source='filter'; } startJamo(); });
+    const w=$('#jamoWrongAgainBtn'); if(w) w.addEventListener('click', ()=>startJamoWrong(J.wrong.map(x=>x.idx)));
+    return;
+  }
+  const it=J.cur; if(!it){ stage.innerHTML=''; return; }
+  const isVowel = it.kind==='vowel';
+  const chip = isVowel ? '모음 · '+it.groupLabel : '자음 · '+it.groupLabel;
+  const posLine = it.pos ? '<div class="qpos">‘'+esc(it.pos)+'’에 놓일 때</div>' : '';
+  const optsHtml = J.opts.map((o,i)=>{
+    let cls='opt';
+    if(J.answered){
+      if(o===it.ans) cls+=' correct';
+      else if(o===J.picked) cls+=' wrong';
+      else cls+=' dim';
+    }
+    const isKo = /[가-힣]/.test(o);
+    let mark='';
+    if(J.answered && o===it.ans) mark='<span class="mark">✓</span>';
+    else if(J.answered && o===J.picked) mark='<span class="mark">✕</span>';
+    return '<button class="'+cls+'" type="button" data-opt="'+esc(o)+'" '+(J.answered?'disabled':'')+'>'+
+      '<span class="num">'+(i+1)+'</span><span class="'+(isKo?'kok':'lat')+'">'+esc(o)+'</span>'+mark+'</button>';
+  }).join('');
+  let fbHtml='';
+  if(J.answered){
+    const ok=J.answeredOk;
+    fbHtml = '<div class="fb '+(ok?'ok':'no')+'">'+
+      '<div class="fb-title">'+(ok?'정답이에요!':'아쉬워요 — 정답은 <b>'+esc(it.ans)+'</b>예요')+'</div>'+
+      '<div class="fb-art">'+esc(it.art)+'</div>'+
+      '<div class="fb-text">'+esc(it.explain)+'</div>'+
+      (it.ex?'<div class="fb-ex">예: '+esc(it.ex)+'</div>':'')+
+    '</div>'+
+    '<button class="primary" id="jamoNextBtn" type="button">'+(J.idx>=J.limit||(J.source==='wrong'&&J.queue.length===0)?'결과 보기':'다음 문제 →')+'</button>';
+  }
+  stage.innerHTML = '<div class="qcard">'+
+    '<div class="chiprow"><span class="chip">'+esc(chip)+'</span>'+(J.source==='wrong'?'<span class="chip warn">오답 노트</span>':'')+'</div>'+
+    '<div class="qglyph">'+esc(it.jamo)+'</div>'+
+    posLine+
+    '<div class="qprompt">로마자로 어떻게 적을까요?</div>'+
+    '<div class="opts">'+optsHtml+'</div>'+
+    fbHtml+
+  '</div>';
+  $$('#jamoStage .opt').forEach(b=>b.addEventListener('click', ()=>jamoAnswer(b.dataset.opt)));
+  const nb=$('#jamoNextBtn'); if(nb) nb.addEventListener('click', jamoNext);
+}
+
+/* ============================================================
+   단어 퀴즈
+   ============================================================ */
+function catLabel(c){ return c==='basic' ? '기본' : c==='sound' ? '음운 변화' : '지명·행정구역'; }
+function wordPoolIdxs(){
+  if(S.word.source==='filter') return WORDS.map((w,i)=>i).filter(i=> S.wordCat==='all' || WORDS[i].cat===S.wordCat);
+  return (S.word.poolIds||[]).filter(i=>WORDS[i]);
+}
+function startWordSource(source, ids){
+  const Wd=S.word;
+  Wd.source=source;
+  let pool;
+  if(source==='filter'){ Wd.poolIds=null; pool=wordPoolIdxs(); }
+  else if(source==='wrong'){
+    const pre=K_WRONG+'word:w';
+    pool=store.keys(K_WRONG+'word:').map(k=>parseInt(k.slice(pre.length),10)).filter(n=>Number.isFinite(n)&&WORDS[n]);
+    Wd.poolIds=pool.slice();
+  } else { pool=(ids||[]).slice(); Wd.poolIds=pool.slice(); }
+  Wd.queue=shuffle(pool.slice()); Wd.limit = source==='filter' ? Infinity : pool.length;
+  Wd.qNo=0; Wd.session=0; Wd.correct=0; Wd.done=false; Wd.cur=null; Wd.answered=false; Wd.res=null;
+  if(pool.length===0){ Wd.done=true; renderWord(); return; }
+  wordNext();
+}
+function wordNext(){
+  const Wd=S.word;
+  if(Wd.queue.length===0){
+    if(Wd.source!=='filter'){ Wd.done=true; renderWord(); return; }
+    const pool=wordPoolIdxs();
+    if(pool.length===0){ Wd.done=true; renderWord(); return; }
+    Wd.queue=shuffle(pool.slice());
+  }
+  const i=Wd.queue.shift();
+  Wd.cur=WORDS[i]; Wd.answered=false; Wd.res=null; Wd.qNo++;
+  renderWord();
+}
+function submitWord(){
+  const Wd=S.word; if(!Wd.cur || Wd.answered) return;
+  const input=$('#wordInput'); if(!input) return;
+  const val=input.value;
+  if(!val.trim()){ const em=$('#wordEmpty'); if(em) em.hidden=false; input.focus(); return; }
+  const res=gradeWord(Wd.cur, val);
+  Wd.answered=true; Wd.res=res; Wd.session++;
+  if(res.verdict==='correct'){ Wd.correct++; addStat(true); removeWrong('word', Wd.cur.idx); }
+  else { addStat(false); addWrong('word', Wd.cur.idx); }
+  renderWord(); renderStats();
+  const fb=$('#wordStage .verdict'); if(fb && fb.scrollIntoView){ try{ fb.scrollIntoView({block:'nearest', behavior:'smooth'}); }catch(e){} }
+}
+function diffHtml(ops){
+  let uh='', th='', cur=null, ub='', tb='';
+  const flush=()=>{
+    if(!cur) return;
+    if(cur==='same'){ uh+='<span class="d-same">'+esc(ub)+'</span>'; th+='<span class="d-same">'+esc(tb)+'</span>'; }
+    else if(cur==='sub'){ uh+='<span class="d-wrong">'+esc(ub)+'</span>'; th+='<span class="d-fix">'+esc(tb)+'</span>'; }
+    else if(cur==='del'){ uh+='<span class="d-extra">'+esc(ub)+'</span>'; }
+    else if(cur==='ins'){ th+='<span class="d-miss">'+esc(tb)+'</span>'; }
+    ub=''; tb='';
+  };
+  ops.forEach(op=>{
+    if(op.t!==cur){ flush(); cur=op.t; }
+    if(op.a) ub+=op.a; if(op.b) tb+=op.b;
+  });
+  flush();
+  return '<div class="diffrow"><span class="dlab">내 답안</span><span class="dchars">'+(uh||'<span class="d-same">—</span>')+'</span></div>'+
+         '<div class="diffrow"><span class="dlab">정답</span><span class="dchars">'+(th||'<span class="d-same">—</span>')+'</span></div>';
+}
+function wordDoneHtml(){
+  const Wd=S.word;
+  if(Wd.source==='wrong' && Wd.limit===0){
+    return '<div class="qcard summary"><div class="semoji">✨</div><div class="sbig">틀린 단어가 없어요</div><p class="ssub">오답 노트가 비어 있어요.</p>'+
+      '<button class="primary" id="wordDoneAgain" type="button">단어 퀴즈 풀기</button></div>';
+  }
+  if(Wd.source==='wrong'){
+    return '<div class="qcard summary"><div class="semoji">🎉</div><div class="sbig">틀린 단어를 모두 풀었어요!</div><p class="ssub">'+Wd.correct+' / '+Wd.session+' 정답</p>'+
+      '<button class="primary" id="wordDoneNote" type="button">오답 노트 보기</button>'+
+      '<button class="ghost wide" id="wordDoneAgain" type="button">단어 퀴즈 계속 풀기</button></div>';
+  }
+  if(Wd.source==='single'){
+    return '<div class="qcard summary"><div class="sbig">'+Wd.correct+' / '+Wd.session+' 정답</div><p class="ssub">오답 노트의 단어를 마쳤어요.</p>'+
+      '<button class="primary" id="wordDoneNote" type="button">오답 노트 보기</button>'+
+      '<button class="ghost wide" id="wordDoneAgain" type="button">단어 퀴즈 계속 풀기</button></div>';
+  }
+  return '<div class="qcard summary"><div class="sbig">문제가 없어요</div><p class="ssub">다른 유형을 골라 보세요.</p></div>';
+}
+function renderWord(){
+  const Wd=S.word, stage=$('#wordStage');
+  if(!stage) return;
+  $$('#wordCatSeg button').forEach(b=>b.classList.toggle('on', Wd.source==='filter' && b.dataset.cat===S.wordCat));
+  const prog=$('#wordProg'), bar=$('#wordBar'), sc=$('#wordScore');
+  const barWrap = bar ? bar.parentElement : null;
+  if(Wd.done){
+    prog.textContent = Wd.source==='filter' ? ('이번 세션 '+Wd.session+'문제 · 정답 '+Wd.correct) : '완료';
+    if(barWrap) barWrap.style.display='none';
+    sc.textContent = '';
+  } else if(Wd.source!=='filter'){
+    prog.textContent='오답 노트 '+Math.min(Wd.qNo, Wd.limit)+' / '+Wd.limit;
+    if(barWrap) barWrap.style.display='';
+    bar.style.width=Math.round(Math.min(1, (Wd.qNo - (Wd.answered?0:1)) / Math.max(1,Wd.limit))*100)+'%';
+    sc.textContent='정답 '+Wd.correct;
+  } else {
+    prog.textContent='이번 세션 '+Wd.session+'문제 · 정답 '+Wd.correct;
+    if(barWrap) barWrap.style.display='none';
+    sc.textContent='';
+  }
+  if(Wd.done){
+    stage.innerHTML=wordDoneHtml();
+    const a=$('#wordDoneAgain'); if(a) a.addEventListener('click', ()=>{ S.word.source='filter'; startWordSource('filter'); });
+    const n=$('#wordDoneNote'); if(n) n.addEventListener('click', ()=>setTab('note'));
+    return;
+  }
+  const w=Wd.cur; if(!w){ stage.innerHTML=''; return; }
+  const chips='<div class="chiprow"><span class="chip">'+esc(catLabel(w.cat))+'</span><span class="chip soft">'+esc(w.rule)+'</span>'+
+    (Wd.source!=='filter'?'<span class="chip warn">오답 노트</span>':'')+'</div>';
+
+  if(!Wd.answered){
+    stage.innerHTML='<div class="qcard">'+chips+
+      '<div class="wko">'+esc(w.ko)+'</div>'+
+      '<div class="wprompt">이 단어의 로마자 표기를 적어 보세요</div>'+
+      '<div class="inputrow">'+
+        '<input id="wordInput" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="로마자 표기 입력" aria-label="로마자 표기 입력">'+
+        '<button id="wordHintBtn" class="ghost" type="button">힌트</button>'+
+      '</div>'+
+      '<div id="wordEmpty" class="empty-msg" hidden>답을 입력해 주세요.</div>'+
+      '<div id="wordHintBox" class="hintbox" hidden></div>'+
+      '<button id="wordSubmit" class="primary" type="button">채점하기</button>'+
+    '</div>';
+    const input=$('#wordInput');
+    input.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); submitWord(); } });
+    input.addEventListener('input', ()=>{ const em=$('#wordEmpty'); if(em) em.hidden=true; });
+    $('#wordSubmit').addEventListener('click', submitWord);
+    $('#wordHintBtn').addEventListener('click', ()=>{
+      const letters=w.rom.replace(/[^A-Za-z]/g,'');
+      const hb=$('#wordHintBox'); hb.hidden=false;
+      hb.innerHTML='<div><b>첫 글자</b> '+esc(w.rom[0])+' · <b>알파벳</b> '+letters.length+'자</div>'+
+        '<div><b>관련 규칙</b> '+esc(w.rule)+' — '+esc(w.art)+'</div>';
+    });
+    return;
+  }
+
+  const r=Wd.res;
+  const vLabel = r.verdict==='correct' ? '정답!' : r.verdict==='near' ? '부분 근접' : '오답';
+  let diff='';
+  if(r.verdict!=='correct' && r.ops){
+    diff='<div class="diffbox">'+diffHtml(r.ops)+'</div>'+
+      '<div class="legend">빨간 취소선 = 틀리거나 불필요한 글자 · 초록 밑줄 = 빠뜨리거나 고쳐야 할 글자</div>';
+  }
+  const notes=(r.notes||[]).map(n=>'<div class="note">'+esc(n)+'</div>').join('');
+  const diags=(r.diags && r.diags.length) ? '<div class="diags"><b>어디가 틀렸나요?</b><ul>'+r.diags.map(d=>'<li>'+esc(d)+'</li>').join('')+'</ul></div>' : '';
+  const allow = (w.alts && w.alts.length) ? '<div class="inforow"><span class="infolab">허용 표기</span><span class="lat">'+[w.rom].concat(w.alts.map(a=>a.t)).map(esc).join(' · ')+'</span></div>' : '';
+  const last = (Wd.source!=='filter' && Wd.qNo>=Wd.limit);
+  stage.innerHTML='<div class="qcard">'+chips+
+    '<div class="wko">'+esc(w.ko)+'</div>'+
+    '<div class="verdict v-'+r.verdict+'"><span class="vbadge">'+vLabel+'</span>'+
+      (r.verdict==='correct' ? '<span class="vsub">잘했어요!</span>' : '<span class="vsub">정답은 <b>'+esc(w.rom)+'</b></span>')+
+    '</div>'+
+    diff+
+    (notes?'<div class="notes">'+notes+'</div>':'')+
+    diags+
+    '<div class="infobox">'+
+      (w.pron?'<div class="inforow"><span class="infolab">발음</span><span class="mono">'+esc(w.pron)+'</span></div>':'')+
+      '<div class="inforow"><span class="infolab">조항</span><span>'+esc(w.art)+'</span></div>'+
+      allow+
+      '<p class="explain">'+esc(w.explain)+'</p>'+
+    '</div>'+
+    '<button class="primary" id="wordNextBtn" type="button">'+(last?'결과 보기':'다음 단어 →')+'</button>'+
+  '</div>';
+  const nb=$('#wordNextBtn'); if(nb) nb.addEventListener('click', wordNext);
+}
+
+/* ============================================================
+   오답 노트
+   ============================================================ */
+function renderNotes(){
+  const stage=$('#noteStage'); if(!stage) return;
+  const ww=wrongIdxs('word').filter(i=>WORDS[i]);
+  const jj=wrongIdxs('jamo').filter(i=>JAMO[i]);
+  const best=store.get(K_STAT+'best',0);
+  let html='<div class="notecard">'+
+    '<h2>오답 노트</h2>'+
+    '<p class="desc">틀린 단어 '+ww.length+'개 · 틀린 자모 '+jj.length+'개 · 최고 연속 정답 '+best+'</p>'+
+    '<div class="controlrow">'+
+      '<button class="ghost" id="redoWordsBtn" type="button" '+(ww.length?'':'disabled')+'>틀린 단어 다시 풀기</button>'+
+      '<button class="ghost" id="redoJamoBtn" type="button" '+(jj.length?'':'disabled')+'>틀린 자모 다시 풀기</button>'+
+    '</div>'+
+    ((ww.length||jj.length)?'<button class="ghost wide'+(S.clearArmed?' danger':'')+'" id="clearNotesBtn" type="button">'+(S.clearArmed?'정말 비울까요? 다시 누르면 지워져요':'오답 노트 비우기')+'</button>':'')+
+  '</div>';
+
+  html+='<div class="notecard"><h2>틀린 단어 <span style="font-size:13px;color:var(--muted);font-weight:700">'+ww.length+'</span></h2>';
+  if(!ww.length){ html+='<div class="emptybox">틀린 단어가 없어요.<br>단어 쓰기 탭에서 문제를 풀면 틀린 단어가 여기에 모여요.</div>'; }
+  else {
+    ww.sort((a,b)=>{ const x=store.get(K_WRONG+'word:w'+a,null)||{}, y=store.get(K_WRONG+'word:w'+b,null)||{}; return (y.ts||0)-(x.ts||0); });
+    html+=ww.map(i=>{
+      const w=WORDS[i]; const rec=store.get(K_WRONG+'word:w'+i,null)||{n:1};
+      return '<div class="noteitem"><span class="nk">'+esc(w.ko)+'</span>'+
+        '<div class="nmid"><div class="na">'+esc(w.rom)+'</div><div class="ns">'+esc(catLabel(w.cat))+' · '+esc(w.rule)+'</div></div>'+
+        '<span class="cnt">'+ (rec.n||1) +'번 틀림</span>'+
+        '<button class="ghost" type="button" data-redo-word="'+i+'">다시 풀기</button></div>';
+    }).join('');
+  }
+  html+='</div>';
+
+  html+='<div class="notecard"><h2>틀린 자모 <span style="font-size:13px;color:var(--muted);font-weight:700">'+jj.length+'</span></h2>';
+  if(!jj.length){ html+='<div class="emptybox">틀린 자모가 없어요.<br>자모 퀴즈에서 틀린 자모가 여기에 모여요.</div>'; }
+  else {
+    jj.sort((a,b)=>{ const x=store.get(K_WRONG+'jamo:j'+a,null)||{}, y=store.get(K_WRONG+'jamo:j'+b,null)||{}; return (y.ts||0)-(x.ts||0); });
+    html+=jj.map(i=>{
+      const it=JAMO[i]; const rec=store.get(K_WRONG+'jamo:j'+i,null)||{n:1};
+      return '<div class="noteitem"><span class="nk">'+esc(it.jamo)+'</span>'+
+        '<div class="nmid"><div class="na">'+esc(it.ans)+'</div><div class="ns">'+esc((it.kind==='vowel'?'모음':'자음')+(it.pos?' · '+it.pos:''))+'</div></div>'+
+        '<span class="cnt">'+ (rec.n||1) +'번 틀림</span>'+
+        '<button class="ghost" type="button" data-redo-jamo="'+i+'">다시 풀기</button></div>';
+    }).join('');
+  }
+  html+='</div>';
+  stage.innerHTML=html;
+
+  const rw=$('#redoWordsBtn'); if(rw) rw.addEventListener('click', ()=>{ setTab('word'); startWordSource('wrong'); });
+  const rj=$('#redoJamoBtn'); if(rj) rj.addEventListener('click', ()=>{ setTab('jamo'); startJamoWrong(); });
+  const cn=$('#clearNotesBtn'); if(cn) cn.addEventListener('click', ()=>{
+    const now=Date.now();
+    if(S.clearArmed && now-S.clearArmed<5000){
+      store.keys(K_WRONG).forEach(k=>store.del(k)); S.clearArmed=0; renderNotes();
+    } else { S.clearArmed=now; renderNotes(); }
+  });
+  $$('[data-redo-word]', stage).forEach(b=>b.addEventListener('click', ()=>{
+    setTab('word'); startWordSource('single', [parseInt(b.dataset.redoWord,10)]);
+  }));
+  $$('[data-redo-jamo]', stage).forEach(b=>b.addEventListener('click', ()=>{
+    setTab('jamo'); startJamoWrong([parseInt(b.dataset.redoJamo,10)]);
+  }));
+}
+
+/* ============================================================
+   초기화
+   ============================================================ */
+function init(){
+  $$('nav.tabs button').forEach(b=>b.addEventListener('click', ()=>setTab(b.dataset.tab)));
+  $$('#jamoRangeSeg button').forEach(b=>b.addEventListener('click', ()=>{
+    S.jamoRange=b.dataset.range; store.set(K_SET+'jamoRange', S.jamoRange); startJamo();
+  }));
+  $$('#jamoModeSeg button').forEach(b=>b.addEventListener('click', ()=>{
+    S.jamoMode=b.dataset.mode; store.set(K_SET+'jamoMode', S.jamoMode); startJamo();
+  }));
+  const jr=$('#jamoRestart'); if(jr) jr.addEventListener('click', ()=>{ startJamo(); });
+  $$('#wordCatSeg button').forEach(b=>b.addEventListener('click', ()=>{
+    S.wordCat=b.dataset.cat; store.set(K_SET+'wordCat', S.wordCat); S.word.source='filter'; startWordSource('filter');
+  }));
+  renderStats();
+  startJamo();
+  startWordSource('filter');
+  renderNotes();
+  let t='jamo';
+  try{ const sv=sessionStorage.getItem('romquiz:tab'); if(sv && ['jamo','word','chart','note'].indexOf(sv)>=0) t=sv; }catch(e){}
+  setTab(t);
+}
+if(typeof document!=='undefined'){
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+}
+</script>
+</body>
+</html>
