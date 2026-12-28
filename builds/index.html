@@ -1000,15 +1000,15 @@
     <button type="button" class="update-toast-close" id="updateCloseBtn" aria-label="닫기">×</button>
   </div>
 
-  <script src="data.js?v=202612222219"></script>
-  <script src="icons-eq.js?v=202612222219"></script>
-  <script src="constellations.js?v=202612222219"></script>
-  <script src="constel-guide.js?v=202612222219"></script>
-  <script src="talents.js?v=202612222219"></script>
-  <script src="materials.js?v=202612222219"></script>
-  <script src="teams.js?v=202612222219"></script>
+  <script src="data.js?v=202612281033"></script>
+  <script src="icons-eq.js?v=202612281033"></script>
+  <script src="constellations.js?v=202612281033"></script>
+  <script src="constel-guide.js?v=202612281033"></script>
+  <script src="talents.js?v=202612281033"></script>
+  <script src="materials.js?v=202612281033"></script>
+  <script src="teams.js?v=202612281033"></script>
   <script>
-    const APP_VERSION = "202612222219";
+    const APP_VERSION = "202612281033";
     const EQ_ICONS = window.EQ_ICONS || {};
     const CONSTELLATIONS = window.GENSHIN_CONSTELLATIONS || {};
     const CONSTEL_GUIDE = window.GENSHIN_CONSTEL_GUIDE || {};
@@ -1351,7 +1351,16 @@
       { key: "창세의 유물", cap: 60, note: "창세의 유물 4세트 +40% (비전투 치확 60% 상한·실전 100%)" },
       { key: "바람이 시작되는 날", cap: 80, note: "바람이 시작되는 날 4세트 +20% (비전투 치확 80% 상한·실전 100%)" },
       { key: "얼음바람 속에서 길잃은 용사", cap: 60, note: "얼음바람 4세트 빙결 +40% / 얼음 부착 +20% (비전투 치확 60% 상한)" },
+      { key: "그림자 속 산산조각 난 꿈", cap: 84, note: "그림자 속 산산조각 난 꿈 4세트 +16% (비전투 치확 84% 상한·실전 100%)" },
+      { key: "핏빛 증표", cap: 84, note: "핏빛 증표 4세트 +16% (비전투 치확 84% 상한·실전 100%)" },
+      { key: "하늘 경계가 드러난 밤", cap: 70, note: "하늘 경계가 드러난 밤 4세트 보름 +30%/초승 +15% (비전투 치확 70% 상한)" },
     ];
+    // 캐릭터 자체 특성·고정 파티 치확 보너스: 비전투 치확 상한에서 함께 차감한다
+    const CHAR_CRIT_RULES = {
+      "미탸": { bonus: 20, label: "자체 특성 치확 +20%" },
+      "네페르": { bonus: 10, label: "라우마 편성 치확 +10%" },
+      "콜롬비나": { bonus: 10, label: "라우마 편성 치확 +10%" },
+    };
     function getArtCritRule(artName) {
       if (!artName || !artName.includes("4세트")) return null;
       return ART_CRIT_RULES.find(r => artName.includes(r.key)) || null;
@@ -1361,7 +1370,15 @@
       return String(str).replace(/\d+/g, (m) => Math.max(0, parseInt(m, 10) + delta));
     }
 
-    function computeDynamicSpec(b, artName, wepName) {
+    // 치피 목표 숫자만 보정한다. 무기 설명 문구(예: "치피 88% 무기") 앞의 숫자는 건드리지 않는다.
+    function adjustCritDmgTarget(val, delta) {
+      return String(val).replace(/치피\s*(\d+)(%?)/g, (m, n, pct, off, str) => {
+        if (/^\s*무기/.test(str.slice(off + m.length))) return m;
+        return `치피 ${parseInt(n, 10) + delta}${pct}`;
+      });
+    }
+
+    function computeDynamicSpec(b, artName, wepName, charName) {
       const baseTargets = (b.targets || []).map(t => ({ ...t }));
       const mainStats = { ...(b.mainStats || {}) };
       const notes = [];
@@ -1374,6 +1391,10 @@
 
       // 성유물 4세트 치확 보너스: 목표 치확은 "비전투" 기준으로 상한을 적용
       const artCritRule = getArtCritRule(artName);
+      const charCritRule = CHAR_CRIT_RULES[charName] || null;
+      const ownCrit = charCritRule ? charCritRule.bonus : 0;
+      // 비전투 치확 상한: 성유물 4세트 보너스와 캐릭터 자체·고정 파티 치확을 함께 뺀 값
+      const critCap = artCritRule ? Math.max(0, artCritRule.cap - ownCrit) : (charCritRule ? 100 - ownCrit : null);
       let artCritRebase = false;
       if (artCritRule) {
         // data.js 수치가 이미 세트 보너스를 뺀 비전투 값(느비예트 60·마비카 52·라이오슬리 45 등)인지,
@@ -1381,10 +1402,11 @@
         for (const t of baseTargets) {
           if (!(t.label || "").includes("치명")) continue;
           const m = String(t.value || "").match(/치확\s*(\d+)/);
-          if (m && parseInt(m[1], 10) > artCritRule.cap) { artCritRebase = true; break; }
+          if (m && parseInt(m[1], 10) > critCap) { artCritRebase = true; break; }
         }
         notes.push(artCritRule.note);
       }
+      if (charCritRule) notes.push(`${charCritRule.label} 반영: 비전투 치확 ${critCap}% 상한·실전 100%`);
 
       // Adjust mainStats circlet/sands based on weapon
       if (isCR && mainStats.circlet && mainStats.circlet.includes("치확")) {
@@ -1442,25 +1464,25 @@
         }
         if (lbl.includes("치명")) {
           if (artCritRule) {
-            // 세트 치확 보너스를 뺀 비전투 치확 목표: 상한(cap) 초과 방지 + 준종결/종결 보정
-            val = val.replace(/치확\s*(\d+)(%?\+?)/, (_, n, tail) => {
+            // 세트 치확 보너스를 뺀 비전투 치확 목표: 상한(critCap) 초과 방지 + 준종결/종결 보정
+            val = val.replace(/치확\s*(\d+)(%?\+?)/g, (_, n, tail) => {
               let c = parseInt(n, 10);
-              if (artCritRebase) c = Math.min(c, artCritRule.cap - 9);
-              if (isCR) c = Math.min(artCritRule.cap, c + 5);
-              if (isEnd) c = Math.min(artCritRule.cap, c + 8);
+              if (artCritRebase) c = Math.min(c, critCap - 9);
+              if (isCR) c = Math.min(critCap, c + 5);
+              if (isEnd) c = Math.min(critCap, c + 8);
               if (hasCryoRes) c = Math.max(15, c - 15);
               return `치확 ${c}${tail} (비전투)`;
             });
           } else if (isCR) {
-            val = val.replace(/치확\s*(\d+)/, (_, n) => `치확 ${Math.min(85, parseInt(n, 10) + 5)}`);
+            val = val.replace(/치확\s*(\d+)/g, (_, n) => `치확 ${Math.min(critCap ?? 85, parseInt(n, 10) + 5)}`);
           }
-          if (isCD) val = val.replace(/치피\s*(\d+)/, (_, n) => `치피 ${parseInt(n, 10) + 20}`);
+          if (isCD) val = adjustCritDmgTarget(val, 20);
           if (isEnd) {
-            if (!artCritRule) val = val.replace(/치확\s*(\d+)/, (_, n) => `치확 ${Math.min(90, parseInt(n, 10) + 8)}`);
-            val = val.replace(/치피\s*(\d+)/, (_, n) => `치피 ${parseInt(n, 10) + 25}`);
+            if (!artCritRule) val = val.replace(/치확\s*(\d+)/g, (_, n) => `치확 ${Math.min(critCap ?? 90, parseInt(n, 10) + 8)}`);
+            val = adjustCritDmgTarget(val, 25);
           }
           if (hasCryoRes && !artCritRule) {
-            val = val.replace(/치확\s*(\d+)/, (_, n) => `치확 ${Math.max(15, parseInt(n, 10) - 15)}`);
+            val = val.replace(/치확\s*(\d+)/g, (_, n) => `치확 ${Math.max(15, parseInt(n, 10) - 15)}`);
           }
           if (isCR) val += " · 치피 왕관";
           else if (isCD) val += " · 치확 왕관";
@@ -1485,7 +1507,7 @@
     }
 
     function updateHeader() {
-      document.getElementById("totalBadge").textContent = `✨ 전체 ${CHARS.length}명 (v7.2)`;
+      document.getElementById("totalBadge").textContent = `✨ 전체 ${CHARS.length}명 (v7.3)`;
       const n = CHARS.filter(c => isDone(c.id)).length;
       document.getElementById("doneCount").textContent = `세팅 완료 ${n}명`;
     }
@@ -1566,7 +1588,7 @@
       if (curWepIdx >= weps.length) curWepIdx = 0;
       const selArt = arts[curArtIdx] || "";
       const selWep = weps[curWepIdx] || "";
-      const dyn = computeDynamicSpec(b, selArt, selWep);
+      const dyn = computeDynamicSpec(b, selArt, selWep, c.name);
       const done = isDone(c.id);
 
       const constels = CONSTELLATIONS[c.name] || [];
