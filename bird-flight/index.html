@@ -840,7 +840,7 @@ footer{padding:18px 4px 0; font-size:11.5px; color:var(--dim); line-height:1.6; 
       <div class="card am">
         <div class="tagline">날개 하중 W/S</div>
         <span class="formula sm">W/S &nbsp;[N/m² 또는 kg/m²]</span>
-        <p class="small">단위 넓이가 떠받치는 무게. 클수록 <strong>더 빨리 날아야</strong> 양력을 얻는다( cruise V ∝ √(W/S) ). 작으면 저속·호버링·느린 선회에 유리하고, 크면 빠르고 긴 활공에 유리하다.</p>
+        <p class="small">단위 넓이가 떠받치는 무게. 클수록 <strong>더 빨리 날아야</strong> 양력을 얻는다(순항 속도 V ∝ √(W/S)). 작으면 저속·호버링·느린 선회에 유리하고, 크면 빠르고 긴 활공에 유리하다.</p>
       </div>
       <div class="card em">
         <div class="tagline">가로세로비 AR</div>
@@ -868,7 +868,7 @@ footer{padding:18px 4px 0; font-size:11.5px; color:var(--dim); line-height:1.6; 
 
     <h3>파워 커브 — 왜 새는 ‘가장 적은 힘’으로 나는 속도가 따로 있을까?</h3>
     <p class="small">비행에 필요한 출력 = <strong>유도항력 출력(∝ 1/V, 저속에서 급증)</strong> + <strong>형상·유해항력 출력(∝ V³, 고속에서 급증)</strong>. 합치면 U자형 곡선이 된다. 가장 낮은 점은 <em>최소 출력 속도 V<sub>mp</sub></em> — 가장 적은 힘으로 나는 속도이고, 활공기에서는 침하율이 가장 작은 <strong>최소 침하 속도</strong>(가장 오래 뜨는 속도)다. 원점에서 그은 직선이 곡선에 가장 낮게 닿는 점(출력/속도 = 항력 최소)은 <em>최대 양항비 속도 V<sub>md</sub></em> — 활공비가 최대인 <strong>최적 활공 속도</strong>(가장 멀리 가는 속도)다. 프로펠러 항공기에서 V<sub>mp</sub> = V<sub>md</sub> / 3<sup>1/4</sup> ≈ 0.76 V<sub>md</sub>.</p>
-    <svg class="fig" id="powerChart" viewBox="0 0 640 330" role="img" aria-label="독수리급 새(4 kg)의 비행 속도에 따른 필요 출력 U자 곡선: 유도 출력, 형상·유해 출력, 합계 출력">독수리급 새의 파워 커브 그래프.</svg>
+    <svg class="fig" id="powerChart" viewBox="0 0 640 330" role="img" aria-label="독수리급 새(4.6 kg)의 비행 속도에 따른 필요 출력 U자 곡선: 유도 출력, 형상·유해 출력, 합계 출력">독수리급 새의 파워 커브 그래프.</svg>
     <div class="cap">예시: 독수리급 4.6 kg (W = 45.1 N, S = 0.65 m², AR = 6.2, C<sub>D0</sub> = 0.028, e = 0.8, ρ = 1.225 kg/m³). 회색 음영은 실속 속도(≈ 9.3 m/s, C<sub>L,max</sub> = 1.3) 미만 구간. 실제 새는 이 곡선 위에서 속도에 따라 날갯짓 주파수·진폭을 조절한다.</div>
   </div>
 
@@ -1153,7 +1153,7 @@ footer{padding:18px 4px 0; font-size:11.5px; color:var(--dim); line-height:1.6; 
           <tr><td>공허 중량 / MTOW</td><td class="num">16.8 kg / 86.8 kg</td></tr>
           <tr><td>날개 하중</td><td class="num">67 kg/m²</td></tr>
           <tr class="hl"><td>실속 · 순항 속도</td><td class="num">실속 29 m/s(105 km/h, 플랩 시 26 m/s) · 순항 34~45 m/s (120~160 km/h)</td></tr>
-          <tr><td>순항 출력 · 시간</td><td class="num">≈3.0~3.4 kW · 이론 27분 → 상승·예비 포함 실전 약 20분 (15~25분)</td></tr>
+          <tr><td>순항 출력 · 시간</td><td class="num">≈3.0~3.4 kW · 이론 28분 → 상승·예비 포함 실전 약 21분 (15~25분)</td></tr>
           <tr><td>피크 성능</td><td class="num">12 kW에서 이론상 ~280 km/h (Jetman 300 km/h급), 실용 순항은 120~160 km/h</td></tr>
           <tr><td>이륙 / 착륙</td><td>경사면 활주 이륙(≈30 m/s) 또는 견인·고공 투하 / 감속 후 스키드 착륙, 비상 시 벌룬형 낙하산</td></tr>
         </table>
@@ -1484,23 +1484,26 @@ function buildTunnelGeo(){
   var c = Math.min(W * 0.40, H * 1.12);
   c = Math.max(c, 70);
   var x0 = W * 0.43, y0 = H * 0.47;
-  var a = c * 0.5, b = c * 0.075; // flow ellipse (slightly fatter than drawn 12% airfoil)
+  var a = c * 0.5, b = c * 0.060; // flow ellipse semi-axes (b is recomputed from camber)
   tunGeo = { ctx: f.ctx, W: W, H: H, c: c, x0: x0, y0: y0, a: a, b: b };
+  tunGeo.b = flowB(tunGeo);
   // init particles
   tunParts = [];
-  var n = Math.round(clamp(W / 3.2, 70, 128));
+  var n = Math.round(clamp(W / 2.6, 80, 150));
   for (var i = 0; i < n; i++){
-    var p = { x: Math.random() * (W + 40) - 20, y: 8 + Math.random() * (H - 16), tr: [] };
-    for (var k = 0; k < 6; k++) p.tr.push([p.x, p.y]);
+    var p = { x: Math.random() * (W + 40) - 20, y: 8 + Math.random() * (H - 16), tr: [[0, 0], [0, 0]] };
+    p.tr[0] = [p.x, p.y]; p.tr[1] = [p.x, p.y];
     tunParts.push(p);
   }
   buildPressureField();
 }
 
+function flowB(g){ return g.c * (0.060 + 0.8 * (tunState.camber / 100)); }
+
 function buildPressureField(){
   if (!tunGeo) return;
   var g = tunGeo, W = g.W, H = g.H;
-  var gw = 96, gh = 60;
+  var gw = 112, gh = 70;
   tunOff.width = gw; tunOff.height = gh;
   var octx = tunOff.getContext('2d');
   var img = octx.createImageData(gw, gh);
@@ -1508,6 +1511,7 @@ function buildPressureField(){
   var co = tunnelCoeffs(tunState.alpha, tunState.camber);
   var aRad = tunState.alpha * Math.PI / 180;
   var Gamma = 0.5 * g.c * co.CL;
+  var bF = flowB(g);
   var atten = 1 / (1 + co.dAlpha * 0.45);
   for (var j = 0; j < gh; j++){
     for (var i = 0; i < gw; i++){
@@ -1515,11 +1519,11 @@ function buildPressureField(){
       var X = Xs - g.x0, Y = -(Ys - g.y0); // math-world rel center
       var xb = X * Math.cos(aRad) + Y * Math.sin(aRad);
       var yb = -X * Math.sin(aRad) + Y * Math.cos(aRad);
-      var v = flowBody(xb, yb, g.a, g.b, aRad, Gamma);
+      var v = flowBody(xb, yb, g.a, bF, aRad, Gamma);
       var q2 = v[0] * v[0] + v[1] * v[1];
       // inside ellipse test: xb^2/a^2 + yb^2/b^2 < 1.05
-      var ell = (xb * xb) / (g.a * g.a) + (yb * yb) / (g.b * g.b);
-      if (ell < 1.08){ continue; }
+      var ell = (xb * xb) / (g.a * g.a) + (yb * yb) / (bF * bF);
+      if (ell < 1.03){ continue; }
       var Cp = 1 - q2;
       var idx = (j * gw + i) * 4;
       if (Cp < 0){
@@ -1541,7 +1545,7 @@ function tunnelVelocityScreen(sx, sy, g, aRad, Gamma){
   var ca = Math.cos(aRad), sa = Math.sin(aRad);
   var xb = X * ca + Y * sa;
   var yb = -X * sa + Y * ca;
-  var v = flowBody(xb, yb, g.a, g.b, aRad, Gamma);
+  var v = flowBody(xb, yb, g.a, flowB(g), aRad, Gamma);
   var uw = v[0] * ca - v[1] * sa;
   var vw = v[0] * sa + v[1] * ca;
   return [uw, -vw, Math.sqrt(v[0] * v[0] + v[1] * v[1])];
@@ -1583,7 +1587,8 @@ function drawTunnel(dt){
   var aRad = tunState.alpha * Math.PI / 180;
   var co = tunnelCoeffs(tunState.alpha, tunState.camber);
   var Gamma = 0.5 * c * co.CL;
-  var speedK = 34 + tunState.V * 3.0; // px/s at U=1
+  var bF = flowB(g);
+  var speedK = 28 + tunState.V * 2.0; // px/s at U=1
   tunTime += dt;
 
   ctx.clearRect(0, 0, W, H);
@@ -1663,21 +1668,30 @@ function drawTunnel(dt){
       var X2 = p.x - x0, Y2 = -(p.y - y0);
       var xb = X2 * Math.cos(aRad) + Y2 * Math.sin(aRad);
       var yb = -X2 * Math.sin(aRad) + Y2 * Math.cos(aRad);
-      var inside = (xb * xb) / (g.a * g.a * 1.02) + (yb * yb) / (g.b * g.b * 1.15) < 1;
+      var inside = (xb * xb) / (g.a * g.a * 1.02) + (yb * yb) / (bF * bF * 1.10) < 1;
       if (inside || p.x > W + 14 || p.y < -18 || p.y > H + 18){
         p.x = -10 - Math.random() * 26;
         p.y = 6 + Math.random() * (H - 12);
-        for (var k0 = 0; k0 < p.tr.length; k0++) p.tr[k0] = [p.x, p.y];
+        p.tr = [[p.x, p.y], [p.x, p.y]];
       }
-      p.tr.push([p.x, p.y]); if (p.tr.length > 6) p.tr.shift();
+      // add a trail point every ~3.2px so streamlines are smooth curves
+      var lastP = p.tr[p.tr.length - 1];
+      if (Math.abs(p.x - lastP[0]) + Math.abs(p.y - lastP[1]) > 3.2){
+        p.tr.push([p.x, p.y]);
+        if (p.tr.length > 15) p.tr.shift();
+      } else {
+        p.tr[p.tr.length - 1] = [p.x, p.y];
+      }
       // draw trail
       var sp = clamp(v[2], 0, 2.4);
-      var alpha = 0.28 + 0.34 * clamp(sp / 1.6, 0, 1);
+      var alpha = 0.24 + 0.36 * clamp(sp / 1.6, 0, 1);
       var col = sp > 1.35 ? '125,211,252' : '56,189,248';
-      for (var k = 1; k < p.tr.length; k++){
-        ctx.strokeStyle = 'rgba(' + col + ',' + (alpha * k / p.tr.length * 1.5).toFixed(3) + ')';
-        ctx.lineWidth = 1.35;
-        ctx.beginPath(); ctx.moveTo(p.tr[k - 1][0], p.tr[k - 1][1]); ctx.lineTo(p.tr[k][0], p.tr[k][1]); ctx.stroke();
+      if (p.tr.length > 2){
+        ctx.lineWidth = 1.35; ctx.lineJoin = 'round';
+        for (var k = 1; k < p.tr.length; k++){
+          ctx.strokeStyle = 'rgba(' + col + ',' + (alpha * k / p.tr.length * 1.45).toFixed(3) + ')';
+          ctx.beginPath(); ctx.moveTo(p.tr[k - 1][0], p.tr[k - 1][1]); ctx.lineTo(p.tr[k][0], p.tr[k][1]); ctx.stroke();
+        }
       }
     }
     ctx.restore();
@@ -1722,8 +1736,9 @@ function drawTunnel(dt){
   ctx.beginPath(); ctx.arc(qx, qy, Math.min(38, c * 0.32), aRad > 0 ? -aRad : 0, aRad > 0 ? 0 : -aRad); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(qx, qy); ctx.lineTo(qx + 44, qy); ctx.strokeStyle = 'rgba(125,211,252,.5)'; ctx.setLineDash([3, 4]); ctx.stroke(); ctx.setLineDash([]);
   ctx.font = '700 11px JetBrains Mono, Pretendard, monospace';
-  ctx.fillStyle = '#fcd34d'; ctx.textBaseline = 'bottom';
-  ctx.fillText('α = ' + (tunState.alpha >= 0 ? '+' : '') + tunState.alpha.toFixed(1) + '°', qx + 8, qy + (tunState.alpha >= 0 ? -4 : 14));
+  ctx.fillStyle = '#fcd34d'; ctx.textBaseline = 'middle'; ctx.textAlign = 'right';
+  ctx.fillText('α = ' + (tunState.alpha >= 0 ? '+' : '') + tunState.alpha.toFixed(1) + '°', qx - 8, qy + 20);
+  ctx.textAlign = 'left';
   ctx.restore();
 
   // wind arrow top-left
@@ -1916,13 +1931,13 @@ function jetF(p, mode){
 }
 
 function flapGeo(W, Hh){
-  var Lw = Math.min(Hh * 0.60, W * 0.46);
-  var S0 = { x: W * 0.30, y: Hh * 0.47 };
+  var Lw = Math.min(Hh * 0.86, W * 0.52);
   var tilt = (state.mode === 'hover' ? 6 : 34) * Math.PI / 180;
   var e1 = { x: Math.cos(tilt), y: Math.sin(tilt) };
   var e2 = { x: -Math.sin(tilt), y: Math.cos(tilt) };
-  var M = { x: S0.x + Lw * 0.72 * e1.x, y: S0.y + Lw * 0.72 * e1.y };
-  var A = Lw * 0.27, B = Lw * (state.mode === 'hover' ? 0.115 : 0.125);
+  var M = state.mode === 'hover' ? { x: W * 0.57, y: Hh * 0.44 } : { x: W * 0.56, y: Hh * 0.48 };
+  var S0 = { x: M.x - Lw * 0.74 * e1.x, y: M.y - Lw * 0.74 * e1.y };
+  var A = Lw * 0.26, B = Lw * (state.mode === 'hover' ? 0.125 : 0.115);
   return { Lw: Lw, S0: S0, e1: e1, e2: e2, M: M, A: A, B: B, tilt: tilt, W: W, H: Hh };
 }
 
@@ -1963,7 +1978,7 @@ function drawFlap(){
   }
   ctx.closePath(); ctx.stroke();
   // highlighted recent segment
-  ctx.lineWidth = 3; ctx.strokeStyle = '#7dd3fc'; ctx.lineShadow = '#38bdf8'; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  ctx.lineWidth = 3; ctx.strokeStyle = '#7dd3fc'; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   ctx.beginPath();
   for (var j = 0; j <= 26; j++){
     var qq = p - 0.22 + 0.22 * j / 26;
@@ -1978,10 +1993,10 @@ function drawFlap(){
   ctx.save();
   ctx.font = '600 10.5px Pretendard, system-ui, sans-serif';
   ctx.fillStyle = 'rgba(147,171,205,.9)';
-  var labDown = tipAt(0.25, geo), labUp = tipAt(0.75, geo);
-  ctx.textAlign = 'center';
-  ctx.fillText('다운스트로크', clamp(labDown.x + geo.e1.x * 26, 56, W - 56), clamp(labDown.y + geo.e1.y * 26 + 16, 16, Hh - 8));
-  ctx.fillText('업스트로크', clamp(labUp.x - geo.e1.x * 26, 56, W - 56), clamp(labUp.y - geo.e1.y * 26 - 8, 16, Hh - 8));
+  ctx.textAlign = 'left';
+  ctx.fillText('다운스트로크 →', clamp(geo.M.x + geo.e1.x * (geo.A + 14), 8, W - 104), clamp(geo.M.y + geo.e1.y * (geo.A + 14) + 20, 16, Hh - 8));
+  ctx.textAlign = 'right';
+  ctx.fillText('← 업스트로크', clamp(geo.M.x - geo.e1.x * (geo.A + 14), 100, W - 8), clamp(geo.M.y - geo.e1.y * (geo.A + 14) - 10, 16, Hh - 8));
   ctx.restore();
 
   // wing geometry at phase p
@@ -2061,11 +2076,9 @@ function drawFlap(){
 
   // body (stylized bird)
   ctx.save();
-  var bx0 = W * 0.17, by0 = Hh * 0.59;
-  var brx = W * 0.085, bry = Hh * 0.080;
-  if (state.mode === 'hover'){
-    bx0 = W * 0.22; by0 = Hh * 0.66;
-  }
+  var isHover = (mode === 'hover');
+  var bx0 = S0.x - geo.Lw * (isHover ? 0.18 : 0.28), by0 = S0.y + geo.Lw * (isHover ? 0.12 : 0.22);
+  var brx = geo.Lw * (isHover ? 0.15 : 0.16), bry = geo.Lw * 0.125;
   // tail
   ctx.fillStyle = '#123150'; ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 1.4;
   ctx.beginPath();
@@ -2262,11 +2275,11 @@ function buildPowerChart(){
     + '<circle cx="' + xmp + '" cy="' + ymp + '" r="5" fill="#34d399" stroke="#04121f" stroke-width="1.6"/>'
     + '<line x1="' + xmd + '" y1="' + ymd + '" x2="' + xmd + '" y2="' + Y1 + '" stroke="#f59e0b" stroke-width="1.4" stroke-dasharray="3 3"/>'
     + '<circle cx="' + xmd + '" cy="' + ymd + '" r="5" fill="#f59e0b" stroke="#04121f" stroke-width="1.6"/>'
-    + '<text x="' + (+xmp + 6) + '" y="' + (+ymp - 8) + '" font-size="11" font-weight="700" fill="#6ee7b7" font-family="Pretendard, sans-serif">최소 출력·최소 침하 V_mp ≈ ' + bestP.v.toFixed(1) + ' m/s (' + Math.round(bestP.p) + ' W → 침하 ' + sinkMin.toFixed(2) + ' m/s)</text>'
-    + '<text x="' + (+xmd + 6) + '" y="' + (+ymd + 18) + '" font-size="11" font-weight="700" fill="#fcd34d" font-family="Pretendard, sans-serif">최대 활공 V_md ≈ ' + bestGlide.v.toFixed(1) + ' m/s (L/D ' + LDglide.toFixed(1) + ' : 1)</text>'
+    + '<text x="' + (+xmp - 8) + '" y="' + (+ymp - 10) + '" text-anchor="end" font-size="11" font-weight="700" fill="#6ee7b7" font-family="Pretendard, sans-serif">최소 출력·최소 침하 V_mp ≈ ' + bestP.v.toFixed(1) + ' m/s (' + Math.round(bestP.p) + ' W → 침하 ' + sinkMin.toFixed(2) + ' m/s)</text>'
+    + '<text x="' + (+xmd + 8) + '" y="' + (+ymd + 26) + '" font-size="11" font-weight="700" fill="#fcd34d" font-family="Pretendard, sans-serif">최대 활공 V_md ≈ ' + bestGlide.v.toFixed(1) + ' m/s (L/D ' + LDglide.toFixed(1) + ' : 1)</text>'
     + '<text x="' + (X0 + 10) + '" y="' + (Y0 + 46) + '" font-size="11" font-weight="700" fill="#7dd3fc" font-family="Pretendard, sans-serif">유도 출력 ∝ 1/V (저속에서 급증)</text>'
-    + '<text x="' + (X1 - 10) + '" y="' + (Y0 + 20) + '" text-anchor="end" font-size="11" font-weight="700" fill="#fcd34d" font-family="Pretendard, sans-serif">형상·유해 출력 ∝ V³ (고속에서 급증)</text>'
-    + '<text x="' + (X1 - 10) + '" y="' + (Y0 + 36) + '" text-anchor="end" font-size="11" font-weight="700" fill="#9fe8ff" font-family="Pretendard, sans-serif">합계 출력 (U자형)</text>'
+    + '<text x="' + (X0 + 10) + '" y="' + (Y0 + 64) + '" font-size="11" font-weight="700" fill="#fcd34d" font-family="Pretendard, sans-serif">형상·유해 출력 ∝ V³ (고속에서 급증)</text>'
+    + '<text x="' + (X0 + 10) + '" y="' + (Y0 + 82) + '" font-size="11" font-weight="700" fill="#9fe8ff" font-family="Pretendard, sans-serif">합계 출력 = 유도 + 형상·유해 (U자형)</text>'
     + '<text x="' + ((X0 + X1) / 2) + '" y="' + (Y1 + 30) + '" text-anchor="middle" font-size="11.5" fill="#97abc8" font-family="Pretendard, sans-serif">비행 속도 V (m/s)</text>'
     + '<text x="16" y="' + ((Y0 + Y1) / 2) + '" text-anchor="middle" font-size="11.5" fill="#97abc8" font-family="Pretendard, sans-serif" transform="rotate(-90 16 ' + ((Y0 + Y1) / 2) + ')">필요 출력 (W)</text>';
   svg.innerHTML = out;
@@ -2463,17 +2476,17 @@ function drawSpan(R){
   for (var gx = 0; gx < w; gx += 26){ ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke(); }
 
   var b = R.b, S = R.S;
+  var c0 = 4 * S / (Math.PI * b);
   var worldW = Math.max(b, 2.4) * 1.10;
-  var worldH = 2.42;
-  var pxm = Math.min((w - 20) / worldW, (h - 14) / worldH);
+  var worldH = 2.10 + c0 / 2 + 0.08;
+  var pxm = Math.min((w - 20) / worldW, (h - 40) / worldH);
   var cx = w / 2;
   var groundY = h - 9;
-  var wingY = groundY - 2.08 * pxm;
-  var c0 = 4 * S / (Math.PI * b);
+  var wingY = groundY - 2.10 * pxm;
 
   // wing planform (elliptical) in top view
   var half = b / 2 * pxm;
-  var halfC = Math.max(c0 / 2 * pxm, 1.6);
+  var halfC = Math.max(c0 / 2 * pxm, 1.8);
   ctx.save();
   ctx.beginPath();
   for (var i = 0; i <= 60; i++){
@@ -2531,7 +2544,7 @@ function drawSpan(R){
   ctx.beginPath(); ctx.moveTo(8, groundY + 1); ctx.lineTo(w - 8, groundY + 1); ctx.stroke();
 
   // dimension line at top
-  var dimY = 26;
+  var dimY = 24;
   ctx.save();
   ctx.strokeStyle = 'rgba(125,211,252,.8)'; ctx.lineWidth = 1.4;
   ctx.beginPath(); ctx.moveTo(cx - half, dimY); ctx.lineTo(cx + half, dimY); ctx.stroke();
@@ -2788,8 +2801,8 @@ function paintCard(i){
   else {
     ex.classList.add('show');
     ex.classList.toggle('bad', a !== q.a);
-    var prefix = a === q.a ? '<b style="color:#6ee7b7">✔ 정답!</b> ' : '<b style="color:#fda4af">✘ 아쉽다 —</b> ';
-    ex.innerHTML = prefix + q.ex.replace('<b>정답', '<b>정답');
+    if (a === q.a) ex.innerHTML = '<b style="color:#6ee7b7">✔ 정답!</b> ' + q.ex.replace(/^<b>정답[^<]*<\/b>\s*/, '');
+    else ex.innerHTML = '<b style="color:#fda4af">✘ 아쉽다.</b> ' + q.ex;
   }
 }
 
