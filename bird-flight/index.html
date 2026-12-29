@@ -1,0 +1,2850 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B1220">
+<meta name="description" content="새가 나는 원리(베르누이·뉴턴·순환, 날갯짓, 비정상 공기역학)와 현실적인 인간 날개 비행 설계를 인터랙티브 시뮬레이터로 배우는 공기역학 사이트">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=20261230">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=20261230">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=20261230">
+<link rel="manifest" href="manifest.webmanifest?v=20261230">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>새 비행 원리 · 인간 날개</title>
+<script>window.__errs=[];window.addEventListener('error',function(e){try{window.__errs.push(String(e.message)+' @'+(e.lineno||'?'));}catch(_){}});</script>
+<style>
+:root{
+  --bg:#070d18; --bg2:#0b1424; --panel:#0f1b2e; --panel2:#0c1627;
+  --line:#1d2f49; --line2:#2a405f;
+  --ink:#e8f1ff; --muted:#97abc8; --dim:#6f84a3;
+  --cyan:#38bdf8; --cyan2:#7dd3fc; --teal:#2dd4bf;
+  --amber:#f59e0b; --amber2:#fcd34d;
+  --rose:#fb7185; --rose2:#f43f5e;
+  --emerald:#34d399; --emerald2:#10b981;
+  --violet:#a78bfa;
+  --radius:18px;
+  --shadow:0 1px 0 rgba(255,255,255,.03) inset, 0 12px 34px rgba(0,0,0,.38);
+  --mono:'JetBrains Mono','Pretendard',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+html{-webkit-text-size-adjust:100%; background:var(--bg)}
+body{
+  background:
+    radial-gradient(1100px 520px at 50% -160px, rgba(56,189,248,.18), transparent 62%),
+    radial-gradient(800px 420px at 100% 8%, rgba(167,139,250,.10), transparent 60%),
+    linear-gradient(180deg,#070d18 0%, #081120 42%, #070d18 100%);
+  background-attachment:fixed;
+  color:var(--ink);
+  font-family:'Pretendard','Apple SD Gothic Neo','Noto Sans KR',system-ui,-apple-system,sans-serif;
+  font-size:15px; line-height:1.62; -webkit-font-smoothing:antialiased;
+  word-break:keep-all; overflow-x:hidden;
+}
+body::before{
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+  background-image:
+    linear-gradient(rgba(125,211,252,.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(125,211,252,.045) 1px, transparent 1px);
+  background-size:34px 34px;
+  -webkit-mask-image:radial-gradient(ellipse 90% 70% at 50% 20%, #000 20%, transparent 78%);
+  mask-image:radial-gradient(ellipse 90% 70% at 50% 20%, #000 20%, transparent 78%);
+}
+button{font-family:inherit; color:inherit}
+button, input, summary{ -webkit-tap-highlight-color:transparent }
+sub,sup{font-size:.72em; line-height:0}
+sup{vertical-align:super} sub{vertical-align:sub}
+#app{position:relative; z-index:1; max-width:1000px; margin:0 auto; padding:12px 14px calc(44px + env(safe-area-inset-bottom));}
+
+/* ---------- header ---------- */
+header.top{padding:10px 2px 6px; display:flex; align-items:flex-start; gap:12px}
+.logo{flex:0 0 auto; width:46px; height:46px; border-radius:14px; border:1px solid rgba(56,189,248,.35);
+  background:linear-gradient(160deg, rgba(56,189,248,.20), rgba(15,27,46,.9) 65%); display:flex; align-items:center; justify-content:center;
+  box-shadow:0 6px 20px rgba(56,189,248,.18)}
+.logo svg{width:30px; height:30px; display:block}
+header.top h1{margin:0; font-size:21px; line-height:1.22; letter-spacing:-.02em; font-weight:800}
+header.top .sub{margin-top:3px; font-size:12px; color:var(--muted); letter-spacing:.01em}
+header.top .sub b{color:var(--cyan2); font-weight:700}
+
+/* ---------- tabs ---------- */
+nav.tabs{position:sticky; top:0; z-index:40; display:grid; grid-template-columns:repeat(5,1fr); gap:6px;
+  padding:8px 0 10px; margin-top:4px;
+  background:linear-gradient(180deg, rgba(7,13,24,.97) 72%, rgba(7,13,24,0));
+  -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);}
+nav.tabs button{
+  min-height:46px; padding:0 2px; border-radius:13px; border:1px solid var(--line);
+  background:rgba(15,27,46,.82); color:var(--muted); font-weight:700; font-size:12.5px; letter-spacing:-.02em;
+  cursor:pointer; transition:background .18s, color .18s, border-color .18s, transform .12s;
+  display:flex; align-items:center; justify-content:center; white-space:nowrap;
+}
+nav.tabs button:active{transform:scale(.97)}
+nav.tabs button[aria-selected="true"]{
+  background:linear-gradient(135deg,#38bdf8,#2dd4bf); color:#04121f; border-color:transparent;
+  box-shadow:0 6px 20px rgba(56,189,248,.35);
+}
+nav.tabs button:focus-visible{outline:2px solid var(--cyan2); outline-offset:2px}
+
+/* ---------- panels & text ---------- */
+main{display:block}
+section.tabpane{display:none; animation:fadein .22s ease}
+section.tabpane.active{display:block}
+@keyframes fadein{from{opacity:0; transform:translateY(4px)} to{opacity:1; transform:none}}
+.panel{
+  background:linear-gradient(180deg, rgba(17,31,53,.92), rgba(11,20,36,.94));
+  border:1px solid var(--line); border-radius:var(--radius); padding:15px 14px;
+  box-shadow:var(--shadow); margin-bottom:14px; position:relative; overflow:hidden;
+}
+.panel.hero{background:linear-gradient(150deg, rgba(56,189,248,.14), rgba(17,31,53,.9) 42%, rgba(11,20,36,.95)); border-color:rgba(56,189,248,.28)}
+.kicker{display:flex; align-items:center; gap:7px; font-size:11.5px; font-weight:800; color:var(--cyan2); letter-spacing:.02em; margin-bottom:5px}
+.kicker::before{content:""; width:14px; height:2px; border-radius:2px; background:linear-gradient(90deg,var(--cyan),var(--teal))}
+h2{margin:0 0 9px; font-size:19px; line-height:1.3; letter-spacing:-.02em; font-weight:800}
+h3{margin:0 0 6px; font-size:15.5px; line-height:1.35; letter-spacing:-.015em; font-weight:800; color:#eef6ff}
+h4{margin:0 0 4px; font-size:13.5px; font-weight:800; color:#e6f2ff}
+p{margin:0 0 9px; color:#c8d7ec; font-size:14.5px; line-height:1.68}
+p:last-child{margin-bottom:0}
+.lead{font-size:15.5px; color:#e0ecfc; line-height:1.66}
+.muted{color:var(--muted)} .cy{color:var(--cyan2)} .am{color:var(--amber2)} .rs{color:var(--rose)} .em{color:var(--emerald)}
+.mono{font-family:var(--mono); font-variant-numeric:tabular-nums}
+.small{font-size:12px; line-height:1.55}
+.tiny{font-size:11.5px; line-height:1.5; color:var(--dim)}
+strong{color:#f3f8ff; font-weight:700}
+em{font-style:normal; color:var(--cyan2); font-weight:600}
+
+/* ---------- layout helpers ---------- */
+.stack > * + *{margin-top:10px}
+.grid{display:grid; gap:10px}
+.g2{grid-template-columns:1fr}
+.g3{grid-template-columns:1fr}
+.hr{height:1px; background:linear-gradient(90deg, transparent, var(--line2), transparent); margin:14px 0; border:0}
+.rowbar{display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap}
+.chiprow{display:flex; flex-wrap:wrap; gap:6px}
+
+/* ---------- stats / badges ---------- */
+.stats{display:grid; grid-template-columns:repeat(2,1fr); gap:8px}
+.stat{background:rgba(8,16,30,.72); border:1px solid var(--line); border-radius:12px; padding:9px 11px; min-width:0}
+.stat .k{font-size:11.5px; color:var(--muted); line-height:1.35}
+.stat .v{font-family:var(--mono); font-variant-numeric:tabular-nums; font-size:19px; font-weight:800; color:#f2f9ff; line-height:1.25; margin-top:1px; word-break:keep-all}
+.stat .v small{font-size:11.5px; font-weight:600; color:var(--muted); margin-left:3px; font-family:'Pretendard',sans-serif}
+.stat .s{font-size:11px; color:var(--dim); margin-top:1px}
+.badge{display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:999px; font-size:12px; font-weight:800; white-space:nowrap; line-height:1.3}
+.badge.ok{background:rgba(16,185,129,.16); color:#5eead4; border:1px solid rgba(16,185,129,.42)}
+.badge.warn{background:rgba(245,158,11,.15); color:#fcd34d; border:1px solid rgba(245,158,11,.45)}
+.badge.bad{background:rgba(244,63,94,.16); color:#fda4af; border:1px solid rgba(244,63,94,.48)}
+.badge.info{background:rgba(56,189,248,.14); color:#bae6fd; border:1px solid rgba(56,189,248,.42)}
+.badge.neutral{background:rgba(148,163,184,.13); color:#cbd5e1; border:1px solid rgba(148,163,184,.3)}
+
+/* ---------- canvas ---------- */
+.simwrap{position:relative; border-radius:14px; overflow:hidden; border:1px solid var(--line2);
+  background:radial-gradient(120% 100% at 30% 20%, #0c1c33, #071120 70%);}
+canvas.sim{display:block; width:100%; aspect-ratio:16/10; height:auto; touch-action:pan-y}
+canvas.sim.short{aspect-ratio:auto; height:190px; width:100%}
+.legend{display:flex; flex-wrap:wrap; gap:5px 13px; font-size:11.5px; color:var(--muted); margin-top:8px; line-height:1.45}
+.legend i{display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:4px; vertical-align:-1px}
+.legend i.line{height:3px; width:16px; border-radius:2px; vertical-align:2px}
+.cap{margin-top:7px; font-size:11.5px; color:var(--dim); line-height:1.5}
+
+/* ---------- controls ---------- */
+.controls{display:grid; gap:2px; margin-top:12px}
+.ctrl{display:block; padding:2px 0}
+.ctrl .row{display:flex; justify-content:space-between; align-items:baseline; gap:8px; font-size:13px}
+.ctrl .row label{font-weight:700; color:#cfe0f5}
+.ctrl .val{font-family:var(--mono); font-variant-numeric:tabular-nums; font-weight:800; color:var(--cyan2); font-size:13.5px}
+.ctrl .hint{font-size:11px; color:var(--dim); margin-top:-2px}
+input[type=range]{-webkit-appearance:none; appearance:none; width:100%; height:44px; background:transparent; margin:0; display:block; cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px; border-radius:99px; background:linear-gradient(90deg, rgba(56,189,248,.85), rgba(45,212,191,.55)); box-shadow:0 0 0 1px rgba(56,189,248,.2)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:26px; height:26px; border-radius:50%; background:#eaf7ff; border:3px solid #38bdf8; margin-top:-10px; box-shadow:0 2px 12px rgba(56,189,248,.55)}
+input[type=range]::-moz-range-track{height:6px; border-radius:99px; background:linear-gradient(90deg, rgba(56,189,248,.85), rgba(45,212,191,.55))}
+input[type=range]::-moz-range-thumb{width:20px; height:20px; border-radius:50%; background:#eaf7ff; border:3px solid #38bdf8}
+input[type=range]:focus-visible{outline:2px solid var(--cyan2); outline-offset:0; border-radius:10px}
+.toggles{display:flex; flex-wrap:wrap; gap:7px; margin-top:6px}
+.chipbtn{min-height:44px; padding:0 12px; border-radius:12px; border:1px solid var(--line2); background:rgba(10,20,36,.8);
+  color:var(--muted); font-weight:700; font-size:13px; display:inline-flex; align-items:center; gap:7px; cursor:pointer;
+  transition:background .15s, color .15s, border-color .15s}
+.chipbtn .dot{width:8px; height:8px; border-radius:50%; background:#3b4f6c; box-shadow:0 0 0 2px rgba(59,79,108,.3)}
+.chipbtn[aria-pressed="true"]{background:rgba(56,189,248,.16); color:#d9f1ff; border-color:rgba(56,189,248,.62)}
+.chipbtn[aria-pressed="true"] .dot{background:var(--cyan); box-shadow:0 0 10px rgba(56,189,248,.9)}
+.chipbtn:active{transform:scale(.97)}
+.btn{min-height:46px; padding:0 16px; border-radius:12px; border:none; cursor:pointer; font-weight:800; font-size:14px;
+  background:linear-gradient(135deg,#38bdf8,#2dd4bf); color:#04121f; box-shadow:0 6px 18px rgba(56,189,248,.25);
+  display:inline-flex; align-items:center; justify-content:center; gap:7px; transition:transform .12s, filter .15s}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:rgba(10,20,36,.7); color:#dbeafe; border:1px solid var(--line2); box-shadow:none}
+.btn:focus-visible,.chipbtn:focus-visible,.opt:focus-visible,.segbtn:focus-visible{outline:2px solid var(--cyan2); outline-offset:2px}
+.seg{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:6px}
+.segbtn{min-height:56px; padding:6px 8px; border-radius:13px; border:1px solid var(--line2); background:rgba(10,20,36,.75);
+  color:var(--muted); cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; line-height:1.3}
+.segbtn b{font-size:13px; font-weight:800; color:#dbeafe}
+.segbtn span{font-size:10.5px; color:var(--dim)}
+.segbtn[aria-pressed="true"]{border-color:rgba(56,189,248,.7); background:linear-gradient(180deg, rgba(56,189,248,.2), rgba(56,189,248,.07)); box-shadow:0 4px 16px rgba(56,189,248,.16)}
+.segbtn[aria-pressed="true"] b{color:#e8f7ff}
+.segbtn[aria-pressed="true"] span{color:var(--cyan2)}
+
+/* ---------- callouts ---------- */
+.note{border-left:3px solid var(--cyan); background:rgba(56,189,248,.08); padding:10px 12px; border-radius:0 12px 12px 0; font-size:13.5px; line-height:1.62; color:#d5e8fb}
+.note.amber{border-left-color:var(--amber); background:rgba(245,158,11,.09); color:#fdeac2}
+.note.rose{border-left-color:var(--rose2); background:rgba(244,63,94,.09); color:#fdd5db}
+.note.emerald{border-left-color:var(--emerald2); background:rgba(16,185,129,.09); color:#ccf5e6}
+.note b{color:#fff}
+.note .tag{display:inline-block; font-weight:800; font-size:11.5px; margin-right:5px; letter-spacing:.02em}
+.note.rose .tag{color:var(--rose)}
+.note.emerald .tag{color:var(--emerald)}
+.note.amber .tag{color:var(--amber2)}
+.note.cyan .tag{color:var(--cyan2)}
+
+/* ---------- cards ---------- */
+.card{background:rgba(8,16,30,.72); border:1px solid var(--line); border-radius:14px; padding:12px; min-width:0}
+.card.cy{border-color:rgba(56,189,248,.3)}
+.card.am{border-color:rgba(245,158,11,.32)}
+.card.rs{border-color:rgba(244,63,94,.34)}
+.card.em{border-color:rgba(16,185,129,.32)}
+.card .tagline{font-size:11px; font-weight:800; letter-spacing:.02em; margin-bottom:4px; color:var(--cyan2)}
+.card.am .tagline{color:var(--amber2)} .card.rs .tagline{color:var(--rose)} .card.em .tagline{color:var(--emerald)}
+.card p{font-size:13.5px; line-height:1.62}
+.formula{display:block; font-family:var(--mono); font-variant-numeric:tabular-nums; font-size:16px; font-weight:700; color:#eaf6ff;
+  background:rgba(56,189,248,.08); border:1px solid rgba(56,189,248,.22); padding:8px 11px; border-radius:11px; margin:6px 0; line-height:1.5; letter-spacing:-.01em}
+.formula.sm{font-size:14px}
+.formula .op{color:var(--cyan2)}
+.frac{display:inline-flex; flex-direction:column; vertical-align:middle; text-align:center; line-height:1.15; margin:0 2px; font-size:.92em}
+.frac > span:first-child{border-bottom:1.5px solid #9fc2e8; padding:0 3px 1px}
+.frac > span:last-child{padding:1px 3px 0}
+.var{font-size:12px; color:var(--muted); line-height:1.55; margin-top:5px}
+.var b{color:#dfeeff; font-weight:700}
+
+/* ---------- tables ---------- */
+.tblwrap{overflow-x:auto; -webkit-overflow-scrolling:touch; margin-top:4px; border:1px solid var(--line); border-radius:12px; min-width:0}
+table.tbl{width:100%; border-collapse:collapse; font-size:12.5px; min-width:340px}
+table.tbl th, table.tbl td{padding:8px 7px; text-align:left; border-bottom:1px solid var(--line); vertical-align:top}
+table.tbl tr:last-child td{border-bottom:none}
+table.tbl th{color:var(--muted); font-weight:700; font-size:11.5px; background:rgba(56,189,248,.06); white-space:nowrap}
+table.tbl td{color:#cfe0f5}
+table.tbl td.num{font-family:var(--mono); font-variant-numeric:tabular-nums; white-space:nowrap}
+table.tbl tr.hl td{background:rgba(56,189,248,.07)}
+
+/* ---------- species bars ---------- */
+.bars{display:grid; gap:6px; margin-top:6px}
+.bar{display:grid; grid-template-columns:84px 1fr 62px; align-items:center; gap:8px; font-size:12px}
+.bar .nm{color:#d5e3f7; font-weight:600; white-space:nowrap}
+.bar .tr{height:12px; border-radius:99px; background:rgba(148,163,184,.12); overflow:hidden; position:relative}
+.bar .fl{height:100%; border-radius:99px; background:linear-gradient(90deg, rgba(56,189,248,.9), rgba(45,212,191,.75))}
+.bar .fl.am{background:linear-gradient(90deg, rgba(245,158,11,.9), rgba(252,211,77,.7))}
+.bar .fl.em{background:linear-gradient(90deg, rgba(16,185,129,.9), rgba(52,211,153,.7))}
+.bar .vl{font-family:var(--mono); font-variant-numeric:tabular-nums; text-align:right; color:#eaf5ff; font-weight:700; font-size:12px}
+.metric-title{font-size:12.5px; font-weight:800; color:#dbeafe; margin:10px 0 2px}
+.metric-title span{font-weight:500; color:var(--dim); font-size:11px; margin-left:4px}
+
+/* ---------- species cards ---------- */
+.sp{display:grid; grid-template-columns:58px 1fr; gap:10px; align-items:center}
+.sp svg{width:58px; height:44px; display:block}
+.sp .info b{display:block; font-size:13.5px; color:#eff7ff}
+.sp .info span{display:block; font-size:11.5px; color:var(--muted); line-height:1.45; margin-top:1px}
+.sp .info span.mono{color:#cfe6ff}
+
+/* ---------- Re scale ---------- */
+.re-row{display:grid; grid-template-columns:98px 1fr 58px; gap:8px; align-items:center; font-size:12px; margin-bottom:5px}
+.re-row .nm{color:#d5e3f7; font-weight:600; line-height:1.25}
+.re-row .nm small{display:block; font-size:10px; color:var(--dim); font-weight:500}
+.re-row .track{position:relative; height:16px; border-radius:99px; background:linear-gradient(90deg, rgba(148,163,184,.1), rgba(56,189,248,.12)); border:1px solid rgba(148,163,184,.12)}
+.re-row .track::before{content:""; position:absolute; inset:0; background-image:linear-gradient(90deg, rgba(125,211,252,.25) 1px, transparent 1px); background-size:12.5% 100%; opacity:.7}
+.re-row .fill{position:absolute; left:0; top:0; bottom:0; border-radius:99px; background:linear-gradient(90deg, rgba(56,189,248,.22), rgba(56,189,248,.6))}
+.re-row .dot{position:absolute; top:50%; width:12px; height:12px; margin:-6px 0 0 -6px; border-radius:50%; background:#e0f6ff; border:2px solid #38bdf8; box-shadow:0 0 10px rgba(56,189,248,.8)}
+.re-row .val{font-family:var(--mono); text-align:right; font-weight:700; color:#eaf5ff; font-size:11.5px}
+.re-axis{display:grid; grid-template-columns:98px 1fr 58px; gap:8px; font-size:10px; color:var(--dim); margin-top:2px}
+.re-axis .ticks{display:flex; justify-content:space-between; font-family:var(--mono)}
+
+/* ---------- phase chips ---------- */
+.phasechips{display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:8px}
+.phasechips div{border:1px solid var(--line); border-radius:11px; padding:7px 3px; text-align:center; font-size:11px; line-height:1.3; color:var(--muted); background:rgba(10,20,36,.7); transition:all .2s}
+.phasechips div b{display:block; font-size:11.5px; color:#cfe0f5; font-weight:800}
+.phasechips div.on{border-color:rgba(56,189,248,.75); background:rgba(56,189,248,.18); color:#e0f2fe; box-shadow:0 0 0 1px rgba(56,189,248,.25), 0 4px 14px rgba(56,189,248,.18)}
+.phasechips div.on b{color:#fff}
+.phasebox{margin-top:10px; border:1px solid var(--line); border-radius:13px; padding:11px 12px; background:rgba(8,16,30,.72); min-height:96px}
+.phasebox .ph-title{font-size:13.5px; font-weight:800; color:var(--cyan2); margin-bottom:3px}
+.phasebox p{font-size:13px; line-height:1.62; margin:0}
+
+/* ---------- flap controls ---------- */
+.flapbar{display:flex; align-items:center; gap:8px; margin-top:10px; flex-wrap:wrap}
+.flapbar .btn{flex:0 0 auto; min-width:96px}
+.flapbar .grow{flex:1 1 180px; min-width:140px}
+
+/* ---------- verdict ---------- */
+.verdict{border-radius:14px; padding:12px 13px; margin-top:10px; border:1px solid var(--line2); background:rgba(8,16,30,.75)}
+.verdict .vt{font-size:16.5px; font-weight:800; line-height:1.35; letter-spacing:-.01em; display:flex; gap:8px; align-items:flex-start}
+.verdict .vd{font-size:13px; color:#cbd9ec; margin-top:4px; line-height:1.6}
+.verdict.ok{border-color:rgba(16,185,129,.5); background:linear-gradient(180deg, rgba(16,185,129,.15), rgba(8,16,30,.8))}
+.verdict.ok .vt{color:#6ee7b7}
+.verdict.warn{border-color:rgba(245,158,11,.5); background:linear-gradient(180deg, rgba(245,158,11,.13), rgba(8,16,30,.8))}
+.verdict.warn .vt{color:#fcd34d}
+.verdict.bad{border-color:rgba(244,63,94,.52); background:linear-gradient(180deg, rgba(244,63,94,.14), rgba(8,16,30,.8))}
+.verdict.bad .vt{color:#fda4af}
+.powerbars{display:grid; gap:7px; margin-top:9px}
+.pb{display:grid; grid-template-columns:88px 1fr 78px; gap:8px; align-items:center; font-size:11.5px}
+.pb .lbl{color:var(--muted); font-weight:600}
+.pb .tr{height:14px; border-radius:99px; background:rgba(148,163,184,.12); overflow:hidden}
+.pb .fl{height:100%; border-radius:99px; background:linear-gradient(90deg,#fb7185,#f43f5e)}
+.pb .fl.av{background:linear-gradient(90deg,#34d399,#10b981)}
+.pb .fl.am{background:linear-gradient(90deg,#f59e0b,#fcd34d)}
+.pb .num{font-family:var(--mono); text-align:right; font-weight:700; color:#eaf5ff; font-size:11.5px}
+
+/* ---------- quiz ---------- */
+.quizhead{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:10px}
+.dots{display:flex; gap:5px}
+.dots i{width:11px; height:11px; border-radius:50%; background:rgba(148,163,184,.22); display:block}
+.dots i.ok{background:var(--emerald2)}
+.dots i.no{background:var(--rose2)}
+.dots i.cur{box-shadow:0 0 0 2px rgba(56,189,248,.7)}
+.qcard{border:1px solid var(--line); border-radius:15px; padding:13px; background:rgba(8,16,30,.72); margin-bottom:10px}
+.qcard .qh{display:flex; gap:8px; align-items:baseline; margin-bottom:9px}
+.qcard .qn{font-family:var(--mono); font-weight:800; color:var(--cyan2); font-size:12.5px; white-space:nowrap}
+.qcard .qt{font-size:14.5px; font-weight:700; color:#eef6ff; line-height:1.5}
+.qcard .tag{font-size:10.5px; font-weight:800; padding:2px 7px; border-radius:99px; background:rgba(167,139,250,.16); color:#c4b5fd; border:1px solid rgba(167,139,250,.35); margin-left:6px; white-space:nowrap}
+.opts{display:grid; gap:7px}
+.opt{min-height:46px; padding:9px 12px; border-radius:12px; border:1px solid var(--line2); background:rgba(10,20,36,.7); color:#d7e5f8; font-size:13.5px; line-height:1.5; text-align:left; cursor:pointer; display:flex; gap:9px; align-items:flex-start; transition:background .15s, border-color .15s}
+.opt .ol{font-family:var(--mono); font-weight:800; color:var(--cyan2); flex:0 0 auto; font-size:12.5px; margin-top:1px}
+.opt:hover{border-color:rgba(56,189,248,.5)}
+.opt[disabled]{cursor:default}
+.opt.correct{border-color:rgba(16,185,129,.75); background:rgba(16,185,129,.16); color:#d1fae5}
+.opt.correct .ol{color:#6ee7b7}
+.opt.wrong{border-color:rgba(244,63,94,.75); background:rgba(244,63,94,.14); color:#ffe4e6}
+.opt.wrong .ol{color:#fda4af}
+.opt.dim{opacity:.55}
+.explain{margin-top:9px; padding:10px 11px; border-radius:11px; font-size:13px; line-height:1.62; background:rgba(56,189,248,.08); border:1px solid rgba(56,189,248,.22); color:#d8e9fb; display:none}
+.explain.show{display:block}
+.explain b{color:#fff}
+.explain.bad{background:rgba(244,63,94,.09); border-color:rgba(244,63,94,.3); color:#ffe0e4}
+.scorebox{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-top:6px; padding-top:10px; border-top:1px solid var(--line)}
+.scorebig{font-family:var(--mono); font-size:22px; font-weight:800; color:#f2f9ff}
+.scorebig small{font-size:12px; color:var(--muted); font-weight:600; font-family:'Pretendard',sans-serif}
+
+/* ---------- details ---------- */
+details{margin-top:10px; border:1px solid var(--line); border-radius:12px; background:rgba(8,16,30,.6); overflow:hidden}
+details summary{cursor:pointer; padding:11px 12px; font-size:13px; font-weight:700; color:#cfe0f5; list-style:none; display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:44px}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:"+"; font-family:var(--mono); color:var(--cyan2); font-size:16px; font-weight:700}
+details[open] summary::after{content:"−"}
+details .dbody{padding:0 12px 12px; font-size:12.5px; line-height:1.65; color:#bfd0e6}
+details .dbody p{font-size:12.5px; line-height:1.65}
+details .dbody ul{margin:4px 0 8px; padding-left:18px}
+details .dbody li{margin-bottom:3px}
+
+/* ---------- steps / numbered list ---------- */
+.numlist{list-style:none; margin:0; padding:0; display:grid; gap:8px}
+.numlist li{display:grid; grid-template-columns:26px 1fr; gap:9px; align-items:start; font-size:13.5px; color:#cbd9ec; line-height:1.62}
+.numlist li .n{width:24px; height:24px; border-radius:8px; background:rgba(56,189,248,.16); border:1px solid rgba(56,189,248,.4); color:#bae6fd; font-family:var(--mono); font-weight:800; font-size:12px; display:flex; align-items:center; justify-content:center; margin-top:1px}
+.numlist li b{color:#f0f7ff}
+
+/* ---------- svg figures ---------- */
+.fig{display:block; width:100%; height:auto; border-radius:13px; border:1px solid var(--line); background:rgba(7,14,26,.75); margin:8px 0 4px}
+.figcap{font-size:11px; color:var(--dim); line-height:1.5; margin-bottom:4px}
+
+/* ---------- misc ---------- */
+.tagrow{display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 2px}
+.tag{font-size:11px; font-weight:700; padding:3px 8px; border-radius:99px; background:rgba(56,189,248,.1); border:1px solid rgba(56,189,248,.25); color:#bae6fd; white-space:nowrap}
+.tag.am{background:rgba(245,158,11,.1); border-color:rgba(245,158,11,.3); color:#fcd34d}
+.tag.em{background:rgba(16,185,129,.1); border-color:rgba(16,185,129,.3); color:#6ee7b7}
+.tag.vl{background:rgba(167,139,250,.12); border-color:rgba(167,139,250,.32); color:#c4b5fd}
+footer{padding:18px 4px 0; font-size:11.5px; color:var(--dim); line-height:1.6; text-align:center}
+.sources{text-align:left; margin-top:8px; font-size:11px; color:var(--dim); line-height:1.6}
+
+@media (min-width:680px){
+  .stats{grid-template-columns:repeat(4,1fr)}
+  .g2{grid-template-columns:1fr 1fr}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .panel{padding:19px 20px}
+  .split{display:grid; grid-template-columns:1.15fr .85fr; gap:16px; align-items:start}
+  .split > *{min-width:0}
+  canvas.sim.short{height:240px}
+}
+@media (min-width:820px){
+  #app{max-width:1020px; padding:18px 24px 70px}
+  header.top h1{font-size:26px}
+  header.top .sub{font-size:13px}
+  nav.tabs{grid-template-columns:repeat(5,1fr); gap:8px}
+  nav.tabs button{font-size:14px; min-height:48px}
+  h2{font-size:22px}
+  p{font-size:15px}
+  .seg{grid-template-columns:repeat(4,1fr)}
+  .controls.cols{grid-template-columns:1fr 1fr; column-gap:20px}
+  .phasechips div{padding:9px 4px; font-size:12px}
+  .phasechips div b{font-size:12.5px}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none !important; transition:none !important}
+}
+</style>
+</head>
+<body>
+<div id="app">
+<header class="top">
+  <div class="logo" aria-hidden="true">
+    <svg viewBox="0 0 32 32" fill="none">
+      <defs><linearGradient id="lgw" x1="2" y1="24" x2="30" y2="6" gradientUnits="userSpaceOnUse"><stop stop-color="#2dd4bf"/><stop offset="1" stop-color="#7dd3fc"/></linearGradient></defs>
+      <path d="M2 24C8 12 18 5 30 4c-5 3.6-9 8.2-11.5 13.6C15.4 13 10.6 12 6.5 13.6 5.2 16.5 4 20.3 2 24Z" fill="url(#lgw)" opacity=".95"/>
+      <path d="M30 4C22.5 9 16 16 11 27" stroke="#04121f" stroke-width="1.4" stroke-linecap="round" opacity=".55"/>
+      <circle cx="24.5" cy="23.5" r="1.6" fill="#f59e0b"/>
+    </svg>
+  </div>
+  <div>
+    <h1>새 비행 원리 · 인간 날개</h1>
+    <div class="sub">공기역학 실험실 · <b>풍동</b> · <b>날갯짓</b> · <b>심화</b> · <b>인간 날개 설계</b> · <b>공식·퀴즈</b></div>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="주제 탭">
+  <button role="tab" id="tabbtn-basics" aria-controls="tab-basics" aria-selected="true" data-tab="basics">원리·풍동</button>
+  <button role="tab" id="tabbtn-flap" aria-controls="tab-flap" aria-selected="false" data-tab="flap">날갯짓</button>
+  <button role="tab" id="tabbtn-deep" aria-controls="tab-deep" aria-selected="false" data-tab="deep">심화</button>
+  <button role="tab" id="tabbtn-human" aria-controls="tab-human" aria-selected="false" data-tab="human">인간 날개</button>
+  <button role="tab" id="tabbtn-quiz" aria-controls="tab-quiz" aria-selected="false" data-tab="quiz">공식·퀴즈</button>
+</nav>
+
+<main>
+
+<!-- ============================================================ TAB 1 : BASICS -->
+<section class="tabpane active" id="tab-basics" role="tabpanel" aria-labelledby="tabbtn-basics">
+
+  <div class="panel hero">
+    <div class="kicker">1 · 기본 원리</div>
+    <h2>새는 왜 가만히 있어도 하늘에 뜰 수 있을까?</h2>
+    <p class="lead">날개는 공기를 <strong>아래로·뒤로</strong> 밀어 내고, 그 반작용으로 <strong>위로(양력)</strong> 와 <strong>앞으로(추력)</strong> 를 받는다. 아래 풍동에서 받음각·유속·캠버를 바꾸면 유선과 압력 분포, 양력·항력이 <em>실시간</em>으로 달라진다.</p>
+    <div class="tagrow">
+      <span class="tag">양력 L = ½ρV²S·C<sub>L</sub></span>
+      <span class="tag am">항력 D = ½ρV²S·C<sub>D</sub></span>
+      <span class="tag em">L/D = 활공비</span>
+    </div>
+    <div class="var" style="margin-top:8px">
+      <b>ρ</b> 공기 밀도(해수면 1.225 kg/m³) · <b>V</b> 날개에 대한 상대 속도 · <b>S</b> 날개 면적 · <b>C<sub>L</sub>, C<sub>D</sub></b> 날개 모양과 받음각이 정하는 무차원 계수
+    </div>
+  </div>
+
+  <!-- WIND TUNNEL -->
+  <div class="panel" id="tunnelPanel">
+    <div class="rowbar" style="margin-bottom:6px">
+      <div>
+        <div class="kicker">인터랙티브 풍동 시뮬레이터</div>
+        <h2 style="margin-bottom:0">날개 단면 주위의 유선·압력·힘</h2>
+      </div>
+      <span class="badge info" id="tunnelBadge">정상 비행</span>
+    </div>
+
+    <div class="simwrap">
+      <canvas class="sim" id="tunnelCanvas" aria-label="날개 단면 주위의 유선, 압력 분포 색상, 양력·항력·중력·추력 벡터를 그리는 풍동 시뮬레이터"></canvas>
+    </div>
+    <div class="legend">
+      <span><i style="background:#38bdf8"></i>낮은 압력(윗면)</span>
+      <span><i style="background:#f59e0b"></i>높은 압력(아랫면·앞전)</span>
+      <span><i style="background:#fb7185"></i>실속 후류(박리)</span>
+      <span><i class="line" style="background:linear-gradient(90deg,#7dd3fc,#38bdf8)"></i>유선</span>
+      <span><i class="line" style="background:#34d399"></i>양력 L</span>
+      <span><i class="line" style="background:#fb7185"></i>항력 D</span>
+      <span><i class="line" style="background:#f59e0b"></i>추력 T</span>
+      <span><i class="line" style="background:#a78bfa"></i>중력 W</span>
+    </div>
+
+    <div class="stats" id="tunnelStats" style="margin-top:10px">
+      <div class="stat"><div class="k">양력 L</div><div class="v" id="tL">27.0<small>N</small></div><div class="s" id="tLsub">C_L 0.68</div></div>
+      <div class="stat"><div class="k">항력 D</div><div class="v" id="tD">2.0<small>N</small></div><div class="s" id="tDsub">C_D 0.050</div></div>
+      <div class="stat"><div class="k">양항비 L/D</div><div class="v" id="tLD">13.6</div><div class="s" id="tLDsub">클수록 활공에 유리</div></div>
+      <div class="stat"><div class="k">임계 받음각 α<sub>s</sub></div><div class="v" id="tAs">14.0<small>°</small></div><div class="s" id="tAssub">이 각도를 넘으면 실속</div></div>
+    </div>
+
+    <div class="controls">
+      <div class="ctrl">
+        <div class="row"><label for="tAlpha">받음각 α (Angle of Attack)</label><span class="val" id="tAlphaVal">+6.0°</span></div>
+        <input type="range" id="tAlpha" min="-5" max="22" step="0.5" value="6">
+        <div class="hint">앞전이 상대 바람과 이루는 각. 키우면 양력이 늘지만 14~17° 부근에서 실속한다.</div>
+      </div>
+      <div class="ctrl">
+        <div class="row"><label for="tSpeed">유속 V (Wind speed)</label><span class="val" id="tSpeedVal">12.0 m/s</span></div>
+        <input type="range" id="tSpeed" min="2" max="25" step="0.5" value="12">
+        <div class="hint">양력·항력 모두 V²에 비례 → 속도를 2배로 하면 4배가 된다.</div>
+      </div>
+      <div class="ctrl">
+        <div class="row"><label for="tCamber">캠버 (날개의 굽음, Camber)</label><span class="val" id="tCamberVal">2.0%</span></div>
+        <input type="range" id="tCamber" min="0" max="8" step="0.5" value="2">
+        <div class="hint">받음각 0°에서도 양력이 생기게 하는 곡률. 크면 저속에서 유리하지만 항력·실속각이 커진다.</div>
+      </div>
+    </div>
+    <div class="toggles" role="group" aria-label="표시 토글">
+      <button class="chipbtn" id="togStream" aria-pressed="true" type="button"><span class="dot"></span>유선</button>
+      <button class="chipbtn" id="togPressure" aria-pressed="true" type="button"><span class="dot"></span>압력 분포 색상</button>
+      <button class="chipbtn" id="togForces" aria-pressed="true" type="button"><span class="dot"></span>4힘 벡터 (양력·항력·추력·중력)</button>
+    </div>
+    <div class="cap">모델: 날개 단면 코드 c = 0.30 m, 스팬 b = 1.50 m (S = 0.45 m², AR = 5.0), ρ = 1.225 kg/m³. 양력계수는 얇은 날개 이론(α<sub>s</sub>까지 C<sub>L</sub> = C<sub>L0</sub> + 0.105·α), 실속 뒤에는 지수적으로 감소하고 박리 항력이 붙는다. 유선은 원통 주위 포텐셜 유동(순환 Γ = ½VcC<sub>L</sub>)을 타원 매핑한 근사다.</div>
+  </div>
+
+  <!-- THREE LANGUAGES -->
+  <div class="panel">
+    <div class="kicker">양력의 정체</div>
+    <h2>하나의 현상, 세 가지 언어 — 베르누이 · 뉴턴 · 순환</h2>
+    <p>양력을 설명하는 세 관점은 서로 반대되는 주장이 아니다. <strong>같은 공기 운동</strong>을 각각 <em>압력</em>, <em>운동량</em>, <em>순환</em>이라는 다른 언어로 적은 것이다.</p>
+
+    <svg class="fig" viewBox="0 0 640 232" role="img" aria-label="날개 주위 유선과 압력, 하강류, 순환을 한 그림에 나타낸 도식">
+      <defs>
+        <marker id="mCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#38bdf8"/></marker>
+        <marker id="mAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f59e0b"/></marker>
+        <marker id="mRose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fb7185"/></marker>
+        <marker id="mWhite" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dbeafe"/></marker>
+        <linearGradient id="wingFill" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#22476e"/><stop offset="1" stop-color="#0e2138"/></linearGradient>
+        <linearGradient id="suction" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#38bdf8" stop-opacity=".55"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></linearGradient>
+      </defs>
+      <!-- streamlines -->
+      <g fill="none" stroke="#38bdf8" stroke-width="1.6" opacity=".8">
+        <path d="M8 52 C90 52 150 58 212 68 C280 78 340 78 410 96 C480 114 556 132 632 140"/>
+        <path d="M8 78 C90 78 150 80 214 85 C286 90 350 92 420 108 C492 124 560 144 632 154"/>
+        <path d="M8 174 C100 174 190 160 268 148 C340 138 420 140 500 160 C550 172 590 180 632 184"/>
+        <path d="M8 198 C100 198 196 182 280 170 C360 160 430 162 510 180 C556 190 596 196 632 200"/>
+      </g>
+      <!-- suction glow -->
+      <path d="M168 108 C210 78 318 70 398 104 C330 92 230 94 168 108Z" fill="url(#suction)"/>
+      <!-- airfoil -->
+      <g transform="rotate(-7 285 118)">
+        <path d="M166 118 C212 98 318 94 402 118 C322 130 230 132 166 118Z" fill="url(#wingFill)" stroke="#7dd3fc" stroke-width="2"/>
+        <line x1="166" y1="118" x2="402" y2="118" stroke="#7dd3fc" stroke-width="1" stroke-dasharray="4 5" opacity=".45"/>
+      </g>
+      <!-- pressure arrows: top up (outward) -->
+      <g stroke="#38bdf8" stroke-width="2.2" marker-end="url(#mCyan)">
+        <line x1="218" y1="106" x2="220" y2="76"/>
+        <line x1="256" y1="100" x2="258" y2="62"/>
+        <line x1="296" y1="99" x2="298" y2="58"/>
+        <line x1="336" y1="102" x2="338" y2="66"/>
+        <line x1="372" y1="108" x2="374" y2="80"/>
+      </g>
+      <!-- pressure arrows: bottom pushing up (into wing) -->
+      <g stroke="#f59e0b" stroke-width="2.2" marker-end="url(#mAmber)">
+        <line x1="220" y1="152" x2="222" y2="132"/>
+        <line x1="262" y1="156" x2="264" y2="138"/>
+        <line x1="304" y1="156" x2="306" y2="138"/>
+        <line x1="346" y1="152" x2="348" y2="132"/>
+      </g>
+      <!-- downwash -->
+      <g stroke="#fb7185" stroke-width="2.4" marker-end="url(#mRose)" fill="none">
+        <path d="M430 122 C470 126 504 140 530 170"/>
+        <path d="M448 146 C486 152 512 168 532 196"/>
+        <path d="M470 92 C512 100 552 118 592 152"/>
+      </g>
+      <!-- circulation arrows -->
+      <g stroke="#dbeafe" stroke-width="1.8" fill="none" marker-end="url(#mWhite)" opacity=".9">
+        <path d="M206 84 C246 66 318 60 372 82"/>
+        <path d="M376 148 C334 166 262 168 208 150"/>
+      </g>
+      <!-- labels -->
+      <g font-family="Pretendard, system-ui, sans-serif" font-size="12.5" font-weight="700">
+        <text x="14" y="28" fill="#7dd3fc">① 베르누이: 윗면은 빠르게 → 압력↓, 아랫면은 느리게 → 압력↑</text>
+        <text x="404" y="186" fill="#fda4af">② 뉴턴: 공기를 아래로 꺾는 하강류 ↓</text>
+        <text x="250" y="214" fill="#dbeafe">③ 순환 Γ (시계 방향) → L′ = ρVΓ</text>
+      </g>
+      <g font-family="Pretendard, system-ui, sans-serif" font-size="11" fill="#93a9c7">
+        <text x="20" y="120">상대 바람 V →</text>
+        <text x="560" y="40" fill="#fda4af" font-weight="700">뒤로·아래로</text>
+        <text x="560" y="56" fill="#fda4af" font-weight="700">내보낸 공기</text>
+      </g>
+    </svg>
+    <div class="figcap">그림 1. 위쪽의 낮은 압력(파랑 화살표가 바깥으로), 아래쪽의 높은 압력(주황 화살표), 뒤쪽으로 꺾이는 하강류(분홍), 날개를 도는 순환(흰 곡선 화살표)은 모두 같은 유동의 서로 다른 표현이다.</div>
+
+    <div class="grid g3" style="margin-top:10px">
+      <div class="card cy">
+        <div class="tagline">① 압력의 언어 · 베르누이</div>
+        <h3>빠른 곳은 압력이 낮다</h3>
+        <p>같은 유선을 따라 흐르는 공기에 대해 <span class="mono">p + ½ρv² = 일정</span>. 날개 윗면은 유선이 바깥으로 <strong>굽어 있고</strong>, 공기가 그 굽은 길을 따라 더 빠르게 흐른다 → 윗면 압력이 낮아지고 아랫면과의 압력차가 위로 작용한다.</p>
+        <p class="small muted">핵심은 “굽은 유선”이다. 휘어진 유선을 따라가려면 윗면 쪽으로 구심력(압력 구배)이 필요하고, 그래서 윗면 압력이 더 낮아진다.</p>
+      </div>
+      <div class="card am">
+        <div class="tagline">② 운동량의 언어 · 뉴턴 제3법칙</div>
+        <h3>공기를 아래로 밀면 나는 위로 뜬다</h3>
+        <p>날개는 지나가는 공기를 <strong>아래·뒤로</strong> 꺾어 내보낸다(하강류, downwash). 공기는 그만큼 아래로 가속되고, 그 반작용으로 날개가 위로 밀린다.</p>
+        <span class="formula sm">L = ṁ · w<sub>하강</sub></span>
+        <p class="small muted">1초에 1 kg의 공기를 2 m/s로 아래로 밀면 2 N의 양력. 비행기가 뜨는 무게만큼 공기를 매초 아래로 “던져” 주는 셈이다.</p>
+      </div>
+      <div class="card em">
+        <div class="tagline">③ 순환의 언어 · 쿠타-주코프스키</div>
+        <h3>날개를 돌면 양력이 나온다</h3>
+        <p>날개 주위에 시계 방향의 <strong>순환(circulation) Γ</strong>가 형성되면 윗면 공기는 빨라지고 아랫면은 느려진다. 그 결과가 압력차 → 양력이다.</p>
+        <span class="formula sm">L′ = ρ V Γ &nbsp;(단위 스팬당)</span>
+        <p class="small muted">뒤전(꼬리)에서 공기가 매끄럽게 빠져나가도록 순환의 세기가 정해진다(쿠타 조건). 이론·시뮬레이션에서 양력을 계산하는 표준 언어다.</p>
+      </div>
+    </div>
+
+    <div class="note cyan" style="margin-top:10px">
+      <span class="tag">정리</span> 세 관점은 서로 다른 물리가 아니다. <b>압력 분포를 날개 전체에 적분하면</b> 쿠타-주코프스키의 ρVΓ가 되고, <b>뒤로 내보낸 공기의 운동량 변화율</b>도 정확히 같은 값이 된다. 실제 공기는 점성이 있어 경계층·후류·박리가 생기므로, 정확한 계산에는 나비에-스토크스 방정식(∇·u = 0, ρ(∂u/∂t + u·∇u) = −∇p + μ∇²u)을 쓴다.
+    </div>
+  </div>
+
+  <!-- MISCONCEPTIONS -->
+  <div class="panel">
+    <div class="kicker">바로잡기</div>
+    <h2>자주 하는 오해 3가지</h2>
+    <div class="grid g3">
+      <div class="card rs">
+        <div class="tagline" style="color:var(--rose)">오해 1</div>
+        <h3>“위·아래 공기는 같은 시간에 뒤전에 도착한다”</h3>
+        <p class="small"><strong class="rs">틀렸다.</strong> 공기의 위쪽 입자는 아랫면 입자보다 <em>훨씬 먼저</em> 뒤전을 지난다. 애초에 앞전에서 갈라진 공기가 뒤전에서 다시 만나야 한다는 원리도 없다. 이 ‘같은 도착 시간’ 가정은 베르누이로 양력을 억지로 설명하려다 생긴 오해다.</p>
+      </div>
+      <div class="card rs">
+        <div class="tagline" style="color:var(--rose)">오해 2</div>
+        <h3>“베르누이 원리 하나면 양력 설명 끝”</h3>
+        <p class="small"><strong class="rs">부족하다.</strong> 베르누이는 같은 유선에서 속도가 빠르면 압력이 낮다는 것만 알려 준다. 왜 윗면 공기가 빨라지는지(순환·유선의 굽음)는 말해 주지 않는다. 순환이 0인 비점성 포텐셜 유동에서는 양력이 정확히 <em>0</em>이다(달랑베르의 역설).</p>
+      </div>
+      <div class="card rs">
+        <div class="tagline" style="color:var(--rose)">오해 3</div>
+        <h3>“공기가 없어도(진공) 날개만 있으면 난다”</h3>
+        <p class="small"><strong class="rs">틀렸다.</strong> 양력은 공기를 아래로 가속해 내보내는 <em>운동량 변화</em>다. 진공에는 밀려날 공기가 없으므로 양력도 항력도 0이다. 날개가 ‘공기를 잡고’ 힘을 주고받아야 한다.</p>
+      </div>
+    </div>
+    <div class="note amber" style="margin-top:10px">
+      <span class="tag">실전 포인트</span> 종이비행기·활공기·새 모두에서 가장 중요한 두 변수는 <b>속도 V(양력 ∝ V²)</b> 와 <b>받음각 α</b>다. α를 계속 올리면 어느 순간 윗면 흐름이 떨어져 나가며 <b>실속(stall)</b> — 양력은 뚝 떨어지고 항력은 급증한다. 위 풍동에서 α를 14° 이상으로 올려 확인해 보자.
+    </div>
+  </div>
+
+</section>
+<!-- ============================================================ TAB 2 : FLAPPING -->
+<section class="tabpane" id="tab-flap" role="tabpanel" aria-labelledby="tabbtn-flap">
+
+  <div class="panel hero">
+    <div class="kicker">2 · 날갯짓</div>
+    <h2>한 번의 날갯짓, 날개끝은 8자를 그린다</h2>
+    <p class="lead">새는 위아래로만 날개를 흔들지 않는다. 앞뒤로도 원을 그리며 움직여 <strong>다운스트로크</strong>에서 공기를 아래·뒤로 밀어낸다. 슬라이더로 회전·속도·위상을 바꾸며 <em>날개 접기, 깃털 펼치기, 공기 밀어내기</em>를 관찰해 보자.</p>
+  </div>
+
+  <div class="panel">
+    <div class="rowbar" style="margin-bottom:6px">
+      <div>
+        <div class="kicker">인터랙티브 날갯짓 애니메이션</div>
+        <h2 style="margin-bottom:0">8자형 궤적과 날갯짓 4단계</h2>
+      </div>
+      <span class="badge info" id="flapBadge">다운스트로크</span>
+    </div>
+
+    <div class="simwrap">
+      <canvas class="sim" id="flapCanvas" aria-label="옆에서 본 날개끝의 8자형 궤적, 날개 접기와 깃털 펼치기, 공기 밀어내기, 날개끝 속도 벡터를 보여 주는 애니메이션"></canvas>
+    </div>
+    <div class="legend">
+      <span><i class="line" style="background:#7dd3fc"></i>날개끝 궤적(8자)</span>
+      <span><i style="background:#2dd4bf"></i>1차 비행깃</span>
+      <span><i style="background:#60a5fa"></i>2차 비행깃</span>
+      <span><i class="line" style="background:#f59e0b"></i>날개끝 속도 벡터</span>
+      <span><i class="line" style="background:#fb7185"></i>공기 밀어내기(하강류·후방 제트)</span>
+    </div>
+
+    <div class="flapbar">
+      <button class="btn" id="flapPlay" type="button">⏸ 일시정지</button>
+      <div class="grow">
+        <div class="ctrl" style="padding:0">
+          <div class="row"><label for="flapSpeed">재생 속도</label><span class="val" id="flapSpeedVal">×1.0</span></div>
+          <input type="range" id="flapSpeed" min="0.25" max="2" step="0.05" value="1">
+        </div>
+      </div>
+    </div>
+
+    <div class="seg" role="group" aria-label="날갯짓 비행 모드" style="margin-top:2px">
+      <button class="segbtn" type="button" data-fmode="forward" aria-pressed="true"><b>전진 비행</b><span>참새·비둘기형</span></button>
+      <button class="segbtn" type="button" data-fmode="hover" aria-pressed="false"><b>호버링</b><span>벌새형 (양쪽 날개가 양력)</span></button>
+    </div>
+
+    <div class="ctrl" style="margin-top:6px">
+      <div class="row"><label for="flapPhase">위상 (스크러버 — 직접 돌려 보기)</label><span class="val" id="flapPhaseVal">0°</span></div>
+      <input type="range" id="flapPhase" min="0" max="359" step="1" value="0">
+    </div>
+
+    <div class="phasechips" id="phaseChips">
+      <div data-ph="0"><b>다운스트로크</b>0–50%</div>
+      <div data-ph="1"><b>회외</b>50–58%</div>
+      <div data-ph="2"><b>업스트로크</b>58–94%</div>
+      <div data-ph="3"><b>회내</b>94–100%</div>
+    </div>
+
+    <div class="phasebox" id="phaseBox">
+      <div class="ph-title" id="phTitle">다운스트로크 — 날개를 최대로 펼쳐 앞·아래로</div>
+      <p id="phDesc">날개를 완전히 펼치고(면적 최대) 앞·아래로 내리찍는다. 날개 전체가 공기를 아래·뒤로 밀어내 <b>양력과 추력이 동시에</b> 생긴다. 이 구간이 전진 비행 추력의 대부분을 담당한다.</p>
+    </div>
+    <div class="cap">궤적은 벌새 호버링의 옆면 고속 영상에서 관찰되는 8자형(아날레마)을 본뜬 모델이다. 전진 비행 모드에서는 스트로크 면이 앞·아래로 기울고, 업스트로크에서 날개를 접고 깃털을 펼친다(접힌 날개는 관성 모멘트와 반동 항력을 줄인다).</div>
+  </div>
+
+  <div class="panel">
+    <div class="kicker">왜 다운스트로크가 양력 + 추력을 모두 내는가</div>
+    <h2>날개가 미는 방향과 공기가 밀리는 방향</h2>
+    <div class="grid g2">
+      <div class="card cy">
+        <div class="tagline">다운스트로크 (전진 비행)</div>
+        <ul class="dbody" style="padding:0; list-style:none; margin:0; font-size:13.5px; line-height:1.68; color:#cbd9ec">
+          <li>• 날개를 <b>최대로 펼쳐</b> 앞·아래로 내리찍는다 → 날개 면적 최대, 양력 최대.</li>
+          <li>• 날개끝 속도가 아래+앞 방향이므로 상대 바람은 <b>위+뒤</b>에서 온다. 여기에 양의 받음각을 주면 합성 공기력이 <b>위(양력) + 앞(추력)</b>으로 기운다.</li>
+          <li>• 안쪽(2차 비행깃)은 주로 양력, 바깥쪽(1차 비행깃)은 주로 추력을 만든다.</li>
+        </ul>
+      </div>
+      <div class="card am">
+        <div class="tagline">업스트로크 (전진 비행)</div>
+        <ul class="dbody" style="padding:0; list-style:none; margin:0; font-size:13.5px; line-height:1.68; color:#cbd9ec">
+          <li>• 팔꿈치·손목을 굽혀 날개를 <b>접고</b>, 1차 비행깃을 부채처럼 <b>벌린다</b>. 날개길이와 면적이 줄어 회전 관성과 반동 항력이 작아진다.</li>
+          <li>• 깃털 사이로 공기가 빠져나가 <b>음의 양력(아래로 누르는 힘)을 최소화</b>한다.</li>
+          <li>• 단, <b>벌새</b>는 호버링 때 날개를 180° 뒤집어 업스트로크에서도 양력을 낸다(전체 양력의 25~33%).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="note cyan" style="margin-top:10px">
+      <span class="tag">날개 비틀림</span> 같은 각속도로 돌아도 날개끝은 몸통보다 훨씬 빠르게 움직인다(속도 ∝ 회전 반지름). 날개를 길이 방향으로 비틀어 받음각을 고르게 맞추지 않으면 <b>날개끝만 먼저 실속</b>한다. 새는 손목을 회내(pronation)·회외(supination)시켜 비행 속도에 맞게 날개 비틀림을 능동적으로 바꾼다.
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="kicker">깃털의 분업</div>
+    <h2>1차 비행깃과 2차 비행깃</h2>
+    <div class="grid g2">
+      <div class="card">
+        <h3><span class="cy">1차 비행깃</span> — 손에 붙은 바깥 날개</h3>
+        <p class="small">보통 9~11장. <strong>추력</strong>을 주로 담당한다. 바깥으로 갈수록 좁고 뾰족하며, 업스트로크 때 부채처럼 벌려 공기가 통과하게 한다. 독수리·콘도르는 끝의 1차 비행깃을 손가락처럼 벌려(슬롯) 윙팁 와류를 잘게 쪼개 유도항력을 줄인다.</p>
+      </div>
+      <div class="card">
+        <h3><span style="color:#60a5fa">2차 비행깃</span> — 팔에 붙은 안쪽 날개</h3>
+        <p class="small">보통 10~20장. <strong>양력</strong>을 주로 담당한다. 날개 표면을 빈틈없이 채워 에어포일 모양을 만들고, 날개를 접을 때는 겹쳐서 부피를 줄인다. 단면은 비대칭 — 앞전 쪽 깃판은 좁고 단단하며 뒤전 쪽은 넓고 유연해 날개 단면의 캠버 역할을 한다.</p>
+      </div>
+    </div>
+  </div>
+
+</section>
+<!-- ============================================================ TAB 3 : DEEP DIVE -->
+<section class="tabpane" id="tab-deep" role="tabpanel" aria-labelledby="tabbtn-deep">
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <marker id="arrC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#38bdf8"/></marker>
+      <marker id="arrA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f59e0b"/></marker>
+      <marker id="arrR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fb7185"/></marker>
+      <marker id="arrW" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dbeafe"/></marker>
+      <marker id="arrE" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#34d399"/></marker>
+      <linearGradient id="wg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#27527d"/><stop offset="1" stop-color="#0f2339"/></linearGradient>
+    </defs>
+  </svg>
+
+  <div class="panel hero">
+    <div class="kicker">3 · 심화 공기역학</div>
+    <h2>정상 유동을 넘어 — 비정상 공기역학과 비행 지표</h2>
+    <p class="lead">곤충과 벌새는 정지·저속 비행에서 <strong>비정상(unsteady) 공기역학</strong>으로 엄청난 양력을 짜낸다. 그리고 모든 비행체의 성능은 <strong>레이놀즈 수 · 날개 하중 · 가로세로비 · 양항비 · 출력 곡선</strong> 다섯 지표로 읽을 수 있다.</p>
+  </div>
+
+  <!-- UNSTEADY -->
+  <div class="panel">
+    <div class="kicker">비정상 공기역학</div>
+    <h2>날갯짓이 만드는 4가지 특수 효과</h2>
+    <p>고정익의 정상(steady) 양력 공식만으로는 곤충·벌새의 호버링 힘을 설명할 수 없다. 날개가 빠르게 가속·회전·역행하며 만드는 비정상 효과가 핵심이다.</p>
+    <div class="grid g2">
+      <div class="card cy">
+        <div class="tagline">1 · 앞전 와류 (LEV, Leading-Edge Vortex)</div>
+        <svg class="fig" viewBox="0 0 220 120" role="img" aria-label="고받음각 날개 앞전 위에 말리는 소용돌이 도식">
+          <g transform="rotate(-18 110 80)">
+            <path d="M30 82 C72 62 140 60 194 78 C142 94 70 98 30 82Z" fill="url(#wg)" stroke="#7dd3fc" stroke-width="1.8"/>
+          </g>
+          <path d="M72 66 C58 52 66 34 84 36 C100 38 104 56 92 64 C84 69 74 64 76 54" fill="none" stroke="#38bdf8" stroke-width="2.4" marker-end="url(#arrC)"/>
+          <path d="M40 52 C70 40 120 36 162 44" fill="none" stroke="#38bdf8" stroke-width="1.4" stroke-dasharray="4 4" opacity=".7"/>
+          <text x="120" y="34" font-family="Pretendard, sans-serif" font-size="10.5" font-weight="700" fill="#7dd3fc">낮은 압력</text>
+          <text x="8" y="112" font-family="Pretendard, sans-serif" font-size="10.5" font-weight="700" fill="#38bdf8">LEV: 앞전에서 말려 올라가는 소용돌이</text>
+        </svg>
+        <p class="small">큰 받음각에서 앞전의 흐름이 떨어져 나가 날개 위에 <strong>말린 소용돌이</strong>가 붙는다. 윗면 압력을 크게 낮춰 실속을 늦추고 양력을 키운다. <em>벌새 호버링, 곤충 정지 비행</em>의 주역.</p>
+      </div>
+      <div class="card cy">
+        <div class="tagline">2 · 회전 순환 (Rotational Lift)</div>
+        <svg class="fig" viewBox="0 0 220 120" role="img" aria-label="날개가 앞전을 중심으로 회전하며 추가 순환을 만드는 도식">
+          <g transform="rotate(-10 108 72)">
+            <path d="M32 72 C74 54 140 52 190 70 C140 84 72 88 32 72Z" fill="url(#wg)" stroke="#7dd3fc" stroke-width="1.8"/>
+          </g>
+          <path d="M86 42 A34 34 0 0 1 128 48" fill="none" stroke="#f59e0b" stroke-width="2.4" marker-end="url(#arrA)"/>
+          <path d="M100 72 C60 64 60 44 82 40" fill="none" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrC)"/>
+          <circle cx="78" cy="74" r="3" fill="#fcd34d"/>
+          <text x="132" y="44" font-family="Pretendard, sans-serif" font-size="10.5" font-weight="700" fill="#fcd34d">빠른 피치 회전</text>
+          <text x="8" y="112" font-family="Pretendard, sans-serif" font-size="10.5" font-weight="700" fill="#f59e0b">회전이 순환을 더해 양력 증가</text>
+        </svg>
+        <p class="small">날개가 스트로크 끝에서 <strong>빠르게 뒤집힐 때</strong> 생기는 추가 순환. 앞전을 중심으로 날개를 회전시키면 윗면 흐름이 가속돼 양력이 커진다. 초파리 로봇날개 실험에서 LEV·후류포착과 비슷한 크기로 기여했다.</p>
+      </div>
+      <div class="card cy">
+        <div class="tagline">3 · 후류 포착 (Wake Capture)</div>
+        <svg class="fig" viewBox="0 0 220 120" role="img" aria-label="이전 스트로크가 남긴 후류를 날개가 다시 지나가며 양력을 얻는 도식">
+          <ellipse cx="70" cy="62" rx="34" ry="18" fill="none" stroke="#38bdf8" stroke-width="1.6" stroke-dasharray="5 4" opacity=".8"/>
+          <path d="M56 70 C64 56 82 54 92 62 C84 70 68 74 56 70Z" fill="none" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrC)"/>
+          <g transform="rotate(-12 150 72)">
+            <path d="M112 74 C140 62 178 60 206 72 C176 82 138 86 112 74Z" fill="url(#wg)" stroke="#7dd3fc" stroke-width="1.8"/>
+          </g>
+          <path d="M150 98 L120 84" stroke="#f59e0b" stroke-width="2.2" marker-end="url(#arrA)"/>
+          <text x="12" y="24" font-family="Pretendard, sans-serif" font-size="10.5" font-weight="700" fill="#7dd3fc">이전 스트로크의 후류</text>
+          <text x="8" y="112" font-family="Pretendard, sans-serif" font-size="10.5" font-weight="700" fill="#38bdf8">후류 속으로 다시 들어가며 힘을 재활용</text>
+        </svg>
+        <p class="small">날개가 <strong>이전 스트로크가 남긴 공기 소용돌이(후류)를 다시 가로지르면</strong> 그 흐름 에너지를 되돌려 받아 추가 양력이 생긴다. 빠른 날갯짓에서 스트로크 전환부의 힘을 키운다.</p>
+      </div>
+      <div class="card cy">
+        <div class="tagline">4 · 클랩 앤드 플링 (Clap and Fling)</div>
+        <svg class="fig" viewBox="0 0 220 120" role="img" aria-label="두 날개를 부딪혔다가 빠르게 벌리며 앞전 와류를 만드는 도식">
+          <path d="M110 40 C88 34 52 44 22 66" fill="none" stroke="#7dd3fc" stroke-width="3"/>
+          <path d="M110 40 C132 34 168 44 198 66" fill="none" stroke="#7dd3fc" stroke-width="3"/>
+          <path d="M110 40 C100 56 86 72 60 86" fill="none" stroke="#27527d" stroke-width="2.2" stroke-dasharray="4 4"/>
+          <path d="M110 40 C120 56 134 72 160 86" fill="none" stroke="#27527d" stroke-width="2.2" stroke-dasharray="4 4"/>
+          <path d="M118 30 C112 16 92 14 86 26 C82 36 94 42 100 34" fill="none" stroke="#38bdf8" stroke-width="2.2" marker-end="url(#arrC)"/>
+          <path d="M102 30 C108 16 128 14 134 26 C138 36 126 42 120 34" fill="none" stroke="#38bdf8" stroke-width="2.2" marker-end="url(#arrC)"/>
+          <text x="150" y="30" font-family="Pretendard, sans-serif" font-size="10.5" font-weight="700" fill="#7dd3fc">대칭 소용돌이 쌍</text>
+          <text x="8" y="112" font-family="Pretendard, sans-serif" font-size="10.5" font-weight="700" fill="#38bdf8">위: clap(모으기) → 아래 점선: fling(벌리기)</text>
+        </svg>
+        <p class="small">양쪽 날개를 위에서 <strong>부딪히듯 모았다가(clap)</strong> <strong>빠르게 벌리면(fling)</strong> 그 틈으로 공기가 들어오며 앞전 와류가 강하게 생긴다. 나비·총채벌레 같은 작은 곤충이 낮은 레이놀즈 수에서 큰 양력을 얻는 방법(Weis-Fogh 1973).</p>
+      </div>
+    </div>
+    <div class="note cyan" style="margin-top:4px">
+      <span class="tag">참고</span> 1999년 Dickinson 등은 기름 속에 담근 초파리 크기 로봇날개로 <b>LEV · 회전 순환 · 후류 포착</b>이 각각 비슷한 크기로 양력에 기여한다는 것을 보였다. 실제 새도 전진 비행에서는 주로 정상 양력에 가깝게 날고, 호버링·급기동에서 비정상 효과를 크게 쓴다.
+    </div>
+  </div>
+
+  <!-- INDUCED DRAG -->
+  <div class="panel">
+    <div class="kicker">유도항력과 윙팁 와류</div>
+    <h2>양력을 얻는 대가 — 날개끝 소용돌이</h2>
+    <div class="split">
+      <div>
+        <p>날개 아랫면(높은 압력)의 공기가 <strong>날개끝을 돌아 윗면(낮은 압력)</strong>으로 흘러가며 소용돌이를 만든다. 이 <strong>윙팁 와류(tip vortex)</strong>가 뒤쪽으로 뻗으며 “공기를 아래로 내려앉혀” 유도항력을 만든다. 양력을 만들수록 커지고, <strong>날개폭이 길수록 작아진다</strong>.</p>
+        <span class="formula sm">D<sub>i</sub> = <span class="frac"><span>L²</span><span>½ρV²·πb²·e</span></span> = ½ρV²S·<span class="frac"><span>C<sub>L</sub>²</span><span>πe·AR</span></span></span>
+        <div class="var"><b>D<sub>i</sub></b> 유도항력 · <b>b</b> 날개폭 · <b>e</b> 스팬 효율(타원형 양력분포면 1, 실제 0.7~0.9) · <b>AR = b²/S</b> 가로세로비</div>
+      </div>
+      <svg class="fig" viewBox="0 0 320 210" role="img" aria-label="뒤에서 본 날개 양끝에서 말려 내려가는 윙팁 와류 도식">
+        <defs>
+          <linearGradient id="wg2" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#2b5f8f"/><stop offset="1" stop-color="#10243b"/></linearGradient>
+        </defs>
+        <path d="M28 58 C90 42 230 42 292 58 C240 70 80 70 28 58Z" fill="url(#wg2)" stroke="#7dd3fc" stroke-width="1.8"/>
+        <g fill="none" stroke="#fb7185" stroke-width="2.2" stroke-linecap="round">
+          <path d="M28 58 C10 62 12 80 26 82 C44 84 46 100 26 104 C6 108 8 128 26 132 C48 136 50 156 28 162" marker-end="url(#arrR)"/>
+          <path d="M292 58 C310 62 308 80 294 82 C276 84 274 100 294 104 C314 108 312 128 294 132 C272 136 270 156 292 162" marker-end="url(#arrR)"/>
+        </g>
+        <g fill="none" stroke="#38bdf8" stroke-width="1.6" opacity=".85">
+          <path d="M120 64 L116 150" marker-end="url(#arrC)"/>
+          <path d="M160 66 L158 166" marker-end="url(#arrC)"/>
+          <path d="M200 64 L204 150" marker-end="url(#arrC)"/>
+        </g>
+        <g font-family="Pretendard, sans-serif" font-size="10.5" font-weight="700">
+          <text x="96" y="30" fill="#cbd9ec">윗면: 낮은 압력</text>
+          <text x="96" y="188" fill="#fda4af">뒤로 흐르는 하강류 ↓</text>
+          <text x="4" y="202" fill="#fda4af">윙팁 와류</text>
+          <text x="252" y="202" fill="#fda4af">윙팁 와류</text>
+        </g>
+      </svg>
+    </div>
+    <div class="grid g3" style="margin-top:8px">
+      <div class="card cy"><h3>긴 좁은 날개 (AR↑)</h3><p class="small">알바트로스(AR≈15)·칼새(≈11)처럼 가늘고 긴 날개는 유도항력이 작아 <strong>활공비(L/D)가 크다</strong>. 대신 구부러짐에 약해 구조를 더 무겁게 만들어야 하고, 빠른 선회에는 불리하다.</p></div>
+      <div class="card am"><h3>슬롯 날개끝 (독수리·콘도르)</h3><p class="small">기류가 느린 대형 맹금류는 끝의 1차 비행깃을 손가락처럼 벌린다. 하나의 거대한 와류 대신 <strong>여러 개의 작은 와류</strong>로 나뉘어 유도항력이 줄어든다(활공 중 절감 효과, Tucker 1993).</p></div>
+      <div class="card em"><h3>윙렛 · 지면효과</h3><p class="small">항공기는 날개끝을 위로 꺾은 윙렛으로 와류를 약화한다. 지면 가까이에서 날면 고압 공기가 지면에 눌려 와류가 작아져 <strong>유도항력↓</strong> — 펠리컨·알바트로스가 수면 위를 미끄러지듯 나는 이유다.</p></div>
+    </div>
+  </div>
+
+  <!-- DIMENSIONLESS -->
+  <div class="panel">
+    <div class="kicker">비행 지표</div>
+    <h2>무차원 수와 성능 곡선</h2>
+    <div class="grid g2">
+      <div class="card cy">
+        <div class="tagline">레이놀즈 수 Re</div>
+        <span class="formula sm">Re = <span class="frac"><span>ρ V c</span><span>μ</span></span></span>
+        <p class="small">관성력 / 점성력. <b>c</b>는 평균 시위(날개 앞뒤 길이), <b>μ</b>는 공기 점성계수(≈1.8×10⁻⁵ Pa·s). Re가 작으면 점성이 상대적으로 크게 작용해 경계층이 두껍고 박리·와류에 민감하다.</p>
+      </div>
+      <div class="card am">
+        <div class="tagline">날개 하중 W/S</div>
+        <span class="formula sm">W/S &nbsp;[N/m² 또는 kg/m²]</span>
+        <p class="small">단위 넓이가 떠받치는 무게. 클수록 <strong>더 빨리 날아야</strong> 양력을 얻는다( cruise V ∝ √(W/S) ). 작으면 저속·호버링·느린 선회에 유리하고, 크면 빠르고 긴 활공에 유리하다.</p>
+      </div>
+      <div class="card em">
+        <div class="tagline">가로세로비 AR</div>
+        <span class="formula sm">AR = b² / S</span>
+        <p class="small">날개폭² ÷ 면적. 클수록 길고 좁은 날개. 유도항력이 1/AR로 줄어 <strong>최대 양항비 (L/D)<sub>max</sub> = ½√(πeAR/C<sub>D0</sub>)</strong>가 커진다.</p>
+      </div>
+      <div class="card">
+        <div class="tagline" style="color:#c4b5fd">실속 속도</div>
+        <span class="formula sm">V<sub>stall</sub> = √( <span class="frac"><span>2W</span><span>ρS·C<sub>L,max</sub></span></span> )</span>
+        <p class="small">날개가 낼 수 있는 최대 양력계수 C<sub>L,max</sub>(보통 1.2~1.6)에 닿는 가장 느린 속도. 날개 하중이 크거나 날개가 작을수록 실속 속도가 높아진다.</p>
+      </div>
+    </div>
+
+    <div class="metric-title" style="margin-top:14px">레이놀즈 수 눈금 <span>로그 눈금 (10¹ → 10⁹)</span></div>
+    <div class="re-row"><div class="nm">곤충<small>파리~꿀벌·잠자리</small></div><div class="track"><div class="fill" style="width:37.5%"></div><div class="dot" style="left:37.5%"></div></div><div class="val">10²~10⁴</div></div>
+    <div class="re-row"><div class="nm">벌새<small>호버링</small></div><div class="track"><div class="fill" style="width:36.3%"></div><div class="dot" style="left:36.3%"></div></div><div class="val">8×10³</div></div>
+    <div class="re-row"><div class="nm">참새<small>전진 비행</small></div><div class="track"><div class="fill" style="width:43.5%"></div><div class="dot" style="left:43.5%"></div></div><div class="val">3×10⁴</div></div>
+    <div class="re-row"><div class="nm">독수리·알바트로스<small>활공</small></div><div class="track"><div class="fill" style="width:56%"></div><div class="dot" style="left:56%"></div></div><div class="val">3×10⁵</div></div>
+    <div class="re-row"><div class="nm">인간 행글라이더<small>13 m/s, 시위 1.5 m</small></div><div class="track"><div class="fill" style="width:64%"></div><div class="dot" style="left:64%"></div></div><div class="val">1.3×10⁶</div></div>
+    <div class="re-row"><div class="nm">보잉 747<small>순항</small></div><div class="track"><div class="fill" style="width:91%"></div><div class="dot" style="left:91%"></div></div><div class="val">2×10⁸</div></div>
+    <div class="re-axis"><div></div><div class="ticks"><span>10¹</span><span>10³</span><span>10⁵</span><span>10⁷</span><span>10⁹</span></div><div></div></div>
+    <div class="cap">Re는 시위 c와 속도 V의 곱에 비례한다. 곤충은 10²~10⁴에서 점성·비정상 효과가 지배적이고, 큰 새와 항공기는 10⁵ 이상에서 관성 효과가 지배적이다.</div>
+
+    <div class="hr"></div>
+
+    <h3>파워 커브 — 왜 새는 ‘가장 적은 힘’으로 나는 속도가 따로 있을까?</h3>
+    <p class="small">비행에 필요한 출력 = <strong>유도항력 출력(∝ 1/V, 저속에서 급증)</strong> + <strong>형상·유해항력 출력(∝ V³, 고속에서 급증)</strong>. 합치면 U자형 곡선이 된다. 가장 낮은 점은 <em>최소 출력 속도 V<sub>mp</sub></em> — 가장 적은 힘으로 나는 속도이고, 활공기에서는 침하율이 가장 작은 <strong>최소 침하 속도</strong>(가장 오래 뜨는 속도)다. 원점에서 그은 직선이 곡선에 가장 낮게 닿는 점(출력/속도 = 항력 최소)은 <em>최대 양항비 속도 V<sub>md</sub></em> — 활공비가 최대인 <strong>최적 활공 속도</strong>(가장 멀리 가는 속도)다. 프로펠러 항공기에서 V<sub>mp</sub> = V<sub>md</sub> / 3<sup>1/4</sup> ≈ 0.76 V<sub>md</sub>.</p>
+    <svg class="fig" id="powerChart" viewBox="0 0 640 330" role="img" aria-label="독수리급 새(4 kg)의 비행 속도에 따른 필요 출력 U자 곡선: 유도 출력, 형상·유해 출력, 합계 출력">독수리급 새의 파워 커브 그래프.</svg>
+    <div class="cap">예시: 독수리급 4.6 kg (W = 45.1 N, S = 0.65 m², AR = 6.2, C<sub>D0</sub> = 0.028, e = 0.8, ρ = 1.225 kg/m³). 회색 음영은 실속 속도(≈ 9.3 m/s, C<sub>L,max</sub> = 1.3) 미만 구간. 실제 새는 이 곡선 위에서 속도에 따라 날갯짓 주파수·진폭을 조절한다.</div>
+  </div>
+
+  <!-- SPECIES -->
+  <div class="panel">
+    <div class="kicker">종별 비교</div>
+    <h2>다섯 새의 비행 성적표</h2>
+    <div class="grid g2" style="margin-bottom:12px">
+      <div class="card sp">
+        <svg viewBox="0 0 60 40" aria-hidden="true"><path d="M3 24 C18 10 44 8 57 12 C45 17 22 24 3 31Z" fill="#7dd3fc" opacity=".9"/><path d="M6 28 C20 20 38 16 52 15" stroke="#04121f" stroke-width="1" fill="none" opacity=".5"/></svg>
+        <div class="info"><b>알바트로스 (큰날개바다제비)</b><span class="mono">8.9 kg · 날개폭 3.1 m · AR 15.5 · 날개하중 14.3 kg/m² · L/D ≈ 19~20</span><span>동적 소어링 — 바람이 부는 파도 경사면을 따라 활공하며 에너지를 얻는다. 가로세로비가 가장 크고 날개 하중도 가장 높다.</span></div>
+      </div>
+      <div class="card sp">
+        <svg viewBox="0 0 60 40" aria-hidden="true"><path d="M3 26 C16 14 40 6 58 8 C44 15 24 26 5 33Z" fill="#fb7185" opacity=".9"/></svg>
+        <div class="info"><b>매 (송골매)</b><span class="mono">≈0.8 kg · 날개폭 0.95 m · AR 8.3 · 날개하중 6.5 kg/m² · L/D ≈ 8~10</span><span>고속·급강하 — 뾰족한 날개로 급강하 시 320 km/h 이상. 수평 비행보다 내리꽂기에서 압도적이다.</span></div>
+      </div>
+      <div class="card sp">
+        <svg viewBox="0 0 60 40" aria-hidden="true"><path d="M4 24 C13 8 38 5 56 14 C41 15 21 21 6 31Z" fill="#f59e0b" opacity=".9"/><path d="M14 25 C26 18 40 15 52 14" stroke="#04121f" stroke-width="1" fill="none" opacity=".5"/></svg>
+        <div class="info"><b>독수리 (검독수리)</b><span class="mono">4.6 kg · 날개폭 2.0 m · AR 6.2 · 날개하중 7.1 kg/m² · L/D ≈ 15</span><span>열상승기류 소어링 — 넓은 날개로 낮은 침하율(≈1 m/s)을 만들어 상승하는 뜨거운 공기 기둥을 타고 난다.</span></div>
+      </div>
+      <div class="card sp">
+        <svg viewBox="0 0 60 40" aria-hidden="true"><path d="M12 24 C20 13 36 11 49 15 C40 20 27 27 14 31Z" fill="#34d399" opacity=".9"/></svg>
+        <div class="info"><b>참새 (집참새)</b><span class="mono">30 g · 날개폭 0.21 m · AR ≈ 4.6 · 날개하중 3.2 kg/m² · L/D ≈ 4</span><span>간헐적 날갯짓 — 짧게 빠르게 몇 번 날갯짓하고 날개를 오므려 활공하기를 반복(flutter-glide). 낮은 AR로 기동성↑.</span></div>
+      </div>
+      <div class="card sp">
+        <svg viewBox="0 0 60 40" aria-hidden="true"><path d="M24 24 C30 14 42 12 48 15 C41 20 34 25 27 28Z" fill="#a78bfa" opacity=".95"/></svg>
+        <div class="info"><b>벌새 (루비목도리벌새)</b><span class="mono">3.4 g · 날개폭 0.11 m · AR ≈ 7 · 날개하중 3.0 kg/m² · L/D ≈ 4~5</span><span>8자 호버링 — 42~50 Hz로 날개를 뒤집어 다운·업스트로크 양쪽에서 양력을 낸다(업스트로크 양력 25~33%).</span></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:2px">한눈에 비교</h3>
+        <p class="small muted" style="margin-bottom:2px">가로세로비(AR)와 양항비(L/D)는 거의 함께 커진다. 날개 하중은 몸집이 클수록 크다.</p>
+        <div class="bars">
+          <div class="bar"><span class="nm">알바트로스</span><div class="tr"><div class="fl" style="width:100%"></div></div><span class="vl">15.5</span></div>
+          <div class="bar"><span class="nm">매</span><div class="tr"><div class="fl" style="width:53%"></div></div><span class="vl">8.3</span></div>
+          <div class="bar"><span class="nm">독수리</span><div class="tr"><div class="fl" style="width:40%"></div></div><span class="vl">6.2</span></div>
+          <div class="bar"><span class="nm">벌새</span><div class="tr"><div class="fl" style="width:45%"></div></div><span class="vl">≈7</span></div>
+          <div class="bar"><span class="nm">참새</span><div class="tr"><div class="fl" style="width:30%"></div></div><span class="vl">4.6</span></div>
+        </div>
+        <div class="metric-title">양항비 L/D <span>활공비 = L/D</span></div>
+        <div class="bars">
+          <div class="bar"><span class="nm">알바트로스</span><div class="tr"><div class="fl em" style="width:97%"></div></div><span class="vl">≈19.5</span></div>
+          <div class="bar"><span class="nm">독수리</span><div class="tr"><div class="fl em" style="width:76%"></div></div><span class="vl">≈15</span></div>
+          <div class="bar"><span class="nm">매</span><div class="tr"><div class="fl em" style="width:46%"></div></div><span class="vl">≈9</span></div>
+          <div class="bar"><span class="nm">참새</span><div class="tr"><div class="fl em" style="width:22%"></div></div><span class="vl">≈4.3</span></div>
+          <div class="bar"><span class="nm">벌새</span><div class="tr"><div class="fl em" style="width:23%"></div></div><span class="vl">≈4.5</span></div>
+        </div>
+        <div class="metric-title">날개 하중 W/S <span>kg/m²</span></div>
+        <div class="bars">
+          <div class="bar"><span class="nm">알바트로스</span><div class="tr"><div class="fl am" style="width:100%"></div></div><span class="vl">14.3</span></div>
+          <div class="bar"><span class="nm">독수리</span><div class="tr"><div class="fl am" style="width:50%"></div></div><span class="vl">7.1</span></div>
+          <div class="bar"><span class="nm">매</span><div class="tr"><div class="fl am" style="width:45%"></div></div><span class="vl">6.5</span></div>
+          <div class="bar"><span class="nm">참새</span><div class="tr"><div class="fl am" style="width:22%"></div></div><span class="vl">3.2</span></div>
+          <div class="bar"><span class="nm">벌새</span><div class="tr"><div class="fl am" style="width:21%"></div></div><span class="vl">3.0</span></div>
+        </div>
+        <div class="cap" style="margin-top:8px">대표값(성별·개체·측정 방법에 따라 다름). 출처: Tennekes《The Simple Science of Flight》, Chatterjee et al. 2007, Mills et al. 2019(송골매 형태), Song et al. 2014·Chai et al. 1997(벌새), Alexander《Nature's Flyers》.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BIOMECHANICS -->
+  <div class="panel">
+    <div class="kicker">생체 역학 구조</div>
+    <h2>새 몸이 ‘가벼운 날개’가 되는 4가지 장치</h2>
+    <div class="grid g2">
+      <div class="card cy">
+        <div class="tagline">1 · 함기골 (Pneumatic bone)</div>
+        <h3>속이 빈 뼈 + 내부 버팀대</h3>
+        <p class="small">큰 새의 긴 뼈는 공기로 채워져 있고 내부에 <strong>트러스(strut) 구조</strong>가 있어 무게를 줄이면서 휨에 견딘다. 전체 몸무게에서 골격이 차지하는 비율이 포유류보다 낮다. (모든 뼈가 빈 것은 아니고, 큰 뼈 위주로 공기 주머니와 연결된다.)</p>
+      </div>
+      <div class="card am">
+        <div class="tagline">2 · 용골돌기(Keel)와 가슴 근육</div>
+        <h3>대흉근 + 소흉근, 몸무게의 10~25%</h3>
+        <p class="small">가슴뼈에 붙은 큰 날개 모양의 <strong>용골돌기</strong>가 근육을 넓게 붙일 면적을 제공한다. <strong>대흉근(pectoralis)</strong>은 몸무게의 약 8~11%로 날개를 내리며 회내시키고, <strong>소흉근(supracoracoideus)</strong>은 대흉근의 약 1/5(≈2%)로 도르래(삼골관)를 통해 날개를 들어 올리며 회외시킨다. 두 근육을 합치면 일부 종에서 몸무게의 25%까지 차지한다.</p>
+      </div>
+      <div class="card em">
+        <div class="tagline">3 · 비대칭 깃털 = 에어포일 단면</div>
+        <h3>앞전은 좁고 단단, 뒤전은 넓고 유연</h3>
+        <svg class="fig" viewBox="0 0 320 120" role="img" aria-label="비대칭 깃털과 그 단면인 에어포일 모양 도식">
+          <path d="M18 60 C70 40 200 36 300 58 C210 76 80 82 18 60Z" fill="url(#wg)" stroke="#7dd3fc" stroke-width="1.6"/>
+          <path d="M18 60 C90 58 210 58 300 58" stroke="#fcd34d" stroke-width="2.4" fill="none"/>
+          <text x="24" y="30" font-family="Pretendard, sans-serif" font-size="10.5" font-weight="700" fill="#7dd3fc">앞전: 좁고 단단한 깃판</text>
+          <text x="196" y="98" font-family="Pretendard, sans-serif" font-size="10.5" font-weight="700" fill="#fcd34d">깃대(rachis)가 앞쪽에 치우침</text>
+          <text x="196" y="26" font-family="Pretendard, sans-serif" font-size="10.5" font-weight="700" fill="#7dd3fc">뒤전: 넓고 유연 → 캠버</text>
+        </svg>
+        <p class="small">깃대가 앞쪽으로 치우쳐 앞전은 좁고 단단하며, 뒤전은 넓고 잘 휘어진다. 미세한 깃가지(barb)와 갈고리(barbule)가 서로 맞물려 한 장의 ‘천’처럼 공기를 막는다. 그래서 깃털 한 장이 이미 캠버가 있는 <strong>에어포일 단면</strong>이 된다.</p>
+      </div>
+      <div class="card">
+        <div class="tagline" style="color:#c4b5fd">4 · 나머지 장치</div>
+        <h3>알루라 · 꼬리 · 미세 구조</h3>
+        <p class="small">• <strong>알루라(첫째손가락깃)</strong>: 앞전 위에 붙은 작은 슬랫 — 큰 받음각에서 앞전 흐름을 붙잡아 느린 속도에서의 실속을 늦춘다.<br>• <strong>꼬리깃</strong>: 자세 제어·양력 보탬(독수리의 넓은 꼬리는 저속 활공 안정성↑).<br>• <strong>올빼미 앞전 톱니</strong>: 소음을 줄이는 무음 비행 적응.<br>• 몸통의 고효율 신진대사(비행 근육에 산소 공급) + 한 번 들이마신 공기를 허파와 공기 주머니로 한 방향으로 흘려보내는 <strong>일방향 호흡</strong>.</p>
+      </div>
+    </div>
+  </div>
+
+</section>
+<!-- ============================================================ TAB 4 : HUMAN WINGS -->
+<section class="tabpane" id="tab-human" role="tabpanel" aria-labelledby="tabbtn-human">
+
+  <div class="panel hero">
+    <div class="kicker">4 · 인간 날개 비행 설계</div>
+    <h2>새에게 배워, 사람이 날 수 있는 현실적인 방법</h2>
+    <p class="lead">결론부터: <strong>사람이 팔을 붙어 날갯짓하는 건 물리적으로 불가능</strong>하다. 하지만 <strong>고정익 + 프로펠러/전기 동력</strong>으로 바꾸면 이야기가 달라진다. 먼저 왜 안 되는지 숫자로 따져 보고, 현실적으로 가능한 4가지 공학 해법과 추천 설계안 <em>e-Wing Mk.1</em>을 만들자.</p>
+  </div>
+
+  <!-- WHY NOT -->
+  <div class="panel">
+    <div class="kicker">정량적 분석</div>
+    <h2>왜 맨몸 날갯짓(오니솝터)은 불가능한가?</h2>
+    <div class="grid g2">
+      <div class="card rs">
+        <div class="tagline" style="color:var(--rose)">① 제곱-세제곱 법칙 (Square-Cube Law)</div>
+        <p class="small">몸집을 k배로 키우면 <strong>질량은 k³배</strong>, <strong>날개 면적·근육 단면적은 k²배</strong>가 된다. 날개 하중(W/S)은 k배 커지고, 정지 비행에 필요한 유도 출력은</p>
+        <span class="formula sm">P<sub>hover</sub> = <span class="frac"><span>W<sup>3/2</sup></span><span>√(2ρA)</span></span> ∝ k<sup>3.5</sup> , &nbsp; <span class="frac"><span>P</span><span>m</span></span> ∝ k<sup>1/2</sup></span>
+        <p class="small">반면 근육의 질량당 출력은 단면적(k²)이 질량(k³)보다 천천히 늘어 <strong>k⁻¹로 감소</strong>한다. 결과적으로 <strong>질량당 출력 조건이 k<sup>1.5</sup>배 불리</strong>해진다.</p>
+        <div class="note rose" style="margin-top:6px; font-size:12.5px">
+          <b>참새(30 g) → 사람(70 kg) 숫자로:</b> 질량 2,333배 → 길이 k ≈ 13.3배 → 출력 조건 <b>k<sup>1.5</sup> ≈ 48배</b> 불리. 참새를 같은 모양으로 사람만 하게 키우면(날개폭 ≈ 2.8 m, 날개면적 ≈ 1.7 m², 날개 하중 ≈ 42 kg/m²) 제자리 비행에만 <b>이론상 9 kW 이상</b>(효율 반영 시 ~18 kW)이 든다.
+        </div>
+      </div>
+      <div class="card rs">
+        <div class="tagline" style="color:var(--rose)">② 출력이 부족하다 — 사람 vs 새</div>
+        <p class="small">70 kg 성인 기준 <strong>팔 근육의 지속 기계 출력은 약 60~100 W</strong>(다리 지속 출력의 60~70% 수준, 최대 무산소 파워도 다리의 약 78%). 다리로 페달을 밟아도 지속 <strong>150~250 W</strong>(훈련된 사이클리스트 기준), 단시간 피크가 ~1,000 W다.</p>
+        <div class="metrics bars" style="margin-top:6px">
+          <div class="bar"><span class="nm">팔 지속</span><div class="tr"><div class="fl em" style="width:2.3%"></div></div><span class="vl">~80 W</span></div>
+          <div class="bar"><span class="nm">다리 지속</span><div class="tr"><div class="fl em" style="width:7%"></div></div><span class="vl">~250 W</span></div>
+          <div class="bar"><span class="nm">다리 피크</span><div class="tr"><div class="fl am" style="width:29%"></div></div><span class="vl">~1,000 W</span></div>
+          <div class="bar"><span class="nm">맨몸 날갯짓 필요</span><div class="tr"><div class="fl" style="width:100%"></div></div><span class="vl">~3,500 W</span></div>
+        </div>
+        <p class="small" style="margin-top:7px">3.5 m 날개(면적 1.9 m²)로 70 kg 성인이 날갯짓 비행을 하려면 <strong>약 3,500 W(기계 출력)</strong>가 필요하다 — 팔 지속 출력의 <strong>약 44배</strong>. 날개폭을 10 m로 키워도 1.4 kW 이상이 들어 여전히 부족하다. (정확한 값은 아래 계산기로 직접 바꿔 보자.)</p>
+      </div>
+      <div class="card rs">
+        <div class="tagline" style="color:var(--rose)">③ 근육·뼈가 못 버틴다</div>
+        <p class="small">새의 대흉근 + 소흉근은 몸무게의 10~25%다. 사람의 대흉근(양쪽 합쳐 약 0.8~1 kg)은 몸무게의 1% 남짓. 같은 비율로 키우면 <strong>몸무게 70 kg에 비행 근육만 10~17 kg</strong>은 돼야 하는데, 그 근육을 붙일 가슴뼈(용골돌기)도 날개를 지탱할 어깨 관절도 사람에게는 없다.</p>
+        <p class="small">지속 근육 출력 밀도를 <strong>~60 W/kg</strong>이라 두면 3,500 W에는 <strong>약 58 kg의 비행 근육</strong>이 필요하다. 가슴 앞면(양쪽 합쳐 ~0.12 m²)에 쌓으면 두께가 <strong>약 45 cm</strong> — 그리고 그 무게 때문에 다시 더 많은 출력이 필요해진다.</p>
+      </div>
+      <div class="card em">
+        <div class="tagline" style="color:var(--emerald)">④ 그래도 ‘인력 날갯짓’은 극단적으로는 가능했다</div>
+        <p class="small" style="margin-bottom:4px"><strong>Snowbird</strong>(토론토대, 2010) — 사람의 힘으로 날갯짓 비행을 한 세계 최초 기록:</p>
+        <div class="stats" style="grid-template-columns:repeat(2,1fr)">
+          <div class="stat"><div class="k">날개폭</div><div class="v">32<small>m</small></div></div>
+          <div class="stat"><div class="k">공허 중량</div><div class="v">44.7<small>kg</small></div></div>
+          <div class="stat"><div class="k">비행 시간</div><div class="v">19.3<small>초</small></div></div>
+          <div class="stat"><div class="k">거리</div><div class="v">145<small>m</small></div></div>
+        </div>
+        <p class="small" style="margin-top:6px">이렇게 해야 했다: <b>32 m 날개</b> + <b>44.7 kg 초경량 기체</b> + <b>자동차 견인 이륙</b> + <b>다리를 밀어 올리는(레그 프레스) 방식</b>. 25.6 km/h로 19초가 인력 날갯짓의 세계 기록이다. → “사람이 팔로 새처럼 난다”는 것은 현실성이 없다.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- CALCULATOR -->
+  <div class="panel">
+    <div class="rowbar" style="margin-bottom:6px">
+      <div>
+        <div class="kicker">인터랙티브 계산기 · 실시간 물리 모델</div>
+        <h2 style="margin-bottom:0">인간 비행 계산기</h2>
+      </div>
+      <span class="badge info" id="hModeBadge">전기 보조 e-Wing</span>
+    </div>
+    <p class="small muted" style="margin-bottom:8px">체중과 날개폭을 바꾸고 방식을 고르면 날개 면적·가로세로비·날개 하중·최대 양항비·필요 출력·비행 가능 여부를 실시간으로 계산한다.</p>
+
+    <div class="controls cols">
+      <div class="ctrl">
+        <div class="row"><label for="hMass">체중</label><span class="val" id="hMassVal">70 kg</span></div>
+        <input type="range" id="hMass" min="45" max="100" step="1" value="70">
+      </div>
+      <div class="ctrl">
+        <div class="row"><label for="hSpan">날개폭(스팬)</label><span class="val" id="hSpanVal">3.0 m</span></div>
+        <input type="range" id="hSpan" min="2" max="35" step="0.5" value="3">
+      </div>
+    </div>
+
+    <div class="seg" role="group" aria-label="비행 방식 선택" style="margin-top:4px">
+      <button class="segbtn" type="button" data-mode="flapper" aria-pressed="false"><b>팔 날갯짓</b><span>오니솝터</span></button>
+      <button class="segbtn" type="button" data-mode="pedal" aria-pressed="false"><b>다리 페달 고정익</b><span>프로펠러 · 인력</span></button>
+      <button class="segbtn" type="button" data-mode="glider" aria-pressed="false"><b>무동력 활공</b><span>행글라이더형</span></button>
+      <button class="segbtn" type="button" data-mode="ewing" aria-pressed="true"><b>전기 보조 e-Wing</b><span>웨어러블 하이브리드</span></button>
+    </div>
+
+    <div class="simwrap" style="margin-top:12px">
+      <canvas class="sim short" id="spanCanvas" aria-label="사람 키 1.75 m와 선택한 날개폭을 같은 축척으로 나란히 그린 실루엣 비교"></canvas>
+    </div>
+    <div class="legend"><span><i style="background:#cbd5e1"></i>사람 (1.75 m)</span><span><i style="background:#38bdf8"></i>날개 (위에서 본 평면형)</span><span>같은 축척으로 비교</span></div>
+
+    <div class="verdict" id="hVerdict">
+      <div class="vt" id="hVerdictTitle">판정</div>
+      <div class="vd" id="hVerdictDesc"></div>
+    </div>
+
+    <div class="powerbars" style="margin-top:10px">
+      <div class="pb"><span class="lbl" id="hPbReqLabel">필요 출력</span><div class="tr"><div class="fl" id="hPbReq" style="width:60%"></div></div><span class="num" id="hPbReqNum">0 W</span></div>
+      <div class="pb"><span class="lbl" id="hPbAvailLabel">가용 출력</span><div class="tr"><div class="fl av" id="hPbAvail" style="width:20%"></div></div><span class="num" id="hPbAvailNum">0 W</span></div>
+    </div>
+
+    <div class="stats" id="hStats" style="margin-top:10px; grid-template-columns:repeat(2,1fr)">
+      <div class="stat"><div class="k">날개 면적 S</div><div class="v" id="hS">1.30<small>m²</small></div><div class="s" id="hSsub">평균 시위 0.43 m</div></div>
+      <div class="stat"><div class="k">가로세로비 AR</div><div class="v" id="hAR">6.9</div><div class="s" id="hARsub">b² / S</div></div>
+      <div class="stat"><div class="k">총 질량 (기체 포함)</div><div class="v" id="hMtot">87.7<small>kg</small></div><div class="s" id="hMsub">기체 17.7 kg</div></div>
+      <div class="stat"><div class="k">날개 하중 W/S</div><div class="v" id="hWS">67<small>kg/m²</small></div><div class="s" id="hWSsub">클수록 빨리 날아야 함</div></div>
+      <div class="stat"><div class="k">최대 양항비 (L/D)<sub>max</sub></div><div class="v" id="hLD">15.5</div><div class="s" id="hLDsub">최적 활공 속도 43.9 m/s</div></div>
+      <div class="stat"><div class="k">실속 속도 V<sub>stall</sub></div><div class="v" id="hVs">28.8<small>m/s</small></div><div class="s" id="hVssub">104 km/h (C_L,max 1.3)</div></div>
+    </div>
+
+    <div class="card" id="hExtra" style="margin-top:10px">
+      <div class="tagline" id="hExtraTag">전기 보조 e-Wing</div>
+      <p class="small" id="hExtraText" style="margin-bottom:0"></p>
+    </div>
+
+    <details>
+      <summary>계산 모델과 가정 (공식·상수)</summary>
+      <div class="dbody">
+        <ul>
+          <li><b>공통:</b> ρ = 1.225 kg/m³, g = 9.81 m/s², 날개 면적 S = b²/AR.</li>
+          <li><b>방식별 AR·C<sub>D0</sub>·e·기체 질량:</b> 팔 날갯짓 AR 6.5 · C<sub>D0</sub> 0.030 · e 0.78 · 기체 10 + 1.0·S kg · 날갯짓 손실 계수 ×1.8 · 가용 출력 80 W×(체중/70) (팔 지속).</li>
+          <li><b>다리 페달 고정익:</b> AR 25 · C<sub>D0</sub> 0.012 · e 0.85 · 기체 4 + 0.85·S kg · 프로펠러+구동 효율 η 0.75 · 가용 출력 250 W×(체중/70) (훈련된 사이클리스트의 장거리 지속 출력; 일반인은 150~200 W).</li>
+          <li><b>무동력 활공:</b> AR 7.5 · C<sub>D0</sub> 0.020 · e 0.80 · 기체 5 + 0.6·S kg · 자체 동력 없음(위치 에너지 사용). 침하율 = V<sub>md</sub>/(L/D)<sub>max</sub>.</li>
+          <li><b>전기 보조 e-Wing:</b> AR 6.9 · C<sub>D0</sub> 0.018 · e 0.80 · 구조 10 + 1.0·S kg + 배터리 6.4 kg(1.6 kWh) · 전동 추진 효율 η 0.72 · 모터 연속 한계 3.5 kW · 배터리 에너지 밀도 250 Wh/kg · 사용 가능 전력량 85% (상승 300 m 에너지와 예비분 별도 안내).</li>
+          <li><b>속도·출력:</b> C<sub>L,max</sub> = 1.3, 최대 양항비 (L/D)<sub>max</sub> = ½√(πeAR/C<sub>D0</sub>), V<sub>md</sub> = √(2W/(ρS·C<sub>L,md</sub>)), 최소 출력 속도 V<sub>mp</sub> = V<sub>md</sub>/3<sup>1/4</sup>, 운용 속도 V<sub>op</sub> = max(V<sub>mp</sub>, 1.1·V<sub>stall</sub>). 필요 출력 = D·V·(손실 계수)/η.</li>
+          <li><b>필요 근육량(팔 날갯짓):</b> 기계 출력 ÷ 60 W/kg(지속 근육 출력 밀도 가정), 두께 = 질량 ÷ (1050 kg/m³ × 0.12 m²).</li>
+        </ul>
+        <p class="muted">이 계산은 개념 설계용 1차 근사다. 실제 제작 전에는 공력 해석(CFD)·구조 해석·풍동 시험과 전문가 검토가 필요하다.</p>
+      </div>
+    </details>
+  </div>
+
+  <!-- SOLUTIONS -->
+  <div class="panel">
+    <div class="kicker">현실적인 공학 해법</div>
+    <h2>구현 가능한 4가지 설계안</h2>
+
+    <!-- 1 -->
+    <div class="card cy" style="margin-bottom:10px">
+      <div class="tagline">해법 1 · 인력 비행의 정석</div>
+      <h3>고정익 인력 항공기 — 다리 근육 + 프로펠러</h3>
+      <p class="small">팔 대신 <strong>다리로 자전거 페달을 돌려 프로펠러</strong>를 돌린다. 왜 이 조합이어야 할까?</p>
+      <ul class="dbody" style="padding:0 0 0 16px; margin:0 0 6px; font-size:13px; line-height:1.65; color:#cbd9ec">
+        <li><b>근육이 크고 효율적:</b> 다리 근육량은 팔의 3~4배, 지속 출력도 2~3배. 인체의 산화적(유산소) 근육 대부분이 하체에 몰려 있다.</li>
+        <li><b>프로펠러는 ‘회전 날개’:</b> 날갯짓처럼 왕복하며 공기를 붙였다 놓지 않고, 연속적으로 공기를 뒤로 가속해 <b>효율 약 80%</b>로 꾸준히 추력을 낸다. 회전 손실·가속 손실이 적다.</li>
+        <li><b>고정익은 계속 양력만:</b> 업스트로크 같은 ‘반동 구간’이 없어 양력 생산이 끊기지 않는다.</li>
+      </ul>
+      <div class="tblwrap">
+        <table class="tbl">
+          <tr class="hl"><th>실증 사례</th><th>Daedalus 88 (MIT, 1988)</th><th>Snowbird (토론토대, 2010)</th></tr>
+          <tr class="hl"><td>날개폭</td><td class="num">34.1 m</td><td class="num">32 m</td></tr>
+          <tr><td>날개 면적</td><td class="num">30.8 m²</td><td class="num">—</td></tr>
+          <tr><td>공허 중량</td><td class="num">31.8 kg</td><td class="num">44.7 kg</td></tr>
+          <tr><td>총 질량</td><td class="num">≈104 kg</td><td class="num">≈115 kg</td></tr>
+          <tr><td>추진</td><td>페달 → 프로펠러</td><td>레그 프레스 → 날개 플랩</td></tr>
+          <tr><td>기록</td><td>115.1 km, 3시간 54분 (크레타→산토리니)</td><td>19.3초, 145 m (인력 날갯짓 세계 최초)</td></tr>
+          <tr class="hl"><td>필요 출력</td><td>≈200 W (조종자 효율 ~20% → 폐열 ~1 kW)</td><td>—</td></tr>
+          <tr><td>속도</td><td>≈6.7 m/s (24 km/h, 평균 29.6 km/h)</td><td>7.1 m/s (25.6 km/h)</td></tr>
+        </table>
+      </div>
+      <p class="small muted" style="margin-top:6px">Daedalus는 조종자 Kanellos Kanellopoulos(올림픽 사이클리스트)가 3시간 54분 동안 ~200 W를 유지했다. 이는 ‘체중 1 kg당 2.9 W’ 수준 — 역사상 가장 효율적인 인력 비행기다.</p>
+    </div>
+
+    <!-- 2 -->
+    <div class="card em" style="margin-bottom:10px">
+      <div class="tagline" style="color:var(--emerald)">해법 2 · 가장 단순하고 현실적</div>
+      <h3>무동력 활공 — 행글라이더 / 윙수트</h3>
+      <p class="small">동력 없이 <strong>위치 에너지를 활공으로 바꾼다</strong>. 활공비(glide ratio) = L/D: 1 m 내려갈 때 수평으로 몇 m 가는가.</p>
+      <div class="stats" style="grid-template-columns:repeat(2,1fr); margin-bottom:8px">
+        <div class="stat"><div class="k">행글라이더</div><div class="v">10~20<small>: 1</small></div><div class="s">활공비 (기종·실력차 큼)</div></div>
+        <div class="stat"><div class="k">윙수트</div><div class="v">2.5~3.5<small>: 1</small></div><div class="s">활공비 (트래킹 수트)</div></div>
+        <div class="stat"><div class="k">패러글라이더</div><div class="v">7~10<small>: 1</small></div><div class="s">느리고 착륙이 쉬움</div></div>
+        <div class="stat"><div class="k">필요 상승기류</div><div class="v">≈0.8~1.2<small>m/s</small></div><div class="s">침하율과 같은 세기의 상승기류</div></div>
+      </div>
+      <p class="small"><strong>안전 조건:</strong> ① 충분한 고도(행글라이더 50 m↑, 윙수트는 산 정상에서 출발) ② 상승기류·경사풍 존재 ③ <strong>여분 낙하산</strong>과 헬멧, 2차 안전장치 ④ 기상(돌풍·강풍) 확인 ⑤ 국내에서는 초경량비행장치 조종자 자격·보험·비행장 규정 준수. 윙수트는 낙하산 없이 산에서 뛰면 고도에 따라 치명적일 수 있다.</p>
+    </div>
+
+    <!-- 3 -->
+    <div class="card am" style="border-color:rgba(245,158,11,.5); margin-bottom:10px">
+      <div class="tagline">해법 3 · 추천 개인 설계안</div>
+      <h3>“e-Wing Mk.1” — 새의 실루엣을 살린 웨어러블 전기 날개</h3>
+      <p class="small">새처럼 <strong>등에 단 접이식 탄소 날개</strong>를 메고, 소형 전기 덕티드 팬으로 추력을 낸다. 새의 모양은 살리되 물리는 정직하게: <em>‘날갯짓’ 대신 고정익 + 전동 추진 + 체중 이동 제어</em>. Jetman Yves Rossy(2 m 카본 날개 + 제트 엔진 4기, 최고 300 km/h, 연료 10분, 낙하산 착륙)의 전동 버전이다.</p>
+      <div class="tblwrap">
+        <table class="tbl">
+          <tr><th>항목</th><th>제원 (조종자 70 kg 기준)</th></tr>
+          <tr class="hl"><td>날개폭 · 면적</td><td class="num">3.0 m (접으면 1.6 m) · 1.30 m² · 평균 시위 0.43 m · AR 6.9</td></tr>
+          <tr><td>구조</td><td>탄소섬유 스파 + PET/마일러 멤브레인 · 3단 접이식 · 구조 중량 ≈10.4 kg</td></tr>
+          <tr><td>추진</td><td>전기 덕티드 팬(EDF) 2~4기 · 연속 합계 3.5 kW / 최대 12 kW (30초 피크)</td></tr>
+          <tr class="hl"><td>전원</td><td>리튬이온 6.4 kg · 1.6 kWh (250 Wh/kg, 22 V·72 Ah급) · 2중 팩(한쪽 고장 시 1.8 kW)</td></tr>
+          <tr><td>제어</td><td>체중 이동(무게중심) + 윙팁 에일러론 서보 2개 + 플랩(±15°)</td></tr>
+          <tr><td>공허 중량 / MTOW</td><td class="num">16.8 kg / 86.8 kg</td></tr>
+          <tr><td>날개 하중</td><td class="num">67 kg/m²</td></tr>
+          <tr class="hl"><td>실속 · 순항 속도</td><td class="num">실속 29 m/s(105 km/h, 플랩 시 26 m/s) · 순항 34~45 m/s (120~160 km/h)</td></tr>
+          <tr><td>순항 출력 · 시간</td><td class="num">≈3.0~3.4 kW · 이론 27분 → 상승·예비 포함 실전 약 20분 (15~25분)</td></tr>
+          <tr><td>피크 성능</td><td class="num">12 kW에서 이론상 ~280 km/h (Jetman 300 km/h급), 실용 순항은 120~160 km/h</td></tr>
+          <tr><td>이륙 / 착륙</td><td>경사면 활주 이륙(≈30 m/s) 또는 견인·고공 투하 / 감속 후 스키드 착륙, 비상 시 벌룬형 낙하산</td></tr>
+        </table>
+      </div>
+      <p class="small muted" style="margin-top:6px">이 설계의 핵심 타협: <b>날개가 작아 빠르게 날아야 한다</b>(날개 하중 67 kg/m²). 그래서 이륙·착륙이 어렵고 배터리도 20분이 한계다. 날개폭을 4 m로 늘리면 실속·순항 속도가 낮아지고 비행시간도 늘어난다 — 위 계산기에서 직접 확인할 수 있다.</p>
+    </div>
+
+    <!-- 4 -->
+    <div class="card cy" style="margin-bottom:10px">
+      <div class="tagline">해법 4 · 모터 보조 기계식 오니솝터</div>
+      <h3>전동 날갯짓 — 새처럼 정말 펄럭이려면</h3>
+      <p class="small">탄소 링크 + BLDC 모터·감속기로 날개를 펄럭이게 한다. 시각적으로는 가장 ‘새 같다’. 무인기로는 실증이 있다 — <strong>Festo SmartBird</strong>(2011, 날개폭 2 m, 450 W, 초당 약 1~2회 날갯짓)와 <strong>Snowbird</strong>(32 m, 유인 인력).</p>
+      <div class="grid g2" style="margin-top:6px">
+        <div class="card em" style="background:rgba(16,185,129,.06)"><h4 style="color:#6ee7b7">장점</h4><p class="small">• 새처럼 날개를 접어 고속·저속에 모두 대응 가능<br>• 이착륙 공간이 짧음<br>• 시각적·생물학적 완성도</p></div>
+        <div class="card rs" style="background:rgba(244,63,94,.06)"><h4 style="color:#fda4af">치명적 단점</h4><p class="small">• <b>피로 파괴</b>: 왕복 굽힘 하중이 1시간에 수천 번 반복 → 탄소 링크·힌지 수명 짧음<br>• <b>비효율</b>: 업스트로크 반동 손실, 기계 링크·감속기 손실, 가속·감속 손실로 전체 효율 ~30~50%<br>• <b>진동·제어</b>: 날갯짓 반동이 몸체를 흔들고 제어가 어렵다<br>• 구동계 무게·정비 부담</p></div>
+      </div>
+      <p class="small muted" style="margin-top:6px">현실적 결론: 오니솝터는 ‘새처럼 보이는’ 로봇·교육용·소형 무인기에는 좋지만, <b>사람을 태우는 개인 비행체로는 전동 고정익(e-Wing)이 더 가볍고 안전하고 효율적</b>이다.</p>
+    </div>
+
+    <!-- COMPARISON -->
+    <div class="hr"></div>
+    <h3>네 가지 해법 한눈에 비교</h3>
+    <div class="tblwrap">
+      <table class="tbl" style="min-width:430px">
+        <tr><th>방식</th><th>대표 사례</th><th>날개폭</th><th>속도</th><th>지속 시간</th><th>판정</th></tr>
+        <tr><td><b>팔 날갯짓</b></td><td>—</td><td class="num">3~10 m</td><td>—</td><td>수십 초</td><td><span class="badge bad">불가능</span></td></tr>
+        <tr><td><b>다리 페달 고정익</b></td><td>Daedalus 88 · Snowbird</td><td class="num">32~34 m</td><td class="num">24~30 km/h</td><td>4시간(115 km) / 19초</td><td><span class="badge warn">극한 조건</span></td></tr>
+        <tr><td><b>무동력 활공</b></td><td>행글라이더 · 윙수트</td><td class="num">8~11 m / 2 m</td><td class="num">40~60 km/h</td><td>상승기류 의존</td><td><span class="badge ok">가장 현실적</span></td></tr>
+        <tr class="hl"><td><b>전기 e-Wing Mk.1</b></td><td>Jetman(제트)의 전동판</td><td class="num">3.0 m</td><td class="num">120~160 km/h</td><td>15~25분</td><td><span class="badge ok">개인용 현실적</span></td></tr>
+        <tr><td><b>전동 오니솝터</b></td><td>Snowbird · Festo SmartBird</td><td class="num">32 m / 2 m</td><td class="num">~25 km/h</td><td>19초(인력) / 수분(무인)</td><td><span class="badge bad">복잡·저효율</span></td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- BATTERY -->
+  <div class="panel">
+    <div class="kicker">진짜 병목</div>
+    <h2>배터리 에너지 밀도 — 20분의 벽</h2>
+    <p class="small">항공기 연료와 배터리의 가장 큰 차이는 <strong>무게당 에너지</strong>다. 셀 기준으로 리튬이온(≈250 Wh/kg)은 항공유(≈12,000 Wh/kg)의 <em>1/48</em>. 터빈 효율(25~30%)과 전기 모터 효율(≈90%)을 반영해도 실효 차이는 <strong>약 12~15배</strong>다.</p>
+    <div class="bars" style="margin-top:8px">
+      <div class="bar" style="grid-template-columns:110px 1fr 92px"><span class="nm">항공유 Jet-A</span><div class="tr"><div class="fl am" style="width:100%"></div></div><span class="vl">12,000 Wh/kg</span></div>
+      <div class="bar" style="grid-template-columns:110px 1fr 92px"><span class="nm">리튬이온 (셀)</span><div class="tr"><div class="fl" style="width:2.1%"></div></div><span class="vl">250 Wh/kg</span></div>
+      <div class="bar" style="grid-template-columns:110px 1fr 92px"><span class="nm">전고체 (개발 중)</span><div class="tr"><div class="fl em" style="width:3.75%"></div></div><span class="vl">≈450 Wh/kg</span></div>
+    </div>
+    <p class="small muted" style="margin-top:8px">그래서 e-Wing Mk.1은 배터리 6.4 kg으로 <strong>20분 내외</strong>가 한계다. 항공유(제트) 방식(Jetman)은 8갤런으로 ~10분, 무게도 훨씬 무겁다. 에너지 밀도가 2배로 오르면(전고체 450~500 Wh/kg) 비행시간도 거의 2배가 된다.</p>
+    <div class="note amber" style="margin-top:8px">
+      <span class="tag">안전·법규</span> 이 페이지의 e-Wing 설계는 <b>교육용 개념 사고실험</b>이다. 실제로 사람을 태우는 비행체는 국내에서 초경량비행장치 등록·조종자 자격·비행 승인 대상이며, 낙하산 같은 비상 장치와 충분한 시험 비행이 필수다. 사람이 있는 곳 위나 공항 주변, 도심에서 비행하는 것은 위험하고 위법이다.
+    </div>
+  </div>
+
+</section>
+<!-- ============================================================ TAB 5 : FORMULAS & QUIZ -->
+<section class="tabpane" id="tab-quiz" role="tabpanel" aria-labelledby="tabbtn-quiz">
+
+  <div class="panel hero">
+    <div class="kicker">5 · 공식 정리</div>
+    <h2>핵심 공식 12장</h2>
+    <p class="lead">시험·문제 풀이에 바로 쓰는 공식만 모았다. 각 공식 아래 <em>기호의 뜻</em>과 <em>한 줄 의미</em>를 함께 적었다.</p>
+  </div>
+
+  <div class="panel">
+    <div class="grid g2">
+      <div class="card cy">
+        <div class="tagline">01 · 양력</div>
+        <span class="formula">L = ½ρV²S·C<sub>L</sub></span>
+        <div class="var"><b>L</b> 양력[N] · <b>ρ</b> 공기 밀도[kg/m³] · <b>V</b> 상대 속도[m/s] · <b>S</b> 날개 면적[m²] · <b>C<sub>L</sub></b> 양력계수(단면 모양·받음각)</div>
+        <p class="small muted" style="margin-top:5px">속도 V²에 비례 → 속도를 2배로 하면 양력은 4배.</p>
+      </div>
+      <div class="card cy">
+        <div class="tagline">02 · 항력과 극곡선</div>
+        <span class="formula sm">D = ½ρV²S·C<sub>D</sub></span>
+        <span class="formula sm">C<sub>D</sub> = C<sub>D0</sub> + <span class="frac"><span>C<sub>L</sub>²</span><span>πe·AR</span></span></span>
+        <div class="var"><b>C<sub>D0</sub></b> 형상·유해항력 계수(마찰·압력) · <b>e</b> 스팬 효율(0.7~0.9, 타원 분포 1) · <b>AR</b> 가로세로비</div>
+        <p class="small muted" style="margin-top:5px">첫 항은 속도와 무관(형상), 둘째 항은 양력의 대가(유도항력).</p>
+      </div>
+      <div class="card">
+        <div class="tagline" style="color:#a78bfa">03 · 유도항력</div>
+        <span class="formula sm">D<sub>i</sub> = <span class="frac"><span>L²</span><span>½ρV²·πb²·e</span></span></span>
+        <div class="var"><b>b</b> 날개폭(스팬)[m]. 같은 양력이면 <b>b²</b>와 <b>V²</b>에 반비례.</div>
+        <p class="small muted" style="margin-top:5px">긴 날개·빠른 속도에서 작아진다. 윙팁 와류가 만드는 항력.</p>
+      </div>
+      <div class="card em">
+        <div class="tagline">04 · 쿠타-주코프스키</div>
+        <span class="formula">L′ = ρ V Γ</span>
+        <div class="var"><b>L′</b> 단위 스팬(1 m)당 양력[N/m] · <b>Γ</b> 순환[m²/s]</div>
+        <p class="small muted" style="margin-top:5px">순환이 양력을 결정한다. 압력 분포를 적분한 결과 = 하강류 운동량 변화율.</p>
+      </div>
+      <div class="card em">
+        <div class="tagline">05 · 최대 양항비</div>
+        <span class="formula sm">(L/D)<sub>max</sub> = ½ √( <span class="frac"><span>πe·AR</span><span>C<sub>D0</sub></span></span> )</span>
+        <div class="var">최대 활공비와 같다. 이때 <b>C<sub>L,md</sub> = √(πe·AR·C<sub>D0</sub>)</b>.</div>
+        <p class="small muted" style="margin-top:5px">AR↑ 또는 C<sub>D0</sub>↓ → 더 멀리 활공.</p>
+      </div>
+      <div class="card">
+        <div class="tagline" style="color:#c4b5fd">06 · 레이놀즈 수</div>
+        <span class="formula">Re = <span class="frac"><span>ρ V c</span><span>μ</span></span></span>
+        <div class="var"><b>c</b> 평균 시위[m] · <b>μ</b> 공기 점성계수(≈1.8×10⁻⁵ Pa·s) · 관성력/점성력</div>
+        <p class="small muted" style="margin-top:5px">곤충 10²~10⁴ / 새 10⁴~10⁶ / 여객기 10⁸. 작을수록 점성·비정상 효과가 크다.</p>
+      </div>
+      <div class="card am">
+        <div class="tagline">07 · 실속 속도</div>
+        <span class="formula sm">V<sub>stall</sub> = √( <span class="frac"><span>2W</span><span>ρS·C<sub>L,max</sub></span></span> )</span>
+        <div class="var"><b>W</b> 무게[N] = mg · <b>C<sub>L,max</sub></b> 최대 양력계수(보통 1.2~1.6)</div>
+        <p class="small muted" style="margin-top:5px">날개 하중이 크거나 날개가 작으면 실속 속도가 높다.</p>
+      </div>
+      <div class="card am">
+        <div class="tagline">08 · 최대 활공 · 최소 침하 속도</div>
+        <span class="formula sm">V<sub>mp</sub> = <span class="frac"><span>V<sub>md</sub></span><span>3<sup>1/4</sup></span></span> ≈ 0.76 V<sub>md</sub></span>
+        <span class="formula sm">V<sub>md</sub> = √( <span class="frac"><span>2W</span><span>ρS·C<sub>L,md</sub></span></span> ) , &nbsp; C<sub>L,md</sub> = √(πe·AR·C<sub>D0</sub>)</span>
+        <div class="var"><b>V<sub>md</sub></b>: 최대 양항비 속도 = 최적 활공 속도(가장 멀리 가는 속도) · <b>V<sub>mp</sub></b>: 최소 출력 속도 = 최소 침하 속도(가장 오래 뜨는 속도)</div>
+      </div>
+      <div class="card">
+        <div class="tagline" style="color:#c4b5fd">09 · 정지 비행 유도 출력 (운동량 이론)</div>
+        <span class="formula sm">P<sub>hover</sub> = <span class="frac"><span>W<sup>3/2</sup></span><span>√(2ρA)</span></span></span>
+        <div class="var"><b>A</b> 공기를 밀어내는 면적(프로펠러 회전원 또는 날개 면적 근사)</div>
+        <p class="small muted" style="margin-top:5px">제자리에 떠 있으려면 이만큼의 ‘이상적’ 출력이 든다. 실제는 효율을 나눠 줘야 한다.</p>
+      </div>
+      <div class="card am">
+        <div class="tagline">10 · 필요 출력과 추진 효율</div>
+        <span class="formula sm">P<sub>aero</sub> = D·V = <span class="frac"><span>W·V</span><span>L/D</span></span> , &nbsp; P<sub>req</sub> = <span class="frac"><span>P<sub>aero</sub></span><span>η</span></span></span>
+        <div class="var"><b>η</b> 프로펠러+구동 효율(≈0.75) · 전동은 모터·프로펠러 효율(≈0.7~0.8)</div>
+      </div>
+      <div class="card rs">
+        <div class="tagline" style="color:var(--rose)">11 · 제곱-세제곱 법칙</div>
+        <span class="formula sm">m ∝ k³ , &nbsp; S ∝ k² , &nbsp; <span class="frac"><span>P<sub>hover</sub></span><span>m</span></span> ∝ k<sup>1/2</sup></span>
+        <div class="var">근육의 질량당 출력 ∝ k⁻¹ → <b>필요/가용 격차 ∝ k<sup>3/2</sup></b></div>
+        <p class="small muted" style="margin-top:5px">참새 → 사람(k≈13.3)이면 격차 ≈ 48배.</p>
+      </div>
+      <div class="card em">
+        <div class="tagline">12 · 배터리와 비행시간</div>
+        <span class="formula sm">E = P·t , &nbsp; t = <span class="frac"><span>E<sub>사용가능</sub></span><span>P<sub>전기</sub></span></span></span>
+        <div class="var"><b>E</b> 전력량[Wh] = 배터리 무게[kg] × 에너지 밀도[Wh/kg]</div>
+        <p class="small muted" style="margin-top:5px">리튬이온 250 Wh/kg, 항공유 12,000 Wh/kg(≈48배).</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" id="quizPanel">
+    <div class="kicker">심화 퀴즈</div>
+    <h2>8문제 — 기본 · 심화 · 인간 비행 공학</h2>
+    <div class="quizhead">
+      <div class="dots" id="quizDots" aria-hidden="true"></div>
+      <div class="scorebig" id="quizScore">0<small> / 8 정답</small></div>
+    </div>
+    <div id="quizList"></div>
+    <div class="scorebox">
+      <div class="muted small" id="quizMsg">보기를 누르면 바로 채점되고 해설이 열립니다.</div>
+      <div class="chiprow">
+        <button class="btn ghost" id="quizRetryWrong" type="button">틀린 문제 다시 풀기</button>
+        <button class="btn ghost" id="quizReset" type="button">전체 새로 풀기</button>
+      </div>
+    </div>
+  </div>
+
+</section>
+</main>
+
+<footer>
+  <div>새 비행 원리 · 인간 날개 공학 — 학습용 인터랙티브 사이트</div>
+  <div class="sources">
+    참고: Tennekes《The Simple Science of Flight》 · Chatterjee et al. (2007) PNAS(대형 활공 조류 공력 데이터) · Mills et al. (2019) J. Avian Biol.(송골매 형태) · Song et al. (2014) J. R. Soc. Interface · Chai et al. (1997) J. Exp. Biol.(벌새 호버링) · Tobalske (2016) Phil. Trans. R. Soc. B · Biewener (2011) Phil. Trans. R. Soc. B(새 비행 근육) · Altshuler et al. (2015) Can. J. Zool. · Dickinson et al. (1999) Science(로봇날개) · Weis-Fogh (1973) J. Exp. Biol. · MIT Daedalus(34.1 m / 30.8 m² / 31.8 kg / 115.1 km, 1988) · AeroVelo Snowbird(32 m / 44.7 kg / 19.3 s / 145 m, 2010) · Jetman Yves Rossy(2 m / 55 kg / 300 km/h).
+    시뮬레이션은 교육용 1차 근사 모델이며 실제 풍동·비행 시험 데이터가 아니다.
+  </div>
+</footer>
+</div>
+
+<script>
+/* =====================================================================
+   CORE HELPERS + TABS
+   ===================================================================== */
+(function(){
+'use strict';
+
+var $ = function(s, r){ return (r || document).querySelector(s); };
+var $$ = function(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+var clamp = function(v, a, b){ return Math.min(b, Math.max(a, v)); };
+var DPR = Math.min(window.devicePixelRatio || 1, 2);
+var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+function fitCanvas(cv){
+  var rect = cv.getBoundingClientRect();
+  var w = Math.max(1, rect.width), h = Math.max(1, rect.height);
+  var cw = Math.round(w * DPR), ch = Math.round(h * DPR);
+  if (cv.width !== cw || cv.height !== ch){ cv.width = cw; cv.height = ch; }
+  var ctx = cv.getContext('2d');
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  return { ctx: ctx, w: w, h: h };
+}
+
+/* ---------- tabs ---------- */
+var tabActive = 'basics';
+function showTab(name){
+  var names = ['basics','flap','deep','human','quiz'];
+  if (names.indexOf(name) < 0) name = 'basics';
+  tabActive = name;
+  $$('nav.tabs button[data-tab]').forEach(function(b){
+    var on = b.getAttribute('data-tab') === name;
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  names.forEach(function(n){
+    var pane = document.getElementById('tab-' + n);
+    if (pane) pane.classList.toggle('active', n === name);
+  });
+  try { sessionStorage.setItem('bf-tab', name); } catch(e){}
+  // redraw visible canvases immediately on tab switch
+  if (window.__bfOnTab) window.__bfOnTab(name);
+}
+$$('nav.tabs button[data-tab]').forEach(function(b){
+  b.addEventListener('click', function(){ showTab(b.getAttribute('data-tab')); });
+});
+$$('nav.tabs button[data-tab]').forEach(function(b, i, arr){
+  b.addEventListener('keydown', function(e){
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft'){
+      e.preventDefault();
+      var j = (i + (e.key === 'ArrowRight' ? 1 : arr.length - 1)) % arr.length;
+      arr[j].focus(); arr[j].click();
+    }
+  });
+});
+window.__bfShowTab = showTab;
+
+/* =====================================================================
+   TAB 1 : WIND TUNNEL SIMULATOR
+   ===================================================================== */
+var TUN = {
+  cM: 0.30, bM: 1.5, rho: 1.225, AR: 5.0, e: 0.85, slope: 0.105,
+  cd0Base: 0.013, thick: 0.12, p: 0.40, Wref: 24.5
+};
+TUN.S = TUN.cM * TUN.bM; // 0.45 m^2
+
+function tunnelCoeffs(alphaDeg, camberPct){
+  var m = camberPct / 100;
+  var CL0 = 4.0 * m;
+  var aStall = 13 + 0.5 * camberPct;      // 13 .. 17 deg
+  var CLmax = CL0 + TUN.slope * aStall;
+  var CL, dAlpha = 0;
+  if (alphaDeg <= aStall){
+    CL = CL0 + TUN.slope * alphaDeg;
+  } else {
+    dAlpha = alphaDeg - aStall;
+    CL = CLmax * Math.exp(-Math.pow(dAlpha / 5.5, 2));
+  }
+  var cd0 = TUN.cd0Base + 0.12 * m;
+  var cdi = CL * CL / (Math.PI * TUN.e * TUN.AR);
+  var cdSep = dAlpha > 0 ? 0.6 * (1 - Math.exp(-Math.pow(dAlpha / 4, 2))) : 0;
+  var CD = cd0 + cdi + cdSep;
+  return { CL: CL, CD: CD, CL0: CL0, aStall: aStall, CLmax: CLmax, dAlpha: dAlpha, cd0: cd0, cdi: cdi, cdSep: cdSep };
+}
+function tunnelForces(alphaDeg, V, camberPct){
+  var c = tunnelCoeffs(alphaDeg, camberPct);
+  var q = 0.5 * TUN.rho * V * V * TUN.S;
+  var L = q * c.CL, D = q * c.CD;
+  c.L = L; c.D = D; c.q = q; c.LD = D > 0 ? L / D : 0;
+  return c;
+}
+
+var tunState = { alpha: 6, V: 12, camber: 2, stream: true, pressure: true, forces: true };
+var tunCv = document.getElementById('tunnelCanvas');
+var tunOff = document.createElement('canvas');
+var tunGeo = null;   // geometry cached for current size
+var tunParts = [];
+var tunTime = 0;
+var tunLastT = 0;
+
+function nacaY(x, m, p, t){
+  var yt = 5 * t * (0.2969 * Math.sqrt(x) - 0.1260 * x - 0.3516 * x * x + 0.2843 * x * x * x - 0.1036 * x * x * x * x);
+  var yc;
+  if (m <= 0) yc = 0;
+  else if (x < p) yc = m / (p * p) * (2 * p * x - x * x);
+  else yc = m / ((1 - p) * (1 - p)) * ((1 - 2 * p) + 2 * p * x - x * x);
+  return { yt: yt, yc: yc };
+}
+
+/* complex helpers (scalars) */
+function cdiv(ar, ai, br, bi){
+  var d = br * br + bi * bi; if (d === 0) d = 1e-12;
+  return [ (ar * br + ai * bi) / d, (ai * br - ar * bi) / d ];
+}
+
+/*
+  Potential flow past a Joukowski ellipse (semi-axes a,b) in the z-plane.
+  Input: body-frame coords xb, yb (math y-up), relative to ellipse center.
+  Flow in body frame has unit magnitude at angle -alpha (wing pitched nose-up by alpha).
+  Circulation Gamma > 0 = clockwise (gives upward lift for flow to +x).
+  Returns [u, v] in BODY frame (math y-up), normalized by U=1.
+*/
+function flowBody(xb, yb, a, b, alphaRad, Gamma){
+  var A = (a + b) * 0.5, B = (a - b) * 0.5;
+  var zr = xb, zi = yb;
+  // w = z^2 - 4AB
+  var wr = zr * zr - zi * zi - 4 * A * B;
+  var wi = 2 * zr * zi;
+  var wmag = Math.sqrt(wr * wr + wi * wi);
+  var sr = Math.sqrt(Math.max(0, (wmag + wr) * 0.5));
+  var si = Math.sqrt(Math.max(0, (wmag - wr) * 0.5)) * (wi < 0 ? -1 : 1);
+  // two roots of A zeta^2 - z zeta + B = 0 : (z +- s)/(2A)
+  var r1r = (zr + sr) / (2 * A), r1i = (zi + si) / (2 * A);
+  var r2r = (zr - sr) / (2 * A), r2i = (zi - si) / (2 * A);
+  var d1 = r1r * r1r + r1i * r1i, d2 = r2r * r2r + r2i * r2i;
+  var xr, xi;
+  if (d1 >= d2){ xr = r1r; xi = r1i; } else { xr = r2r; xi = r2i; }
+  // zeta^2
+  var z2r = xr * xr - xi * xi, z2i = 2 * xr * xi;
+  var z2d = z2r * z2r + z2i * z2i; if (z2d < 1e-18) z2d = 1e-18;
+  // e^{-i alpha}/zeta^2 = (cos a - i sin a) * conj(zeta^2)/|zeta^2|^2
+  var ca = Math.cos(alphaRad), sa = Math.sin(alphaRad);
+  var er = ca, ei = sa;              // e^{-i theta} = e^{i alpha}  (theta = -alpha)
+  var fr = ca, fi = -sa;             // e^{i theta} = e^{-i alpha}
+  // term1 = fr/fi over zeta^2 : (fr + i fi)*(z2r - i z2i)/z2d
+  var t1r = (fr * z2r + fi * z2i) / z2d;
+  var t1i = (fi * z2r - fr * z2i) / z2d;
+  // dW/dzeta = A*( e^{i alpha} - e^{-i alpha}/zeta^2 ) + i Gamma/(2 pi zeta)
+  var dwr = A * (er - t1r), dwi = A * (ei - t1i);
+  var zd = xr * xr + xi * xi; if (zd < 1e-18) zd = 1e-18;
+  // i*G/(2 pi zeta) = i*G/(2pi) * (xr - i xi)/zd = G/(2pi)*(xi + i xr)/zd
+  var k = Gamma / (2 * Math.PI * zd);
+  dwr += k * xi; dwi += k * xr;
+  // dz/dzeta = A - B/zeta^2 = A - B*(z2r - i z2i)/z2d
+  var dzr = A - B * z2r / z2d, dzi = B * z2i / z2d;
+  // velocity = (dW)/(dz)
+  var res = cdiv(dwr, dwi, dzr, dzi);
+  return res;
+}
+
+function buildTunnelGeo(){
+  var f = fitCanvas(tunCv);
+  var W = f.w, H = f.h;
+  var c = Math.min(W * 0.40, H * 1.12);
+  c = Math.max(c, 70);
+  var x0 = W * 0.43, y0 = H * 0.47;
+  var a = c * 0.5, b = c * 0.075; // flow ellipse (slightly fatter than drawn 12% airfoil)
+  tunGeo = { ctx: f.ctx, W: W, H: H, c: c, x0: x0, y0: y0, a: a, b: b };
+  // init particles
+  tunParts = [];
+  var n = Math.round(clamp(W / 3.2, 70, 128));
+  for (var i = 0; i < n; i++){
+    var p = { x: Math.random() * (W + 40) - 20, y: 8 + Math.random() * (H - 16), tr: [] };
+    for (var k = 0; k < 6; k++) p.tr.push([p.x, p.y]);
+    tunParts.push(p);
+  }
+  buildPressureField();
+}
+
+function buildPressureField(){
+  if (!tunGeo) return;
+  var g = tunGeo, W = g.W, H = g.H;
+  var gw = 96, gh = 60;
+  tunOff.width = gw; tunOff.height = gh;
+  var octx = tunOff.getContext('2d');
+  var img = octx.createImageData(gw, gh);
+  var data = img.data;
+  var co = tunnelCoeffs(tunState.alpha, tunState.camber);
+  var aRad = tunState.alpha * Math.PI / 180;
+  var Gamma = 0.5 * g.c * co.CL;
+  var atten = 1 / (1 + co.dAlpha * 0.45);
+  for (var j = 0; j < gh; j++){
+    for (var i = 0; i < gw; i++){
+      var Xs = (i + 0.5) / gw * W, Ys = (j + 0.5) / gh * H;
+      var X = Xs - g.x0, Y = -(Ys - g.y0); // math-world rel center
+      var xb = X * Math.cos(aRad) + Y * Math.sin(aRad);
+      var yb = -X * Math.sin(aRad) + Y * Math.cos(aRad);
+      var v = flowBody(xb, yb, g.a, g.b, aRad, Gamma);
+      var q2 = v[0] * v[0] + v[1] * v[1];
+      // inside ellipse test: xb^2/a^2 + yb^2/b^2 < 1.05
+      var ell = (xb * xb) / (g.a * g.a) + (yb * yb) / (g.b * g.b);
+      if (ell < 1.08){ continue; }
+      var Cp = 1 - q2;
+      var idx = (j * gw + i) * 4;
+      if (Cp < 0){
+        var t = clamp(-Cp / 1.1, 0, 1) * atten;
+        var al = Math.pow(t, 0.85) * 215;
+        data[idx] = 56 + 60 * t; data[idx + 1] = 189; data[idx + 2] = 248; data[idx + 3] = al;
+      } else {
+        var t2 = clamp(Cp / 0.9, 0, 1);
+        data[idx] = 245; data[idx + 1] = 158; data[idx + 2] = 11; data[idx + 3] = Math.pow(t2, 0.9) * 175;
+      }
+    }
+  }
+  octx.putImageData(img, 0, 0);
+}
+
+function tunnelVelocityScreen(sx, sy, g, aRad, Gamma){
+  // returns [vx_screen, vy_screen, speed] normalized (U=1)
+  var X = sx - g.x0, Y = -(sy - g.y0);
+  var ca = Math.cos(aRad), sa = Math.sin(aRad);
+  var xb = X * ca + Y * sa;
+  var yb = -X * sa + Y * ca;
+  var v = flowBody(xb, yb, g.a, g.b, aRad, Gamma);
+  var uw = v[0] * ca - v[1] * sa;
+  var vw = v[0] * sa + v[1] * ca;
+  return [uw, -vw, Math.sqrt(v[0] * v[0] + v[1] * v[1])];
+}
+
+function arrow(ctx, x1, y1, x2, y2, color, width, label, labelDx, labelDy){
+  var dx = x2 - x1, dy = y2 - y1, len = Math.sqrt(dx * dx + dy * dy);
+  if (len < 1) return;
+  var ux = dx / len, uy = dy / len;
+  var head = Math.min(11, len * 0.45);
+  ctx.save();
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = width || 3; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2 - ux * head * 0.8, y2 - uy * head * 0.8); ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - ux * head + (-uy) * head * 0.5, y2 - uy * head + (ux) * head * 0.5);
+  ctx.lineTo(x2 - ux * head - (-uy) * head * 0.5, y2 - uy * head - (ux) * head * 0.5);
+  ctx.closePath(); ctx.fill();
+  if (label){
+    ctx.font = '700 11.5px Pretendard, system-ui, sans-serif';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = color;
+    var tw = ctx.measureText(label).width;
+    var lx = x2 + (labelDx === undefined ? 6 : labelDx);
+    if (labelDx === undefined && ux < -0.3) lx = x2 - tw - 6;
+    var ly = y2 + (labelDy === undefined ? 0 : labelDy);
+    ctx.fillStyle = 'rgba(7,13,24,.72)';
+    ctx.fillRect(lx - 3, ly - 8, tw + 6, 16);
+    ctx.fillStyle = color;
+    ctx.fillText(label, lx, ly + 0.5);
+  }
+  ctx.restore();
+}
+
+function drawTunnel(dt){
+  if (!tunGeo) buildTunnelGeo();
+  var g = tunGeo; if (!g) return;
+  var ctx = g.ctx, W = g.W, H = g.H, c = g.c, x0 = g.x0, y0 = g.y0;
+  var aRad = tunState.alpha * Math.PI / 180;
+  var co = tunnelCoeffs(tunState.alpha, tunState.camber);
+  var Gamma = 0.5 * c * co.CL;
+  var speedK = 34 + tunState.V * 3.0; // px/s at U=1
+  tunTime += dt;
+
+  ctx.clearRect(0, 0, W, H);
+  // backdrop
+  var bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#0b1a2f'); bg.addColorStop(1, '#071120');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  // faint grid
+  ctx.save();
+  ctx.strokeStyle = 'rgba(125,211,252,.055)'; ctx.lineWidth = 1;
+  var gs = 26;
+  for (var gx = (x0 % gs); gx < W; gx += gs){ ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); }
+  for (var gy = (y0 % gs); gy < H; gy += gs){ ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
+  ctx.restore();
+
+  // pressure field
+  if (tunState.pressure){
+    ctx.save(); ctx.imageSmoothingEnabled = true; ctx.globalAlpha = 0.92;
+    ctx.drawImage(tunOff, 0, 0, W, H);
+    ctx.restore();
+  }
+
+  // stall wake glow (rose) behind wing upper surface
+  if (co.dAlpha > 0){
+    var st = clamp(co.dAlpha / 6, 0, 1);
+    ctx.save();
+    var wx0 = x0 - c * 0.05, wy0 = y0 - c * 0.02;
+    var wg = ctx.createLinearGradient(wx0, wy0, wx0 + c * 1.6, wy0 + c * 0.35);
+    wg.addColorStop(0, 'rgba(244,63,94,' + (0.34 * st) + ')');
+    wg.addColorStop(1, 'rgba(244,63,94,0)');
+    ctx.fillStyle = wg;
+    ctx.beginPath();
+    ctx.moveTo(wx0, wy0 - c * 0.10);
+    ctx.quadraticCurveTo(wx0 + c * 0.6, wy0 - c * 0.42 * (0.5 + st), wx0 + c * 1.7, wy0 + c * 0.10);
+    ctx.quadraticCurveTo(wx0 + c * 0.7, wy0 + c * 0.34, wx0, wy0 + c * 0.16);
+    ctx.closePath(); ctx.fill();
+    // swirling vortices in wake
+    var nV = 3 + Math.round(st * 3);
+    for (var vi = 0; vi < nV; vi++){
+      var vx = wx0 + c * (0.30 + vi * 0.26) + Math.sin(tunTime * 2.2 + vi) * 4;
+      var vy = wy0 + c * (0.06 + 0.05 * Math.sin(tunTime * 3 + vi * 1.7)) + (vi % 2 ? 1 : -1) * c * 0.07;
+      var rr = c * (0.055 + 0.03 * (vi % 3)) * (0.6 + st * 0.6);
+      ctx.strokeStyle = 'rgba(251,113,133,' + (0.55 * st) + ')';
+      ctx.lineWidth = 1.8; ctx.lineCap = 'round';
+      ctx.beginPath();
+      for (var ai = 0; ai <= 26; ai++){
+        var ang = ai * 0.34 + tunTime * (2.6 + vi * 0.5) * (vi % 2 ? 1 : -1);
+        var rad = rr * (ai / 26);
+        var px = vx + Math.cos(ang) * rad, py = vy + Math.sin(ang) * rad * 0.8;
+        if (ai === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // streamlines / particles
+  if (tunState.stream){
+    var turb = clamp(co.dAlpha / 6, 0, 1);
+    ctx.save(); ctx.lineCap = 'round';
+    for (var i = 0; i < tunParts.length; i++){
+      var p = tunParts[i];
+      var v = tunnelVelocityScreen(p.x, p.y, g, aRad, Gamma);
+      var vx = v[0], vy = v[1];
+      if (turb > 0){
+        var X = p.x - x0, Y = -(p.y - y0);
+        if (X > c * 0.05 && X < c * 2.4 && Math.abs(Y) < c * 0.18 + 0.22 * X){
+          var amp = turb * 0.9;
+          vx += Math.sin(tunTime * 6.5 + p.y * 0.09 + p.x * 0.05) * amp;
+          vy += (Math.sin(tunTime * 8.0 + p.x * 0.07) * 0.55 + 0.35) * amp;
+        } else if (X > -c * 0.35 && X <= c * 0.05 && Y > 0 && Y < c * 0.38){
+          vx *= (1 - 0.55 * turb); vy = vy * (1 - 0.55 * turb) + Math.sin(tunTime * 7 + p.x * 0.15) * 0.5 * turb;
+        }
+      }
+      p.x += vx * speedK * dt;
+      p.y += vy * speedK * dt;
+      var X2 = p.x - x0, Y2 = -(p.y - y0);
+      var xb = X2 * Math.cos(aRad) + Y2 * Math.sin(aRad);
+      var yb = -X2 * Math.sin(aRad) + Y2 * Math.cos(aRad);
+      var inside = (xb * xb) / (g.a * g.a * 1.02) + (yb * yb) / (g.b * g.b * 1.15) < 1;
+      if (inside || p.x > W + 14 || p.y < -18 || p.y > H + 18){
+        p.x = -10 - Math.random() * 26;
+        p.y = 6 + Math.random() * (H - 12);
+        for (var k0 = 0; k0 < p.tr.length; k0++) p.tr[k0] = [p.x, p.y];
+      }
+      p.tr.push([p.x, p.y]); if (p.tr.length > 6) p.tr.shift();
+      // draw trail
+      var sp = clamp(v[2], 0, 2.4);
+      var alpha = 0.28 + 0.34 * clamp(sp / 1.6, 0, 1);
+      var col = sp > 1.35 ? '125,211,252' : '56,189,248';
+      for (var k = 1; k < p.tr.length; k++){
+        ctx.strokeStyle = 'rgba(' + col + ',' + (alpha * k / p.tr.length * 1.5).toFixed(3) + ')';
+        ctx.lineWidth = 1.35;
+        ctx.beginPath(); ctx.moveTo(p.tr[k - 1][0], p.tr[k - 1][1]); ctx.lineTo(p.tr[k][0], p.tr[k][1]); ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  // airfoil
+  ctx.save();
+  ctx.translate(x0, y0);
+  ctx.rotate(-aRad);
+  ctx.beginPath();
+  var xs = [], kk, x, yy;
+  for (kk = 0; kk <= 34; kk++){
+    x = kk / 34;
+    yy = nacaY(x, tunState.camber / 100, TUN.p, TUN.thick);
+    var pxu = (x - 0.5) * c, pyu = -(yy.yc + yy.yt) * c;
+    if (kk === 0) ctx.moveTo(pxu, pyu); else ctx.lineTo(pxu, pyu);
+  }
+  for (kk = 34; kk >= 0; kk--){
+    x = kk / 34;
+    yy = nacaY(x, tunState.camber / 100, TUN.p, TUN.thick);
+    var pxl = (x - 0.5) * c, pyl = -(yy.yc - yy.yt) * c;
+    ctx.lineTo(pxl, pyl);
+  }
+  ctx.closePath();
+  var wg = ctx.createLinearGradient(0, -c * 0.3, 0, c * 0.3);
+  wg.addColorStop(0, '#2e5f8f'); wg.addColorStop(0.5, '#16324e'); wg.addColorStop(1, '#0c1f34');
+  ctx.fillStyle = wg; ctx.fill();
+  ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 2; ctx.stroke();
+  // chord dashed line
+  ctx.strokeStyle = 'rgba(125,211,252,.4)'; ctx.lineWidth = 1; ctx.setLineDash([4, 5]);
+  ctx.beginPath(); ctx.moveTo(-0.5 * c, 0); ctx.lineTo(0.5 * c, 0); ctx.stroke();
+  ctx.setLineDash([]);
+  // leading-edge highlight
+  ctx.fillStyle = '#e0f2fe';
+  ctx.beginPath(); ctx.arc(-0.5 * c, -nacaY(0, tunState.camber / 100, TUN.p, TUN.thick).yc * c, 2.2, 0, 6.3); ctx.fill();
+  ctx.restore();
+
+  // AoA arc + relative wind indicator near quarter chord
+  var qx = x0 - 0.25 * c * Math.cos(aRad), qy = y0 + 0.25 * c * Math.sin(aRad);
+  ctx.save();
+  ctx.strokeStyle = 'rgba(252,211,77,.85)'; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.arc(qx, qy, Math.min(38, c * 0.32), aRad > 0 ? -aRad : 0, aRad > 0 ? 0 : -aRad); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(qx, qy); ctx.lineTo(qx + 44, qy); ctx.strokeStyle = 'rgba(125,211,252,.5)'; ctx.setLineDash([3, 4]); ctx.stroke(); ctx.setLineDash([]);
+  ctx.font = '700 11px JetBrains Mono, Pretendard, monospace';
+  ctx.fillStyle = '#fcd34d'; ctx.textBaseline = 'bottom';
+  ctx.fillText('α = ' + (tunState.alpha >= 0 ? '+' : '') + tunState.alpha.toFixed(1) + '°', qx + 8, qy + (tunState.alpha >= 0 ? -4 : 14));
+  ctx.restore();
+
+  // wind arrow top-left
+  ctx.save();
+  var wa = 0.5 + 0.5 * (tunState.V - 2) / 23;
+  arrow(ctx, 14, 20, 14 + 26 + 26 * wa, 20, 'rgba(125,211,252,' + (0.55 + 0.4 * wa) + ')', 2.2, '바람 ' + tunState.V.toFixed(1) + ' m/s', 6, 14);
+  ctx.restore();
+
+  // forces
+  if (tunState.forces){
+    var F = tunnelForces(tunState.alpha, tunState.V, tunState.camber);
+    var maxLen = Math.min(W, H) * 0.30;
+    var Fmax = Math.max(F.L, F.D, TUN.Wref, 6);
+    var sL = F.L / Fmax * maxLen, sD = F.D / Fmax * maxLen, sW = TUN.Wref / Fmax * maxLen, sT = F.D / Fmax * maxLen;
+    // lift: up (screen -y); drag: +x; thrust: -x; weight: +y
+    arrow(ctx, qx, qy, qx, qy - sL, '#34d399', 3.4, 'L ' + F.L.toFixed(0) + 'N', 8, 0);
+    arrow(ctx, qx, qy, qx + sD, qy, '#fb7185', 3.4, 'D ' + F.D.toFixed(1) + 'N', 6, 14);
+    arrow(ctx, qx, qy, qx - sT, qy, '#f59e0b', 3.0, 'T', 0, -13);
+    arrow(ctx, qx, qy, qx, qy + sW, '#a78bfa', 3.0, 'W', 8, 0);
+    // origin dot
+    ctx.fillStyle = '#e0f2fe'; ctx.beginPath(); ctx.arc(qx, qy, 2.6, 0, 6.3); ctx.fill();
+  }
+
+  // stall label
+  if (co.dAlpha > 0){
+    ctx.save();
+    ctx.font = '800 12px Pretendard, system-ui, sans-serif';
+    var txt = '실속! 후류 박리';
+    var tw = ctx.measureText(txt).width;
+    ctx.fillStyle = 'rgba(244,63,94,.88)';
+    roundRect(ctx, W - tw - 24, 10, tw + 14, 22, 8); ctx.fill();
+    ctx.fillStyle = '#ffe4e6'; ctx.textBaseline = 'middle'; ctx.fillText(txt, W - tw - 17, 21.5);
+    ctx.restore();
+  }
+}
+
+function roundRect(ctx, x, y, w, h, r){
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function updateTunnelUI(){
+  var F = tunnelForces(tunState.alpha, tunState.V, tunState.camber);
+  document.getElementById('tAlphaVal').textContent = (tunState.alpha >= 0 ? '+' : '') + tunState.alpha.toFixed(1) + '°';
+  document.getElementById('tSpeedVal').textContent = tunState.V.toFixed(1) + ' m/s';
+  document.getElementById('tCamberVal').textContent = tunState.camber.toFixed(1) + '%';
+  document.getElementById('tL').innerHTML = F.L.toFixed(1) + '<small>N</small>';
+  document.getElementById('tLsub').textContent = 'C_L ' + F.CL.toFixed(2);
+  document.getElementById('tD').innerHTML = F.D.toFixed(F.D < 10 ? 2 : 1) + '<small>N</small>';
+  document.getElementById('tDsub').textContent = 'C_D ' + F.CD.toFixed(3);
+  document.getElementById('tLD').textContent = F.LD.toFixed(1);
+  document.getElementById('tLDsub').textContent = F.LD > 10 ? '활공에 유리' : (F.LD > 5 ? '보통' : '항력이 큼');
+  document.getElementById('tAs').innerHTML = F.aStall.toFixed(1) + '<small>°</small>';
+  var badge = document.getElementById('tunnelBadge');
+  var margin = F.aStall - tunState.alpha;
+  if (margin < 0){
+    badge.className = 'badge bad';
+    badge.textContent = '실속! 양력 급감 · 항력 급증';
+    document.getElementById('tAssub').textContent = '지금 α가 임계각보다 ' + (-margin).toFixed(1) + '° 큼';
+  } else if (margin < 2.2){
+    badge.className = 'badge warn';
+    badge.textContent = '실속 임박 (α_s − ' + margin.toFixed(1) + '°)';
+    document.getElementById('tAssub').textContent = '임계각까지 ' + margin.toFixed(1) + '° 남음';
+  } else {
+    badge.className = 'badge ok';
+    badge.textContent = '정상 비행 (양력 > 0 · 흐름 부착)';
+    document.getElementById('tAssub').textContent = '임계각까지 ' + margin.toFixed(1) + '° 여유';
+  }
+}
+
+/* tunnel controls wiring */
+var tAlpha = document.getElementById('tAlpha'), tSpeed = document.getElementById('tSpeed'), tCamber = document.getElementById('tCamber');
+tAlpha.addEventListener('input', function(){
+  tunState.alpha = parseFloat(tAlpha.value);
+  updateTunnelUI(); buildPressureField();
+});
+tSpeed.addEventListener('input', function(){
+  tunState.V = parseFloat(tSpeed.value);
+  updateTunnelUI();
+});
+tCamber.addEventListener('input', function(){
+  tunState.camber = parseFloat(tCamber.value);
+  updateTunnelUI(); buildPressureField();
+});
+document.getElementById('togStream').addEventListener('click', function(){
+  tunState.stream = !tunState.stream; this.setAttribute('aria-pressed', tunState.stream ? 'true' : 'false');
+});
+document.getElementById('togPressure').addEventListener('click', function(){
+  tunState.pressure = !tunState.pressure; this.setAttribute('aria-pressed', tunState.pressure ? 'true' : 'false');
+});
+document.getElementById('togForces').addEventListener('click', function(){
+  tunState.forces = !tunState.forces; this.setAttribute('aria-pressed', tunState.forces ? 'true' : 'false');
+});
+
+var tunResizeTimer = null;
+window.addEventListener('resize', function(){
+  clearTimeout(tunResizeTimer);
+  tunResizeTimer = setTimeout(function(){ buildTunnelGeo(); }, 120);
+});
+
+function tunnelLoop(t){
+  var dt = Math.min(0.05, (t - tunLastT) / 1000 || 0.016);
+  tunLastT = t;
+  if (tabActive === 'basics') drawTunnel(dt);
+  requestAnimationFrame(tunnelLoop);
+}
+
+// expose for later modules
+window.__bf = window.__bf || {};
+window.__bf.helpers = { $: $, $$: $$, clamp: clamp, DPR: DPR, fitCanvas: fitCanvas, roundRect: roundRect, arrow: arrow, tabActive: function(){ return tabActive; }, reduceMotion: reduceMotion };
+window.__bf.redrawTunnel = function(){ if (tabActive === 'basics'){ buildTunnelGeo(); updateTunnelUI(); } };
+
+updateTunnelUI();
+requestAnimationFrame(tunnelLoop);
+})();
+
+/* =====================================================================
+   TAB 2 : FLAPPING FIGURE-8 ANIMATION
+   ===================================================================== */
+(function(){
+'use strict';
+var H = window.__bf.helpers;
+var $ = H.$, clamp = H.clamp, fitCanvas = H.fitCanvas, arrow = H.arrow, roundRect = H.roundRect;
+
+var cv = document.getElementById('flapCanvas');
+var state = { playing: !H.reduceMotion, speed: 1.0, phase: 0.0, mode: 'forward' };
+
+var PH = {
+  forward: [
+    { key: 0, name: '다운스트로크', pct: '0–50%', title: '다운스트로크 — 날개를 최대로 펼쳐 앞·아래로',
+      desc: '날개를 완전히 펼치고(면적 최대) 앞·아래로 내리찍는다. 날개 전체가 공기를 <b>아래·뒤로</b> 밀어내 <b>양력과 추력이 동시에</b> 생긴다. 전진 비행 추력의 대부분이 이 구간에서 나온다.' },
+    { key: 1, name: '회외 (전환)', pct: '50–58%', title: '회외 — 다운스트로크 끝, 손바닥을 위로 뒤집는다',
+      desc: '다운스트로크가 끝나는 순간 <b>소흉근</b>이 날개를 위로 당기며 회외시킨다(앞전이 위·바깥으로). 동시에 팔꿈치·손목을 굽혀 날개를 접고 1차 비행깃을 부채처럼 벌려, 이어지는 업스트로크에서 <b>음의 양력과 항력을 최소화</b>할 준비를 한다.' },
+    { key: 2, name: '업스트로크', pct: '58–94%', title: '업스트로크 — 접은 날개로 뒤·위로 (회수 동작)',
+      desc: '날개를 접고(면적·관성 모멘트 감소) 1차 비행깃 사이로 공기를 통과시켜 <b>아래로 누르는 힘(음의 양력)을 최소화</b>하며 뒤·위로 되돌아온다. 이 구간에서는 양력을 거의 만들지 않고 다음 다운스트로크를 준비한다.' },
+    { key: 3, name: '회내 (전환)', pct: '94–100%', title: '회내 — 꼭대기에서 앞전을 아래로 돌리며 날개 펼치기',
+      desc: '업스트로크 끝, <b>대흉근</b>이 앞전을 아래·안쪽으로 회전(회내)시키고 날개를 다시 최대로 펼친다. 날개가 펼쳐지며 받음각이 양수가 되어 이제 다시 공기를 아래로 밀 준비가 된다.' }
+  ],
+  hover: [
+    { key: 0, name: '다운스트로크', pct: '0–50%', title: '다운스트로크 — 벌새도 아래로 밀어 양력 생산',
+      desc: '호버링에서는 날개를 거의 접지 않고 크게 뒤집어가며 젓는다. 다운스트로크에서 공기를 <b>거의 수직 아래로</b> 밀어 양력을 만든다(이때 앞전 와류 LEV가 큰 역할).' },
+    { key: 1, name: '회외 (전환)', pct: '50–58%', title: '회외 — 날개를 180° 뒤집는 중',
+      desc: '스트로크 끝에서 손목·어깨를 돌려 날개를 뒤집는다. 양력이 잠깐 줄지만 곧 <b>업스트로크에서도 양력</b>을 낼 수 있도록 앞전의 방향을 바꾼다.' },
+    { key: 2, name: '업스트로크', pct: '58–94%', title: '업스트로크 — 뒤집힌 날개로 다시 아래로 밀기',
+      desc: '벌새는 날개를 뒤집어 업스트로크에서도 날개를 아래로 밀어 <b>양력을 낸다</b>(전체 양력의 25~33%). 이 때문에 옆에서 보면 날개끝이 <b>8자형(아날레마)</b>을 그린다. 전진 비행에서는 이 구간을 접어서 회수만 한다.' },
+    { key: 3, name: '회내 (전환)', pct: '94–100%', title: '회내 — 다시 뒤집어 다음 다운스트로크 준비',
+      desc: '업스트로크 끝에서 날개를 원래 방향으로 되돌려 앞전을 내린다. 이제 다음 다운스트로크가 시작된다.' }
+  ]
+};
+
+function phaseIndex(p){
+  if (p < 0.50) return 0;
+  if (p < 0.58) return 1;
+  if (p < 0.94) return 2;
+  return 3;
+}
+function ease(t){ t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }
+function foldF(p, mode){
+  if (mode === 'hover') return 1;
+  if (p < 0.50) return 1;
+  if (p < 0.58) return 1 - 0.26 * ease((p - 0.50) / 0.08);
+  if (p < 0.94) return 0.74;
+  return 0.74 + 0.26 * ease((p - 0.94) / 0.06);
+}
+function fanF(p, mode){
+  if (mode === 'hover') return 0.22;
+  if (p < 0.50) return 0.06;
+  if (p < 0.58) return 0.06 + 0.70 * ease((p - 0.50) / 0.08);
+  if (p < 0.94) return 0.76;
+  return 0.76 - 0.70 * ease((p - 0.94) / 0.06);
+}
+function chordF(p, mode){
+  if (mode === 'hover') return 0.94;
+  if (p < 0.50) return 1;
+  if (p < 0.58) return 1 - 0.24 * ease((p - 0.50) / 0.08);
+  if (p < 0.94) return 0.76;
+  return 0.76 + 0.24 * ease((p - 0.94) / 0.06);
+}
+function jetF(p, mode){
+  if (mode === 'hover') return 0.92;
+  if (p < 0.50) return 1;
+  if (p < 0.58) return 1 - 0.83 * ease((p - 0.50) / 0.08);
+  if (p < 0.94) return 0.17;
+  return 0.17 + 0.83 * ease((p - 0.94) / 0.06);
+}
+
+function flapGeo(W, Hh){
+  var Lw = Math.min(Hh * 0.60, W * 0.46);
+  var S0 = { x: W * 0.30, y: Hh * 0.47 };
+  var tilt = (state.mode === 'hover' ? 6 : 34) * Math.PI / 180;
+  var e1 = { x: Math.cos(tilt), y: Math.sin(tilt) };
+  var e2 = { x: -Math.sin(tilt), y: Math.cos(tilt) };
+  var M = { x: S0.x + Lw * 0.72 * e1.x, y: S0.y + Lw * 0.72 * e1.y };
+  var A = Lw * 0.27, B = Lw * (state.mode === 'hover' ? 0.115 : 0.125);
+  return { Lw: Lw, S0: S0, e1: e1, e2: e2, M: M, A: A, B: B, tilt: tilt, W: W, H: Hh };
+}
+
+function tipAt(p, geo){
+  var tau = 2 * Math.PI * p;
+  var X = -geo.A * Math.cos(tau);
+  var Yp = -geo.B * Math.sin(2 * tau);
+  var rx = geo.M.x + X * geo.e1.x + Yp * geo.e2.x;
+  var ry = geo.M.y + X * geo.e1.y + Yp * geo.e2.y;
+  var f = foldF(p, state.mode);
+  return { x: geo.S0.x + (rx - geo.S0.x) * f, y: geo.S0.y + (ry - geo.S0.y) * f };
+}
+
+function drawFlap(){
+  var f = fitCanvas(cv);
+  var ctx = f.ctx, W = f.w, Hh = f.h, p = state.phase, mode = state.mode;
+  var geo = flapGeo(W, Hh);
+  var ph = phaseIndex(p);
+
+  ctx.clearRect(0, 0, W, Hh);
+  var bg = ctx.createLinearGradient(0, 0, 0, Hh);
+  bg.addColorStop(0, '#0b1b31'); bg.addColorStop(1, '#06101e');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, Hh);
+
+  // grid
+  ctx.strokeStyle = 'rgba(125,211,252,.05)'; ctx.lineWidth = 1;
+  for (var gx = 0; gx < W; gx += 28){ ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, Hh); ctx.stroke(); }
+  for (var gy = 0; gy < Hh; gy += 28){ ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
+
+  // trail (figure-eight)
+  ctx.save();
+  ctx.lineWidth = 2.2; ctx.strokeStyle = 'rgba(125,211,252,.46)';
+  ctx.beginPath();
+  for (var i = 0; i <= 180; i++){
+    var q = i / 180;
+    var tp = tipAt(q, geo);
+    if (i === 0) ctx.moveTo(tp.x, tp.y); else ctx.lineTo(tp.x, tp.y);
+  }
+  ctx.closePath(); ctx.stroke();
+  // highlighted recent segment
+  ctx.lineWidth = 3; ctx.strokeStyle = '#7dd3fc'; ctx.lineShadow = '#38bdf8'; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  ctx.beginPath();
+  for (var j = 0; j <= 26; j++){
+    var qq = p - 0.22 + 0.22 * j / 26;
+    var q2 = ((qq % 1) + 1) % 1;
+    var tp2 = tipAt(q2, geo);
+    if (j === 0) ctx.moveTo(tp2.x, tp2.y); else ctx.lineTo(tp2.x, tp2.y);
+  }
+  ctx.stroke();
+  ctx.restore();
+
+  // labels around trail
+  ctx.save();
+  ctx.font = '600 10.5px Pretendard, system-ui, sans-serif';
+  ctx.fillStyle = 'rgba(147,171,205,.9)';
+  var labDown = tipAt(0.25, geo), labUp = tipAt(0.75, geo);
+  ctx.textAlign = 'center';
+  ctx.fillText('다운스트로크', clamp(labDown.x + geo.e1.x * 26, 56, W - 56), clamp(labDown.y + geo.e1.y * 26 + 16, 16, Hh - 8));
+  ctx.fillText('업스트로크', clamp(labUp.x - geo.e1.x * 26, 56, W - 56), clamp(labUp.y - geo.e1.y * 26 - 8, 16, Hh - 8));
+  ctx.restore();
+
+  // wing geometry at phase p
+  var T = tipAt(p, geo);
+  var dx = T.x - geo.S0.x, dy = T.y - geo.S0.y;
+  var len = Math.sqrt(dx * dx + dy * dy) || 1;
+  var ux = dx / len, uy = dy / len;
+  var nx = -uy, ny = ux; // trailing-edge side
+  var ch = len * 0.36 * chordF(p, mode);
+  var fan = fanF(p, mode);
+  var S0 = geo.S0;
+
+  // air jet arrows (draw before wing)
+  var jf = jetF(p, mode);
+  var jdirX, jdirY;
+  if (mode === 'hover'){ jdirX = 0; jdirY = 1; }
+  else { jdirX = -0.50; jdirY = 0.865; }
+  ctx.save();
+  for (var k = 0; k < 3; k++){
+    var s = 0.34 + k * 0.25;
+    var bx = S0.x + ux * len * s + nx * ch * 0.55;
+    var by = S0.y + uy * len * s + ny * ch * 0.55;
+    var jl = geo.Lw * (0.14 + 0.16 * jf) * (0.78 + 0.22 * Math.sin(k * 1.3 + p * 20));
+    arrow(ctx, bx, by, bx + jdirX * jl, by + jdirY * jl, 'rgba(251,113,133,' + (0.35 + 0.6 * jf) + ')', 2.6);
+  }
+  ctx.restore();
+
+  // wing fill
+  ctx.save();
+  var rootLE = { x: S0.x - nx * ch * 0.06, y: S0.y - ny * ch * 0.06 };
+  var rootTE = { x: S0.x + nx * ch, y: S0.y + ny * ch };
+  var ctrlLE = { x: (S0.x + T.x) / 2 - nx * len * 0.05, y: (S0.y + T.y) / 2 - ny * len * 0.05 };
+  var tipTE = { x: T.x + nx * ch * 0.86, y: T.y + ny * ch * 0.86 };
+  var ctrlTE = { x: (T.x + rootTE.x) / 2 + nx * ch * 0.18, y: (T.y + rootTE.y) / 2 + ny * ch * 0.18 };
+  ctx.beginPath();
+  ctx.moveTo(rootLE.x, rootLE.y);
+  ctx.quadraticCurveTo(ctrlLE.x, ctrlLE.y, T.x, T.y);
+  ctx.lineTo(tipTE.x, tipTE.y);
+  ctx.quadraticCurveTo(ctrlTE.x, ctrlTE.y, rootTE.x, rootTE.y);
+  ctx.closePath();
+  var wgrad = ctx.createLinearGradient(S0.x, S0.y, T.x, T.y);
+  wgrad.addColorStop(0, 'rgba(56,189,248,.16)');
+  wgrad.addColorStop(0.55, 'rgba(56,189,248,.28)');
+  wgrad.addColorStop(1, 'rgba(125,211,252,.46)');
+  ctx.fillStyle = wgrad; ctx.fill();
+  // leading edge line
+  ctx.strokeStyle = '#bae6fd'; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(rootLE.x, rootLE.y); ctx.quadraticCurveTo(ctrlLE.x, ctrlLE.y, T.x, T.y); ctx.stroke();
+
+  // secondaries (inner 60%)
+  ctx.lineCap = 'round';
+  for (var si = 0; si < 8; si++){
+    var ss = 0.07 + si * 0.07;
+    var a0x = S0.x + ux * len * ss + nx * ch * 0.42, a0y = S0.y + uy * len * ss + ny * ch * 0.42;
+    var a1x = S0.x + ux * len * (ss - 0.035) + nx * ch * (0.96 + 0.05 * Math.cos(si)), a1y = S0.y + uy * len * (ss - 0.035) + ny * ch * (0.96 + 0.05 * Math.cos(si));
+    ctx.strokeStyle = 'rgba(96,165,250,' + (0.62 + 0.25 * (si % 2)) + ')';
+    ctx.lineWidth = Math.max(3, len * 0.03);
+    ctx.beginPath(); ctx.moveTo(a0x, a0y); ctx.lineTo(a1x, a1y); ctx.stroke();
+  }
+  // primaries (outer 35%) fanning with phase
+  var pn = 5;
+  for (var pi = 0; pi < pn; pi++){
+    var sp = 0.62 + pi * 0.082;
+    var pbx = S0.x + ux * len * sp + nx * ch * 0.34, pby = S0.y + uy * len * sp + ny * ch * 0.34;
+    // direction: rotate n toward -u by angle beta
+    var beta = (-0.10 + pi * 0.09) + fan * (pi - 2) * 0.34;
+    // rotate n by beta (rotation is in the plane of -u,n) : dir = cos(beta)*n - sin(beta)*u
+    var dirx = Math.cos(beta) * nx - Math.sin(beta) * ux;
+    var diry = Math.cos(beta) * ny - Math.sin(beta) * uy;
+    var fl = len * (0.20 + 0.055 * pi) * (0.92 + 0.20 * fan);
+    var ex = pbx + dirx * fl, ey = pby + diry * fl;
+    ctx.strokeStyle = 'rgba(45,212,191,' + (0.72 + 0.08 * (pi % 3)) + ')';
+    ctx.lineWidth = Math.max(3.5, len * (0.040 + 0.004 * pi));
+    ctx.beginPath(); ctx.moveTo(pbx, pby); ctx.quadraticCurveTo((pbx + ex) / 2 + nx * fl * 0.10, (pby + ey) / 2 + ny * fl * 0.10, ex, ey); ctx.stroke();
+  }
+  ctx.restore();
+
+  // body (stylized bird)
+  ctx.save();
+  var bx0 = W * 0.17, by0 = Hh * 0.59;
+  var brx = W * 0.085, bry = Hh * 0.080;
+  if (state.mode === 'hover'){
+    bx0 = W * 0.22; by0 = Hh * 0.66;
+  }
+  // tail
+  ctx.fillStyle = '#123150'; ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(bx0 - brx * 0.7, by0 - bry * 0.2);
+  ctx.lineTo(bx0 - brx * 2.2, by0 - bry * 0.55);
+  ctx.lineTo(bx0 - brx * 2.05, by0 + bry * 0.35);
+  ctx.lineTo(bx0 - brx * 0.7, by0 + bry * 0.4);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  // body ellipse
+  ctx.beginPath(); ctx.ellipse(bx0, by0, brx, bry, -0.12, 0, 6.3); ctx.fill(); ctx.stroke();
+  // head
+  var hx = bx0 + brx * 0.92, hy = by0 - bry * 0.72;
+  ctx.beginPath(); ctx.arc(hx, hy, brx * 0.42, 0, 6.3); ctx.fill(); ctx.stroke();
+  // beak
+  ctx.beginPath(); ctx.moveTo(hx + brx * 0.36, hy - brx * 0.05); ctx.lineTo(hx + brx * 0.95, hy + brx * 0.08); ctx.lineTo(hx + brx * 0.30, hy + brx * 0.2); ctx.closePath(); ctx.fillStyle = '#f59e0b'; ctx.fill();
+  // eye
+  ctx.beginPath(); ctx.arc(hx + brx * 0.12, hy - brx * 0.08, Math.max(1.4, brx * 0.07), 0, 6.3); ctx.fillStyle = '#04121f'; ctx.fill();
+  ctx.restore();
+
+  // shoulder marker
+  ctx.fillStyle = '#e0f2fe'; ctx.beginPath(); ctx.arc(S0.x, S0.y, 3.2, 0, 6.3); ctx.fill();
+
+  // velocity vector at the tip
+  var pa = tipAt(((p - 0.008) % 1 + 1) % 1, geo), pb2 = tipAt((p + 0.008) % 1, geo);
+  var vx = pb2.x - pa.x, vy = pb2.y - pa.y, vm = Math.sqrt(vx * vx + vy * vy);
+  if (vm > 0.01){
+    var vl = 26 + clamp(vm * 7, 0, 30);
+    arrow(ctx, T.x, T.y, T.x + vx / vm * vl, T.y + vy / vm * vl, '#f59e0b', 3, 'v날개끝', 7, -8);
+  }
+  // wingtip dot
+  ctx.fillStyle = '#fde68a'; ctx.beginPath(); ctx.arc(T.x, T.y, 3.4, 0, 6.3); ctx.fill();
+
+  // top-left HUD
+  ctx.save();
+  ctx.font = '800 12px Pretendard, system-ui, sans-serif';
+  ctx.textBaseline = 'middle';
+  var label = (mode === 'hover' ? '호버링 · ' : '전진 비행 · ') + PH[mode][ph].name + ' ' + Math.round(p * 100) + '%';
+  var tw = ctx.measureText(label).width;
+  ctx.fillStyle = 'rgba(7,13,24,.72)'; roundRect(ctx, 10, 10, tw + 18, 24, 8); ctx.fill();
+  ctx.fillStyle = '#bae6fd'; ctx.fillText(label, 19, 22.5);
+
+  // mode corner note
+  ctx.font = '600 10.5px Pretendard, system-ui, sans-serif';
+  ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(147,171,205,.9)';
+  ctx.fillText('날개끝 궤적: 8자형 ∞', W - 12, Hh - 12);
+  ctx.restore();
+}
+
+/* ---------- UI sync ---------- */
+var elSpeedVal = document.getElementById('flapSpeedVal');
+var elPhase = document.getElementById('flapPhase');
+var elPhaseVal = document.getElementById('flapPhaseVal');
+var elPlay = document.getElementById('flapPlay');
+var elBadge = document.getElementById('flapBadge');
+var elPhTitle = document.getElementById('phTitle');
+var elPhDesc = document.getElementById('phDesc');
+var chipEls = Array.prototype.slice.call(document.querySelectorAll('#phaseChips div'));
+var lastPhaseShown = -1, lastModeShown = '';
+
+function syncFlapUI(force){
+  var ph = phaseIndex(state.phase);
+  elPhaseVal.textContent = Math.round(state.phase * 360) + '°';
+  elPhase.value = Math.round(state.phase * 359);
+  var info = PH[state.mode][ph];
+  elBadge.textContent = info.name;
+  elBadge.className = 'badge ' + (ph === 2 ? 'neutral' : (ph === 1 || ph === 3 ? 'warn' : 'info'));
+  if (force || ph !== lastPhaseShown || state.mode !== lastModeShown){
+    lastPhaseShown = ph; lastModeShown = state.mode;
+    chipEls.forEach(function(c, i){ c.classList.toggle('on', i === ph); });
+    elPhTitle.textContent = info.title;
+    elPhDesc.innerHTML = info.desc;
+  }
+  elPlay.textContent = state.playing ? '⏸ 일시정지' : '▶ 재생';
+}
+
+document.getElementById('flapSpeed').addEventListener('input', function(){
+  state.speed = parseFloat(this.value);
+  elSpeedVal.textContent = '×' + state.speed.toFixed(2).replace(/0$/, '');
+});
+elPhase.addEventListener('input', function(){
+  state.playing = false;
+  state.phase = (parseFloat(this.value) % 360) / 360;
+  syncFlapUI(true);
+});
+elPlay.addEventListener('click', function(){
+  state.playing = !state.playing;
+  syncFlapUI();
+});
+Array.prototype.forEach.call(document.querySelectorAll('.segbtn[data-fmode]'), function(b){
+  b.addEventListener('click', function(){
+    state.mode = b.getAttribute('data-fmode');
+    Array.prototype.forEach.call(document.querySelectorAll('.segbtn[data-fmode]'), function(x){
+      x.setAttribute('aria-pressed', x === b ? 'true' : 'false');
+    });
+    syncFlapUI(true);
+  });
+});
+
+var lastT = 0;
+function flapLoop(t){
+  var dt = Math.min(0.05, (t - lastT) / 1000 || 0.016);
+  lastT = t;
+  if (H.tabActive() === 'flap'){
+    if (state.playing){
+      state.phase = (state.phase + dt * state.speed / 1.6) % 1;
+      syncFlapUI();
+    }
+    drawFlap();
+  }
+  requestAnimationFrame(flapLoop);
+}
+window.__bf.redrawFlap = function(){ syncFlapUI(true); if (H.tabActive() === 'flap') drawFlap(); };
+
+var rTimer = null;
+window.addEventListener('resize', function(){
+  clearTimeout(rTimer);
+  rTimer = setTimeout(function(){ if (H.tabActive() === 'flap') drawFlap(); }, 120);
+});
+
+syncFlapUI(true);
+requestAnimationFrame(flapLoop);
+})();
+
+/* =====================================================================
+   TAB 3 helpers (power curve) + TAB 4 (human flight calculator)
+   ===================================================================== */
+(function(){
+'use strict';
+var H = window.__bf.helpers;
+var $ = H.$, clamp = H.clamp, fitCanvas = H.fitCanvas;
+
+/* =====================================================================
+   POWER CURVE SVG (Tab 3)
+   ===================================================================== */
+function buildPowerChart(){
+  var svg = document.getElementById('powerChart');
+  if (!svg) return;
+  var rho = 1.225, Wt = 4.6 * 9.81, S = 0.65, AR = 6.2, cd0 = 0.028, e = 0.8, CLmax = 1.3;
+  var b2 = AR * S;
+  function Pind(V){ return 2 * Wt * Wt / (rho * V * Math.PI * b2 * e); }
+  function Ppar(V){ return 0.5 * rho * V * V * V * S * cd0; }
+  function Ptot(V){ return Pind(V) + Ppar(V); }
+  var Vstall = Math.sqrt(2 * Wt / (rho * S * CLmax));
+  var Vmin = 4.5, Vmax = 30;
+  var bestP = { v: 0, p: 1e9 }, bestGlide = { v: 0, d: 1e9 };
+  for (var v = Vmin; v <= Vmax; v += 0.05){
+    var pp = Ptot(v);
+    if (pp < bestP.p) bestP = { v: v, p: pp };
+    var drag = pp / v;
+    if (drag < bestGlide.d) bestGlide = { v: v, d: drag };
+  }
+  var LDglide = Wt / bestGlide.d;
+  var sinkMin = bestP.p / Wt;
+  var Pmax = 300;
+  var X0 = 58, X1 = 618, Y0 = 18, Y1 = 282;
+  function sx(v){ return X0 + (v - Vmin) / (Vmax - Vmin) * (X1 - X0); }
+  function sy(p){ return Y1 - clamp(p / Pmax, 0, 1) * (Y1 - Y0); }
+  function path(fn){
+    var d = '';
+    for (var v = Vmin; v <= Vmax + 1e-6; v += 0.25){
+      var x = sx(v).toFixed(1), y = sy(fn(v)).toFixed(1);
+      d += (d ? 'L' : 'M') + x + ' ' + y + ' ';
+    }
+    return d;
+  }
+  var grid = '';
+  [0, 50, 100, 150, 200, 250, 300].forEach(function(p){
+    var y = sy(p).toFixed(1);
+    grid += '<line x1="' + X0 + '" y1="' + y + '" x2="' + X1 + '" y2="' + y + '" stroke="#1d2f49" stroke-width="1"/>';
+    grid += '<text x="' + (X0 - 7) + '" y="' + (+y + 3.5) + '" text-anchor="end" font-size="10.5" fill="#7f95b3" font-family="JetBrains Mono, monospace">' + p + '</text>';
+  });
+  for (var vt = 5; vt <= 30; vt += 5){
+    var x = sx(vt).toFixed(1);
+    grid += '<line x1="' + x + '" y1="' + Y0 + '" x2="' + x + '" y2="' + Y1 + '" stroke="#1d2f49" stroke-width="1"/>';
+    grid += '<text x="' + x + '" y="' + (Y1 + 15) + '" text-anchor="middle" font-size="10.5" fill="#7f95b3" font-family="JetBrains Mono, monospace">' + vt + '</text>';
+  }
+  // stall shade
+  var stallX = sx(Vstall).toFixed(1);
+  var xmp = sx(bestP.v).toFixed(1), xmd = sx(bestGlide.v).toFixed(1);
+  var ymp = sy(bestP.p).toFixed(1), ymd = sy(Ptot(bestGlide.v)).toFixed(1);
+  var out = ''
+    + '<defs>'
+    + '<linearGradient id="pcTotal" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#38bdf8"/><stop offset="1" stop-color="#2dd4bf"/></linearGradient>'
+    + '<linearGradient id="pcArea" x1="0" y1="0" x2="0" y2="1"><stop stop-color="rgba(56,189,248,.22)"/><stop offset="1" stop-color="rgba(56,189,248,0)"/></linearGradient>'
+    + '</defs>'
+    + '<rect x="' + X0 + '" y="' + Y0 + '" width="' + (stallX - X0).toFixed(1) + '" height="' + (Y1 - Y0) + '" fill="rgba(148,163,184,.13)"/>'
+    + '<text x="' + (X0 + 6) + '" y="' + (Y0 + 15) + '" font-size="10" fill="#9db0cb" font-family="Pretendard, sans-serif">실속 구간 (V &lt; ' + Vstall.toFixed(1) + ' m/s)</text>'
+    + grid
+    + '<path d="' + path(Ptot) + 'L ' + X1 + ' ' + Y1 + ' L ' + X0 + ' ' + Y1 + ' Z" fill="url(#pcArea)"/>'
+    + '<path d="' + path(Pind) + '" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5 4"/>'
+    + '<path d="' + path(Ppar) + '" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="5 4"/>'
+    + '<path d="' + path(Ptot) + '" fill="none" stroke="url(#pcTotal)" stroke-width="3.2" stroke-linecap="round"/>'
+    + '<line x1="' + xmp + '" y1="' + ymp + '" x2="' + xmp + '" y2="' + Y1 + '" stroke="#34d399" stroke-width="1.4" stroke-dasharray="3 3"/>'
+    + '<circle cx="' + xmp + '" cy="' + ymp + '" r="5" fill="#34d399" stroke="#04121f" stroke-width="1.6"/>'
+    + '<line x1="' + xmd + '" y1="' + ymd + '" x2="' + xmd + '" y2="' + Y1 + '" stroke="#f59e0b" stroke-width="1.4" stroke-dasharray="3 3"/>'
+    + '<circle cx="' + xmd + '" cy="' + ymd + '" r="5" fill="#f59e0b" stroke="#04121f" stroke-width="1.6"/>'
+    + '<text x="' + (+xmp + 6) + '" y="' + (+ymp - 8) + '" font-size="11" font-weight="700" fill="#6ee7b7" font-family="Pretendard, sans-serif">최소 출력·최소 침하 V_mp ≈ ' + bestP.v.toFixed(1) + ' m/s (' + Math.round(bestP.p) + ' W → 침하 ' + sinkMin.toFixed(2) + ' m/s)</text>'
+    + '<text x="' + (+xmd + 6) + '" y="' + (+ymd + 18) + '" font-size="11" font-weight="700" fill="#fcd34d" font-family="Pretendard, sans-serif">최대 활공 V_md ≈ ' + bestGlide.v.toFixed(1) + ' m/s (L/D ' + LDglide.toFixed(1) + ' : 1)</text>'
+    + '<text x="' + (X0 + 10) + '" y="' + (Y0 + 46) + '" font-size="11" font-weight="700" fill="#7dd3fc" font-family="Pretendard, sans-serif">유도 출력 ∝ 1/V (저속에서 급증)</text>'
+    + '<text x="' + (X1 - 10) + '" y="' + (Y0 + 20) + '" text-anchor="end" font-size="11" font-weight="700" fill="#fcd34d" font-family="Pretendard, sans-serif">형상·유해 출력 ∝ V³ (고속에서 급증)</text>'
+    + '<text x="' + (X1 - 10) + '" y="' + (Y0 + 36) + '" text-anchor="end" font-size="11" font-weight="700" fill="#9fe8ff" font-family="Pretendard, sans-serif">합계 출력 (U자형)</text>'
+    + '<text x="' + ((X0 + X1) / 2) + '" y="' + (Y1 + 30) + '" text-anchor="middle" font-size="11.5" fill="#97abc8" font-family="Pretendard, sans-serif">비행 속도 V (m/s)</text>'
+    + '<text x="16" y="' + ((Y0 + Y1) / 2) + '" text-anchor="middle" font-size="11.5" fill="#97abc8" font-family="Pretendard, sans-serif" transform="rotate(-90 16 ' + ((Y0 + Y1) / 2) + ')">필요 출력 (W)</text>';
+  svg.innerHTML = out;
+}
+
+/* =====================================================================
+   TAB 4 : HUMAN FLIGHT CALCULATOR
+   ===================================================================== */
+var MODES = {
+  flapper: {
+    key: 'flapper', name: '팔 날갯짓 (오니솝터)', badge: '팔 날갯짓',
+    ar: 6.5, cd0: 0.030, e: 0.78, flapping: 1.8, eta: 1.0, defaultSpan: 3.5,
+    gear: function(S){ return 10 + 1.0 * S; },
+    avail: function(m){ return 80 * (m / 70); }
+  },
+  pedal: {
+    key: 'pedal', name: '다리 페달 고정익', badge: '다리 페달 고정익',
+    ar: 25, cd0: 0.012, e: 0.85, flapping: 1.0, eta: 0.75, defaultSpan: 34,
+    gear: function(S){ return 4 + 0.85 * S; },
+    avail: function(m){ return 250 * (m / 70); }
+  },
+  glider: {
+    key: 'glider', name: '무동력 활공', badge: '무동력 활공',
+    ar: 7.5, cd0: 0.020, e: 0.80, flapping: 1.0, eta: 1.0, defaultSpan: 10,
+    gear: function(S){ return 5 + 0.6 * S; },
+    avail: function(){ return 0; }
+  },
+  ewing: {
+    key: 'ewing', name: '전기 보조 e-Wing', badge: '전기 보조 e-Wing',
+    ar: 6.9, cd0: 0.018, e: 0.80, flapping: 1.0, eta: 0.72, defaultSpan: 3.0,
+    gear: function(S){ return 10 + 1.0 * S + 6.4; },
+    avail: function(){ return 3500; }
+  }
+};
+var RHO = 1.225, G = 9.81, CLMAX = 1.3, ETA_BAT = 250, BAT_WH = 1600, BAT_USABLE = 0.85, EWING_CONT = 3500, EWING_PEAK = 12000;
+
+function computeHuman(m, b, key){
+  var M = MODES[key];
+  var S = b * b / M.ar;
+  var chord = S / b;
+  var gear = M.gear(S);
+  var mtot = m + gear;
+  var W = mtot * G;
+  var CLmd = Math.sqrt(Math.PI * M.e * M.ar * M.cd0);
+  var LDmax = 0.5 * Math.sqrt(Math.PI * M.e * M.ar / M.cd0);
+  var Vstall = Math.sqrt(2 * W / (RHO * S * CLMAX));
+  var Vmd = Math.sqrt(2 * W / (RHO * S * CLmd));
+  var Vmp = Vmd / Math.pow(3, 0.25);
+  var Vop = Math.max(Vmp, 1.1 * Vstall);
+  var CLop = Math.min(CLMAX, 2 * W / (RHO * S * Vop * Vop));
+  var CDop = M.cd0 + CLop * CLop / (Math.PI * M.e * M.ar);
+  var Dop = 0.5 * RHO * Vop * Vop * S * CDop;
+  var Paero = Dop * Vop * M.flapping;     // mechanical aero power (with flapping penalty)
+  var Preq = Paero / M.eta;               // comparable to available output (mech for human, elec for ewing)
+  var Pavail = M.avail(m);
+  return {
+    key: key, M: M, b: b, m: m, S: S, chord: chord, gear: gear, mtot: mtot, W: W,
+    CLmd: CLmd, LDmax: LDmax, Vstall: Vstall, Vmd: Vmd, Vmp: Vmp, Vop: Vop,
+    CLop: CLop, CDop: CDop, Dop: Dop, Paero: Paero, Preq: Preq, Pavail: Pavail, WS: mtot / S
+  };
+}
+
+function minSpanFor(m, key, test){
+  for (var b = 2; b <= 35.001; b += 0.5){
+    if (test(computeHuman(m, b, key))) return b;
+  }
+  return null;
+}
+
+function fmtP(w){
+  if (w >= 1000) return (w / 1000).toFixed(2) + ' kW';
+  if (w >= 100) return Math.round(w) + ' W';
+  return w.toFixed(1) + ' W';
+}
+function fmtN(n, d){
+  if (n >= 1000) return n.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return n.toFixed(d === undefined ? 1 : d);
+}
+
+var hState = { m: 70, b: 3.0, mode: 'ewing' };
+var elMass = document.getElementById('hMass'), elSpan = document.getElementById('hSpan');
+
+function verdictFor(R){
+  var key = R.key, m = R.m, b = R.b;
+  var v = { cls: 'bad', title: '', desc: '', reqLabel: '필요 출력', availLabel: '가용 출력', extraTag: R.M.name, extra: '' };
+  if (key === 'flapper'){
+    v.reqLabel = '필요 기계 출력 (날갯짓)'; v.availLabel = '팔 지속 출력';
+    var ratio = R.Preq / Math.max(R.Pavail, 0.01);
+    var muscleKg = R.Preq / 60;
+    var thickCm = muscleKg / 1050 / 0.12 * 100;
+    var minSpan = minSpanFor(m, key, function(x){ return x.Preq <= x.Pavail; });
+    if (ratio <= 1){
+      v.cls = 'ok';
+      v.title = '이론상 가능 — 필요 출력 ' + fmtP(R.Preq) + ' ≤ 팔 지속 출력 ' + fmtP(R.Pavail);
+      v.desc = '이 정도로 큰 날개라면 팔 출력만으로도 버틸 수 있다는 계산이지만, 실제 구조·관절·근육 질량을 고려하면 여전히 비현실적이다.';
+    } else {
+      v.cls = 'bad';
+      v.title = '불가능 — 필요 출력이 팔 지속 출력의 ' + ratio.toFixed(ratio >= 10 ? 0 : 1) + '배';
+      v.desc = '이 조건에서 날갯짓 비행에 ' + fmtP(R.Preq) + '의 기계 출력이 필요하지만, 팔로 낼 수 있는 지속 출력은 약 ' + fmtP(R.Pavail) + '뿐이다. '
+        + (minSpan ? ('스팬을 ' + minSpan.toFixed(1) + ' m 이상으로 키워야 이론상 조건을 맞출 수 있지만, 그만큼 기체가 무거워져 실제로는 거의 개선되지 않는다.') : '스팬을 35 m까지 키워도 팔 출력으로는 부족하다.')
+        + ' 게다가 이 출력을 내려면 지속 출력 60 W/kg 기준 비행 근육이 약 ' + muscleKg.toFixed(0) + ' kg 필요하고, 이를 가슴 앞면(≈0.12 m²)에 얹으면 두께가 약 ' + thickCm.toFixed(0) + ' cm에 이른다.';
+    }
+    v.extra = '필요 근육량 ≈ <b>' + muscleKg.toFixed(0) + ' kg</b> (지속 60 W/kg 가정) · 가슴 두께 ≈ <b>' + thickCm.toFixed(0) + ' cm</b> — 사람 대흉근(양쪽 합쳐 ~0.9 kg, 두께 2~3 cm)의 <b>' + (muscleKg / 0.9).toFixed(0) + '배</b>. '
+      + '참고로 Snowbird(2010)는 32 m 날개·44.7 kg 기체·다리 레그프레스로 19.3초를 날았다.';
+  } else if (key === 'pedal'){
+    v.reqLabel = '필요 페달 출력'; v.availLabel = '다리 지속 출력';
+    var r2 = R.Preq / Math.max(R.Pavail, 0.01);
+    var minSpan2 = minSpanFor(m, key, function(x){ return x.Preq <= x.Pavail; });
+    if (r2 <= 1){
+      v.cls = 'ok';
+      v.title = '인력 비행 가능! — 필요 ' + fmtP(R.Preq) + ' ≤ 가용 ' + fmtP(R.Pavail) + ' (' + Math.round((1 - r2) * 100) + '% 여유)';
+      v.desc = 'Daedalus 88(스팬 34.1 m, 공허 31.8 kg, 115 km 비행)과 비슷한 초경량 고정익 조건이다. 다리로 페달을 돌려 프로펠러를 돌리면 이론상 수평 비행이 유지된다. '
+        + '단, 6~8 m/s의 매우 느린 속도와 30 m 안팎의 거대한 날개, 무풍·평지 같은 조건이 필요하다.';
+    } else if (r2 <= 1.2){
+      v.cls = 'warn';
+      v.title = '경계선 — 필요 ' + fmtP(R.Preq) + ' vs 가용 ' + fmtP(R.Pavail) + ' (' + Math.round((r2 - 1) * 100) + '% 부족)';
+      v.desc = '초훈련 사이클리스트가 무풍 조건에서 짧은 시간만 버틸 수 있는 수준이다. '
+        + (minSpan2 ? ('스팬을 약 ' + minSpan2.toFixed(1) + ' m 이상으로 늘리면 여유가 생긴다.') : '스팬을 더 늘려도 기체 무게가 함께 늘어 한계가 있다.');
+    } else {
+      v.cls = 'bad';
+      v.title = '인력 비행 불가 — 필요 ' + fmtP(R.Preq) + ' vs 가용 ' + fmtP(R.Pavail) + ' (' + r2.toFixed(1) + '배 부족)';
+      v.desc = '이 날개폭에서는 다리 출력만으로 수평 비행을 유지할 수 없다. '
+        + (minSpan2 ? ('이 체중에서 인력 비행이 가능한 최소 스팬은 약 <b>' + minSpan2.toFixed(1) + ' m</b>이다.') : '스팬을 35 m까지 키워도 부족하므로 체중을 줄이거나 날개 효율(AR↑, 항력↓)을 높여야 한다.');
+    }
+    v.extra = '이 조건에서 필요 페달 출력 = 양력·항력 공력 출력 ' + fmtP(R.Paero) + ' ÷ 추진 효율 0.75 = <b>' + fmtP(R.Preq) + '</b>. '
+      + '항력 D = ' + R.Dop.toFixed(1) + ' N, 운용 속도 ' + R.Vop.toFixed(1) + ' m/s (' + (R.Vop * 3.6).toFixed(0) + ' km/h). 일반인의 20분 지속 출력은 150~200 W 수준이다.';
+  } else if (key === 'glider'){
+    v.reqLabel = '자체 필요 출력'; v.availLabel = '동력 없음 (위치 에너지)';
+    var sink = R.Paero / R.W;
+    var sinkGlide = R.Vmd / R.LDmax;
+    var drop = 1000 / R.LDmax;
+    if (sink <= 1.5){
+      v.cls = 'ok';
+      v.title = '활공 가능 — 최소 침하율 ' + sink.toFixed(2) + ' m/s · 활공비 ' + R.LDmax.toFixed(1) + ' : 1';
+      v.desc = '상승기류가 ' + sink.toFixed(1) + ' m/s만 불어도 제자리에서 상승하거나 체공(소어링)할 수 있다. 최적 활공 속도 ' + R.Vmd.toFixed(1) + ' m/s(' + (R.Vmd * 3.6).toFixed(0) + ' km/h)로 1 km를 가는 동안 고도는 ' + drop.toFixed(0) + ' m만 줄어든다(최소 침하 속도 ' + R.Vmp.toFixed(1) + ' m/s).';
+    } else if (sink <= 3.0){
+      v.cls = 'ok';
+      v.title = '활공 가능 — 최소 침하율 ' + sink.toFixed(2) + ' m/s · 활공비 ' + R.LDmax.toFixed(1) + ' : 1';
+      v.desc = '상승기류가 없으면 가장 천천히 내려갈 때도 1초에 ' + sink.toFixed(1) + ' m씩 내려간다. 고도 100 m에서 약 ' + (100 * R.LDmax / 1000).toFixed(2) + ' km를 활공할 수 있다. 최적 활공 속도 ' + R.Vmd.toFixed(1) + ' m/s.';
+    } else if (sink <= 6){
+      v.cls = 'warn';
+      v.title = '짧은 활공만 가능 — 침하율 ' + sink.toFixed(2) + ' m/s (윙수트 이하)';
+      v.desc = '날개가 너무 작아 하중이 크다. 실제로는 윙수트(2.5~3.5:1)처럼 빠르게 떨어지며, 상승기류에 의존해야 한다. 활공비 ' + R.LDmax.toFixed(1) + ' : 1.';
+    } else {
+      v.cls = 'bad';
+      v.title = '낙하급 — 활공 불가 (침하율 ' + sink.toFixed(2) + ' m/s)';
+      v.desc = '이 날개폭·하중으로는 활공이라 부를 수 없다. 스팬을 키워 날개 하중을 낮춰야 한다.';
+    }
+    v.extra = '최소 침하율 <b>' + sink.toFixed(2) + ' m/s</b> (최소 출력 속도 ' + R.Vmp.toFixed(1) + ' m/s) · 최적 활공 속도 <b>' + R.Vmd.toFixed(1) + ' m/s</b> (' + (R.Vmd * 3.6).toFixed(0) + ' km/h, 활공비 ' + R.LDmax.toFixed(1) + ' : 1, 이때 침하율 ' + sinkGlide.toFixed(2) + ' m/s) · 1 km 활공 시 고도 손실 <b>' + drop.toFixed(0) + ' m</b>. '
+      + '최소 침하율 이상의 상승기류를 만나면 상승 비행이 된다.';
+  } else { // ewing
+    v.reqLabel = '필요 전기 출력 (순항)'; v.availLabel = '모터 연속 한계';
+    var usableWh = BAT_WH * BAT_USABLE;
+    var reserveWh = BAT_WH * 0.15;
+    var tTheo = usableWh / R.Preq * 60;
+    var climbWh = R.mtot * G * 300 / 0.72 / 3600;
+    var tPrac = Math.max(0, usableWh - climbWh - reserveWh) / R.Preq * 60;
+    var needWh20 = R.Preq * (20 / 60);
+    var minSpan3 = minSpanFor(m, key, function(x){ return x.Preq <= EWING_CONT; });
+    if (R.Preq <= 2800){
+      v.cls = 'ok';
+      v.title = '가능 — 여유 있음 (' + fmtP(R.Preq) + ' ≤ 연속 한계 3.5 kW)';
+      v.desc = '순항 전력 ' + fmtP(R.Preq) + ' → 이론 최대 ' + tTheo.toFixed(0) + '분, 상승(300 m)과 예비 15%를 빼면 실전 약 ' + tPrac.toFixed(0) + '분. 배터리 6.4 kg(1.6 kWh) 기준이다.';
+    } else if (R.Preq <= EWING_CONT){
+      v.cls = 'ok';
+      v.title = '가능 — 모터 연속 한계에 근접 (' + fmtP(R.Preq) + ' ≤ 3.5 kW)';
+      v.desc = '순항 전력 ' + fmtP(R.Preq) + ' → 이론 최대 ' + tTheo.toFixed(0) + '분, 상승·예비분(15%) 포함 실전 약 ' + tPrac.toFixed(0) + '분. 상승·돌풍에 쓸 여유가 적으니 날개폭을 조금 더 늘리는 편이 좋다.';
+    } else if (R.Preq <= EWING_PEAK){
+      v.cls = 'warn';
+      v.title = '순항 불가 — 피크 출력(12 kW)으로만 잠깐 (' + fmtP(R.Preq) + ' 필요)';
+      v.desc = '연속 한계 3.5 kW를 넘어 모터가 오래 버티지 못한다. 피크 추력으로는 약 ' + Math.max(0, tPrac * EWING_CONT / R.Preq).toFixed(0) + '분만 가능. '
+        + (minSpan3 ? ('이 체중에서 연속 비행이 가능한 최소 날개폭은 약 <b>' + minSpan3.toFixed(1) + ' m</b>이다.') : '날개폭을 35 m까지 키워야 한다.');
+    } else {
+      v.cls = 'bad';
+      v.title = '불가 — 필요 전력 ' + fmtP(R.Preq) + ' > 피크 12 kW';
+      v.desc = '이 날개폭·체중 조합에서는 어떤 모드로도 뜨지 못한다. 날개폭을 키우세요.';
+    }
+    v.extra = '배터리 1.6 kWh × 85% = <b>' + usableWh.toFixed(0) + ' Wh</b> · 이론 최대 <b>' + tTheo.toFixed(0) + '분</b> · 실전(상승 300 m + 예비 15% 포함) 약 <b>' + tPrac.toFixed(0) + '분</b> · '
+      + '20분 비행에 필요한 전력량 ≈ <b>' + needWh20.toFixed(0) + ' Wh</b> (' + (needWh20 / ETA_BAT).toFixed(1) + ' kg @250 Wh/kg) · 항력 ' + R.Dop.toFixed(1) + ' N · 순항 속도(최소 출력) ' + R.Vop.toFixed(1) + ' m/s (' + (R.Vop * 3.6).toFixed(0) + ' km/h).';
+  }
+  return v;
+}
+
+function drawSpan(R){
+  var cv = document.getElementById('spanCanvas');
+  if (!cv) return;
+  var f = fitCanvas(cv);
+  var ctx = f.ctx, w = f.w, h = f.h;
+  ctx.clearRect(0, 0, w, h);
+  var bg = ctx.createLinearGradient(0, 0, 0, h);
+  bg.addColorStop(0, '#0b1b31'); bg.addColorStop(1, '#06101e');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = 'rgba(125,211,252,.05)'; ctx.lineWidth = 1;
+  for (var gx = 0; gx < w; gx += 26){ ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke(); }
+
+  var b = R.b, S = R.S;
+  var worldW = Math.max(b, 2.4) * 1.10;
+  var worldH = 2.42;
+  var pxm = Math.min((w - 20) / worldW, (h - 14) / worldH);
+  var cx = w / 2;
+  var groundY = h - 9;
+  var wingY = groundY - 2.08 * pxm;
+  var c0 = 4 * S / (Math.PI * b);
+
+  // wing planform (elliptical) in top view
+  var half = b / 2 * pxm;
+  var halfC = Math.max(c0 / 2 * pxm, 1.6);
+  ctx.save();
+  ctx.beginPath();
+  for (var i = 0; i <= 60; i++){
+    var x = -1 + 2 * i / 60;
+    var c = halfC * Math.sqrt(Math.max(0, 1 - x * x));
+    var px = cx + x * half, py = wingY - c;
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  for (var j = 60; j >= 0; j--){
+    var x2 = -1 + 2 * j / 60;
+    var c2 = halfC * Math.sqrt(Math.max(0, 1 - x2 * x2));
+    ctx.lineTo(cx + x2 * half, wingY + c2);
+  }
+  ctx.closePath();
+  var wg = ctx.createLinearGradient(cx - half, 0, cx + half, 0);
+  wg.addColorStop(0, 'rgba(56,189,248,.45)'); wg.addColorStop(0.5, 'rgba(125,211,252,.85)'); wg.addColorStop(1, 'rgba(56,189,248,.45)');
+  ctx.fillStyle = wg; ctx.globalAlpha = 0.9; ctx.fill();
+  ctx.globalAlpha = 1; ctx.strokeStyle = '#bae6fd'; ctx.lineWidth = 1.6; ctx.stroke();
+  // center spar line
+  if (half > 30){
+    ctx.strokeStyle = 'rgba(4,18,31,.45)'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(cx - half, wingY); ctx.lineTo(cx + half, wingY); ctx.stroke();
+  }
+  ctx.restore();
+
+  // human silhouette
+  var hs = pxm, base = groundY;
+  ctx.save();
+  ctx.fillStyle = 'rgba(203,213,225,.92)';
+  ctx.strokeStyle = 'rgba(203,213,225,.92)';
+  // head
+  ctx.beginPath(); ctx.arc(cx, base - 1.62 * hs, Math.max(1.2, 0.105 * hs), 0, 6.3); ctx.fill();
+  // torso + legs
+  ctx.beginPath();
+  ctx.moveTo(cx - 0.19 * hs, base - 1.47 * hs);
+  ctx.quadraticCurveTo(cx, base - 1.53 * hs, cx + 0.19 * hs, base - 1.47 * hs);
+  ctx.lineTo(cx + 0.16 * hs, base - 0.95 * hs);
+  ctx.lineTo(cx + 0.14 * hs, base - 0.50 * hs);
+  ctx.lineTo(cx + 0.10 * hs, base);
+  ctx.lineTo(cx + 0.025 * hs, base);
+  ctx.lineTo(cx + 0.015 * hs, base - 0.48 * hs);
+  ctx.lineTo(cx - 0.015 * hs, base - 0.48 * hs);
+  ctx.lineTo(cx - 0.10 * hs, base);
+  ctx.lineTo(cx - 0.14 * hs, base - 0.50 * hs);
+  ctx.lineTo(cx - 0.16 * hs, base - 0.95 * hs);
+  ctx.closePath(); ctx.fill();
+  // arms
+  ctx.lineWidth = Math.max(1.5, 0.075 * hs); ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(cx - 0.17 * hs, base - 1.44 * hs); ctx.lineTo(cx - 0.27 * hs, base - 0.92 * hs); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx + 0.17 * hs, base - 1.44 * hs); ctx.lineTo(cx + 0.27 * hs, base - 0.92 * hs); ctx.stroke();
+  ctx.restore();
+
+  // ground line
+  ctx.strokeStyle = 'rgba(148,163,184,.35)'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(8, groundY + 1); ctx.lineTo(w - 8, groundY + 1); ctx.stroke();
+
+  // dimension line at top
+  var dimY = 26;
+  ctx.save();
+  ctx.strokeStyle = 'rgba(125,211,252,.8)'; ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.moveTo(cx - half, dimY); ctx.lineTo(cx + half, dimY); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx - half, dimY - 5); ctx.lineTo(cx - half, dimY + 5); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx + half, dimY - 5); ctx.lineTo(cx + half, dimY + 5); ctx.stroke();
+  ctx.font = '700 11.5px Pretendard, system-ui, sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+  var ratioTxt = '날개폭 ' + b.toFixed(1) + ' m  (인간 키의 ' + (b / 1.75).toFixed(1) + '배)';
+  var tw = ctx.measureText(ratioTxt).width;
+  ctx.fillStyle = 'rgba(7,13,24,.8)';
+  ctx.fillRect(cx - tw / 2 - 5, dimY - 20, tw + 10, 16);
+  ctx.fillStyle = '#bae6fd'; ctx.fillText(ratioTxt, cx, dimY - 6);
+  // human label
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  ctx.font = '600 10.5px Pretendard, system-ui, sans-serif';
+  ctx.fillStyle = 'rgba(7,13,24,.75)';
+  var hl = '인간 1.75 m'; var hlw = ctx.measureText(hl).width;
+  ctx.fillRect(cx + 0.30 * hs + 2, groundY - 18, hlw + 6, 13);
+  ctx.fillStyle = '#cbd5e1'; ctx.fillText(hl, cx + 0.30 * hs + 5, groundY - 8);
+  ctx.restore();
+}
+
+function updateHuman(){
+  document.getElementById('hMassVal').textContent = hState.m.toFixed(0) + ' kg';
+  document.getElementById('hSpanVal').textContent = hState.b.toFixed(1) + ' m';
+  var R = computeHuman(hState.m, hState.b, hState.mode);
+  var v = verdictFor(R);
+
+  document.getElementById('hModeBadge').textContent = R.M.badge;
+  var vbox = document.getElementById('hVerdict');
+  vbox.className = 'verdict ' + v.cls;
+  document.getElementById('hVerdictTitle').textContent = v.title;
+  document.getElementById('hVerdictDesc').innerHTML = v.desc;
+
+  document.getElementById('hPbReqLabel').textContent = v.reqLabel;
+  document.getElementById('hPbAvailLabel').textContent = v.availLabel;
+  var mx = Math.max(R.Preq, R.Pavail, 1);
+  document.getElementById('hPbReq').style.width = clamp(R.Preq / mx * 100, 0, 100).toFixed(1) + '%';
+  document.getElementById('hPbAvail').style.width = clamp(R.Pavail / mx * 100, 0, 100).toFixed(1) + '%';
+  document.getElementById('hPbReqNum').textContent = fmtP(R.Preq);
+  document.getElementById('hPbAvailNum').textContent = R.Pavail > 0 ? fmtP(R.Pavail) : '0 W';
+
+  document.getElementById('hS').innerHTML = R.S.toFixed(2) + '<small>m²</small>';
+  document.getElementById('hSsub').textContent = '평균 시위 ' + R.chord.toFixed(2) + ' m';
+  document.getElementById('hAR').textContent = R.M.ar.toFixed(1);
+  document.getElementById('hARsub').textContent = 'b² / S (방식별 모델값)';
+  document.getElementById('hMtot').innerHTML = R.mtot.toFixed(1) + '<small>kg</small>';
+  document.getElementById('hMsub').textContent = '기체(날개+동력+배터리) ' + R.gear.toFixed(1) + ' kg';
+  document.getElementById('hWS').innerHTML = R.WS.toFixed(0) + '<small>kg/m²</small>';
+  document.getElementById('hWSsub').textContent = '무게 기준 ' + (R.W / R.S).toFixed(0) + ' N/m²';
+  document.getElementById('hLD').textContent = R.LDmax.toFixed(1);
+  document.getElementById('hLDsub').textContent = '최적 활공 ' + R.Vmd.toFixed(1) + ' m/s · 최소출력 ' + R.Vmp.toFixed(1) + ' m/s';
+  document.getElementById('hVs').innerHTML = R.Vstall.toFixed(1) + '<small>m/s</small>';
+  document.getElementById('hVssub').textContent = '(' + (R.Vstall * 3.6).toFixed(0) + ' km/h) · C_L,max ' + CLMAX;
+
+  document.getElementById('hExtraTag').textContent = v.extraTag;
+  document.getElementById('hExtraText').innerHTML = v.extra;
+
+  drawSpan(R);
+}
+
+elMass.addEventListener('input', function(){
+  hState.m = parseFloat(elMass.value);
+  updateHuman();
+});
+elSpan.addEventListener('input', function(){
+  hState.b = parseFloat(elSpan.value);
+  updateHuman();
+});
+Array.prototype.forEach.call(document.querySelectorAll('.segbtn[data-mode]'), function(btn){
+  btn.addEventListener('click', function(){
+    hState.mode = btn.getAttribute('data-mode');
+    Array.prototype.forEach.call(document.querySelectorAll('.segbtn[data-mode]'), function(x){
+      x.setAttribute('aria-pressed', x === btn ? 'true' : 'false');
+    });
+    hState.b = MODES[hState.mode].defaultSpan;
+    elSpan.value = hState.b;
+    updateHuman();
+  });
+});
+
+window.__bf.redrawHuman = function(){
+  buildPowerChart();
+  updateHuman();
+};
+window.__bf.computeHuman = computeHuman;
+
+buildPowerChart();
+updateHuman();
+})();
+
+/* =====================================================================
+   TAB 5 : QUIZ  +  INIT
+   ===================================================================== */
+(function(){
+'use strict';
+var H = window.__bf.helpers;
+var $ = H.$;
+
+var QUIZ = [
+  {
+    tag: '기본', q: '날개에 양력이 생기는 까닭을 가장 바르게 설명한 것은?',
+    opts: [
+      '윗면 공기가 아랫면 공기보다 늘 같은 시간에 뒤전에 도착하려 하기 때문이다.',
+      '날개가 공기를 아래로 꺾어 내보내고, 그 반작용과 윗면의 낮아진 압력이 함께 위로 작용하기 때문이다.',
+      '진공에서도 날개 단면만 있으면 양력이 생기기 때문이다.',
+      '공기의 무게가 날개를 위로 밀어 올리기 때문이다.'
+    ],
+    a: 1,
+    ex: '<b>정답 ②.</b> 베르누이(압력) · 뉴턴(하강류 운동량) · 쿠타-주코프스키(순환 ρVΓ)는 같은 공기 운동을 다르게 표현한 것이다. \'같은 시간 도착\'은 오해이고, 진공에는 밀려날 공기가 없어 양력이 0이다.'
+  },
+  {
+    tag: '기본', q: '받음각을 키우다 임계각(실속)을 넘으면 어떻게 되는가?',
+    opts: [
+      '양력계수 C_L이 임계각 너머로도 계속 선형으로 커진다.',
+      '양력계수는 커지고 항력은 작아진다.',
+      '윗면 흐름이 박리되어 양력계수가 뚝 떨어지고 항력이 급증한다.',
+      '레이놀즈 수가 0이 되어 양력이 사라진다.'
+    ],
+    a: 2,
+    ex: '<b>정답 ③.</b> 실속(stall)에서는 윗면 경계층이 떨어져 나가(박리) 양력이 급감하고 박리 항력과 후류가 커진다. 풍동 시뮬레이터에서 α를 14° 이상으로 올려 확인해 보자.'
+  },
+  {
+    tag: '기본', q: '같은 날개(면적·양력계수 동일)로 속도만 2배로 하면 양력은 몇 배가 되는가?',
+    opts: ['그대로다', '2배', '√2배', '4배'],
+    a: 3,
+    ex: '<b>정답 ④.</b> L = ½ρV²S·C_L 이므로 양력은 V²에 비례한다. 2² = 4배. 항력도 4배가 되지만, 그중 유도항력 계수는 속도가 빠르면 오히려 작아진다.'
+  },
+  {
+    tag: '심화', q: '레이놀즈 수 Re = ρVc/μ 에 대한 설명으로 옳은 것은?',
+    opts: [
+      '관성력에 대한 점성력의 비로, Re가 작을수록 점성 효과가 상대적으로 크다.',
+      '날개의 무게를 공기 밀도로 나눈 값이다.',
+      'Re가 클수록 공기 밀도가 0에 가까워진다.',
+      '새와 항공기에서는 항상 1보다 작다.'
+    ],
+    a: 0,
+    ex: '<b>정답 ①.</b> Re = 관성력/점성력. 곤충(≈10²~10⁴)은 Re가 작아 점성·비정상 효과가 중요하고, 큰 새(≈10⁵)와 여객기(≈10⁸)는 관성이 지배한다. 벌새 호버링은 약 8×10³.'
+  },
+  {
+    tag: '심화', q: '같은 날개 면적에서 가로세로비 AR = b²/S를 키우면?',
+    opts: [
+      '유도항력이 커지고 최대 양항비가 작아진다.',
+      '유도항력이 작아지고 최대 양항비가 커지지만, 구조 하중과 빠른 선회에는 불리해진다.',
+      '실속 속도가 0이 된다.',
+      '양력 공식에서 공기 밀도 ρ가 사라진다.'
+    ],
+    a: 1,
+    ex: '<b>정답 ②.</b> (L/D)max = ½√(πeAR/C_D0). 길고 좁은 날개(알바트로스 AR≈15)는 윙팁 와류가 작아 유도항력이 줄어든다. 대신 굽힘 하중과 관성 모멘트가 커져 기동성·구조에는 불리하다.'
+  },
+  {
+    tag: '심화', q: '벌새·곤충의 호버링에서 앞전 와류(LEV)가 중요한 까닭은?',
+    opts: [
+      '항력을 정확히 0으로 만들기 때문이다.',
+      '큰 받음각에서도 윗면 흐름이 붙어 있게 도와 낮은 압력을 유지하고 양력을 키우기 때문이다.',
+      '중력을 상쇄해 몸무게를 0으로 만들기 때문이다.',
+      '날개를 접어 회전 관성을 늘리기 때문이다.'
+    ],
+    a: 1,
+    ex: '<b>정답 ②.</b> LEV는 앞전에서 말려 올라가는 소용돌이로 윗면 압력을 낮춰 실속을 늦추고 양력을 키운다. 회전 순환·후류 포착과 함께 비정상 양력의 핵심이다(Dickinson 등 1999).'
+  },
+  {
+    tag: '인간 비행', q: '70 kg 성인의 ‘맨몸 팔 날갯짓 비행’이 불가능한 가장 직접적인 이유는?',
+    opts: [
+      '날개뼈가 없어서만이 아니라, 필요 출력(수 kW)이 팔의 지속 출력(~80 W)보다 수십 배 크기 때문이다.',
+      '사람 몸의 밀도가 공기보다 커서 뜨지 못하기 때문이다.',
+      '새의 깃털에는 양력이 없기 때문이다.',
+      '지구 중력이 달보다 작기 때문이다.'
+    ],
+    a: 0,
+    ex: '<b>정답 ①.</b> 3.5 m 날개 기준 약 3.5 kW의 기계 출력이 필요한데 팔 지속 출력은 ~80 W로 약 40배 부족하다. 제곱-세제곱 법칙(질량 k³, 면적 k²) 때문에 큰 동물은 질량당 출력 조건이 k^1.5배 불리해진다.'
+  },
+  {
+    tag: '인간 비행', q: 'MIT Daedalus 88이 115 km를 날 수 있었던 핵심 설계는?',
+    opts: [
+      '팔로 거대한 깃털 날개를 세게 흔들었다.',
+      '34 m 초경량 고정익과 다리 페달로 프로펠러를 돌려 약 200 W를 냈다.',
+      '제트 엔진 4기를 달았다.',
+      '배터리 100 kg을 실었다.'
+    ],
+    a: 1,
+    ex: '<b>정답 ②.</b> 스팬 34.1 m, 공허 31.8 kg, 날개 면적 30.8 m². 조종자(올림픽 사이클리스트)가 3시간 54분 동안 약 200 W를 유지했다. 핵심은 \'팔이 아니라 다리\', \'날갯짓이 아니라 프로펠러\'다.'
+  }
+];
+
+var STORE_PREFIX = 'bf-quiz-';
+var ans = [null, null, null, null, null, null, null, null];
+
+function storageGet(k){ try { return window.localStorage.getItem(k); } catch(e){ return null; } }
+function storageSet(k, v){ try { window.localStorage.setItem(k, v); } catch(e){} }
+function storageRemove(k){ try { window.localStorage.removeItem(k); } catch(e){} }
+
+QUIZ.forEach(function(q, i){
+  var s = storageGet(STORE_PREFIX + (i + 1));
+  if (s !== null && s !== ''){
+    var n = parseInt(s, 10);
+    if (!isNaN(n) && n >= 0 && n < q.opts.length) ans[i] = n;
+  }
+});
+
+var listEl = document.getElementById('quizList');
+var dotsEl = document.getElementById('quizDots');
+var scoreEl = document.getElementById('quizScore');
+var msgEl = document.getElementById('quizMsg');
+var LETTERS = ['A', 'B', 'C', 'D'];
+
+function buildQuiz(){
+  var html = '';
+  QUIZ.forEach(function(q, i){
+    html += '<div class="qcard" data-qi="' + i + '">';
+    html += '<div class="qh"><span class="qn">Q' + (i + 1) + '.</span><span class="qt">' + q.q + '<span class="tag">' + q.tag + '</span></span></div>';
+    html += '<div class="opts">';
+    q.opts.forEach(function(o, oi){
+      html += '<button class="opt" type="button" data-oi="' + oi + '"><span class="ol">' + LETTERS[oi] + '</span><span class="ot">' + o + '</span></button>';
+    });
+    html += '</div>';
+    html += '<div class="explain" id="ex' + i + '">' + q.ex + '</div>';
+    html += '</div>';
+  });
+  listEl.innerHTML = html;
+  Array.prototype.forEach.call(listEl.querySelectorAll('.qcard'), function(card){
+    var i = parseInt(card.getAttribute('data-qi'), 10);
+    Array.prototype.forEach.call(card.querySelectorAll('.opt'), function(btn){
+      btn.addEventListener('click', function(){
+        if (ans[i] !== null) return;
+        ans[i] = parseInt(btn.getAttribute('data-oi'), 10);
+        storageSet(STORE_PREFIX + (i + 1), String(ans[i]));
+        paintCard(i);
+        paintSummary();
+      });
+    });
+  });
+  QUIZ.forEach(function(q, i){ paintCard(i); });
+  paintSummary();
+}
+
+function paintCard(i){
+  var q = QUIZ[i];
+  var card = listEl.querySelector('.qcard[data-qi="' + i + '"]');
+  if (!card) return;
+  var a = ans[i];
+  var chosen = a;
+  Array.prototype.forEach.call(card.querySelectorAll('.opt'), function(btn){
+    var oi = parseInt(btn.getAttribute('data-oi'), 10);
+    btn.classList.remove('correct', 'wrong', 'dim');
+    if (a === null){ btn.disabled = false; return; }
+    btn.disabled = true;
+    if (oi === q.a) btn.classList.add('correct');
+    else if (oi === chosen) btn.classList.add('wrong');
+    else btn.classList.add('dim');
+  });
+  var ex = document.getElementById('ex' + i);
+  if (a === null){ ex.classList.remove('show', 'bad'); }
+  else {
+    ex.classList.add('show');
+    ex.classList.toggle('bad', a !== q.a);
+    var prefix = a === q.a ? '<b style="color:#6ee7b7">✔ 정답!</b> ' : '<b style="color:#fda4af">✘ 아쉽다 —</b> ';
+    ex.innerHTML = prefix + q.ex.replace('<b>정답', '<b>정답');
+  }
+}
+
+function paintSummary(){
+  var answered = 0, correct = 0, firstOpen = -1;
+  var dots = '';
+  QUIZ.forEach(function(q, i){
+    var a = ans[i];
+    var cls = '';
+    if (a !== null){ answered++; if (a === q.a){ correct++; cls = 'ok'; } else cls = 'no'; }
+    else if (firstOpen < 0){ firstOpen = i; cls = 'cur'; }
+    dots += '<i class="' + cls + '"></i>';
+  });
+  dotsEl.innerHTML = dots;
+  scoreEl.innerHTML = correct + '<small> / ' + QUIZ.length + ' 정답</small>';
+  if (answered === QUIZ.length){
+    if (correct === QUIZ.length) msgEl.innerHTML = '🏆 <b>만점!</b> 8문제를 모두 맞혔다. 이제 풍동·날갯짓·인간 비행 계산기를 직접 움직여 보자.';
+    else msgEl.innerHTML = '모두 풀었다! <b>' + QUIZ.length + '문제 중 ' + correct + '개 정답</b> — ‘틀린 문제 다시 풀기’로 복습해 보자.';
+  } else {
+    msgEl.textContent = answered + ' / ' + QUIZ.length + ' 문제 완료 · 보기를 누르면 바로 채점되고 해설이 열린다.';
+  }
+}
+
+document.getElementById('quizRetryWrong').addEventListener('click', function(){
+  QUIZ.forEach(function(q, i){
+    if (ans[i] !== null && ans[i] !== q.a){
+      ans[i] = null;
+      storageRemove(STORE_PREFIX + (i + 1));
+    }
+  });
+  QUIZ.forEach(function(q, i){ paintCard(i); });
+  paintSummary();
+});
+document.getElementById('quizReset').addEventListener('click', function(){
+  QUIZ.forEach(function(q, i){ ans[i] = null; storageRemove(STORE_PREFIX + (i + 1)); });
+  QUIZ.forEach(function(q, i){ paintCard(i); });
+  paintSummary();
+});
+
+buildQuiz();
+
+/* ---------- init tab + on-tab redraw hook ---------- */
+window.__bfOnTab = function(name){
+  if (name === 'basics' && window.__bf.redrawTunnel) window.__bf.redrawTunnel();
+  if (name === 'flap' && window.__bf.redrawFlap) window.__bf.redrawFlap();
+  if (name === 'human' && window.__bf.redrawHuman) window.__bf.redrawHuman();
+  if (name === 'deep'){
+    // power chart is static; nothing needed
+  }
+};
+var savedTab = null;
+try { savedTab = sessionStorage.getItem('bf-tab'); } catch(e){}
+window.__bfShowTab(savedTab || 'basics');
+})();
+
+</script>
+</body>
+</html>

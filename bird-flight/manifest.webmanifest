@@ -1,0 +1,23 @@
+{
+  "name": "새 비행 원리 · 인간 날개",
+  "short_name": "새 비행",
+  "description": "새가 나는 원리와 현실적인 인간 날개 비행 설계를 인터랙티브 시뮬레이터로 배우는 공기역학 사이트",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#070d18",
+  "theme_color": "#0b1220",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
