@@ -335,6 +335,10 @@ details .dbody li{margin-bottom:3px}
 /* ---------- svg figures ---------- */
 .fig{display:block; width:100%; height:auto; border-radius:13px; border:1px solid var(--line); background:rgba(7,14,26,.75); margin:8px 0 4px}
 .figcap{font-size:11px; color:var(--dim); line-height:1.5; margin-bottom:4px}
+.figscroll{overflow-x:auto; -webkit-overflow-scrolling:touch; border-radius:13px; border:1px solid var(--line); background:rgba(7,14,26,.75); margin:8px 0 4px; min-width:0}
+.figscroll .fig{border:none; margin:0; border-radius:0; background:transparent; min-width:560px}
+.fighint{display:block; font-size:11px; color:var(--dim); margin-top:4px}
+@media (min-width:680px){ .fighint{display:none} .figscroll .fig{min-width:0} }
 
 /* ---------- misc ---------- */
 .tagrow{display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 2px}
@@ -478,6 +482,7 @@ footer{padding:18px 4px 0; font-size:11.5px; color:var(--dim); line-height:1.6; 
     <h2>하나의 현상, 세 가지 언어 — 베르누이 · 뉴턴 · 순환</h2>
     <p>양력을 설명하는 세 관점은 서로 반대되는 주장이 아니다. <strong>같은 공기 운동</strong>을 각각 <em>압력</em>, <em>운동량</em>, <em>순환</em>이라는 다른 언어로 적은 것이다.</p>
 
+    <div class="figscroll">
     <svg class="fig" viewBox="0 0 640 232" role="img" aria-label="날개 주위 유선과 압력, 하강류, 순환을 한 그림에 나타낸 도식">
       <defs>
         <marker id="mCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#38bdf8"/></marker>
@@ -539,6 +544,8 @@ footer{padding:18px 4px 0; font-size:11.5px; color:var(--dim); line-height:1.6; 
         <text x="560" y="56" fill="#fda4af" font-weight="700">내보낸 공기</text>
       </g>
     </svg>
+    </div>
+    <span class="fighint">← 그림을 좌우로 밀어서 크게 볼 수 있어요</span>
     <div class="figcap">그림 1. 위쪽의 낮은 압력(파랑 화살표가 바깥으로), 아래쪽의 높은 압력(주황 화살표), 뒤쪽으로 꺾이는 하강류(분홍), 날개를 도는 순환(흰 곡선 화살표)은 모두 같은 유동의 서로 다른 표현이다.</div>
 
     <div class="grid g3" style="margin-top:10px">
@@ -868,7 +875,10 @@ footer{padding:18px 4px 0; font-size:11.5px; color:var(--dim); line-height:1.6; 
 
     <h3>파워 커브 — 왜 새는 ‘가장 적은 힘’으로 나는 속도가 따로 있을까?</h3>
     <p class="small">비행에 필요한 출력 = <strong>유도항력 출력(∝ 1/V, 저속에서 급증)</strong> + <strong>형상·유해항력 출력(∝ V³, 고속에서 급증)</strong>. 합치면 U자형 곡선이 된다. 가장 낮은 점은 <em>최소 출력 속도 V<sub>mp</sub></em> — 가장 적은 힘으로 나는 속도이고, 활공기에서는 침하율이 가장 작은 <strong>최소 침하 속도</strong>(가장 오래 뜨는 속도)다. 원점에서 그은 직선이 곡선에 가장 낮게 닿는 점(출력/속도 = 항력 최소)은 <em>최대 양항비 속도 V<sub>md</sub></em> — 활공비가 최대인 <strong>최적 활공 속도</strong>(가장 멀리 가는 속도)다. 프로펠러 항공기에서 V<sub>mp</sub> = V<sub>md</sub> / 3<sup>1/4</sup> ≈ 0.76 V<sub>md</sub>.</p>
+    <div class="figscroll">
     <svg class="fig" id="powerChart" viewBox="0 0 640 330" role="img" aria-label="독수리급 새(4.6 kg)의 비행 속도에 따른 필요 출력 U자 곡선: 유도 출력, 형상·유해 출력, 합계 출력">독수리급 새의 파워 커브 그래프.</svg>
+    </div>
+    <span class="fighint">← 그래프를 좌우로 밀어서 크게 볼 수 있어요</span>
     <div class="cap">예시: 독수리급 4.6 kg (W = 45.1 N, S = 0.65 m², AR = 6.2, C<sub>D0</sub> = 0.028, e = 0.8, ρ = 1.225 kg/m³). 회색 음영은 실속 속도(≈ 9.3 m/s, C<sub>L,max</sub> = 1.3) 미만 구간. 실제 새는 이 곡선 위에서 속도에 따라 날갯짓 주파수·진폭을 조절한다.</div>
   </div>
 
@@ -1746,7 +1756,7 @@ function drawTunnel(dt){
   // wind arrow top-left
   ctx.save();
   var wa = 0.5 + 0.5 * (tunState.V - 2) / 23;
-  arrow(ctx, 14, 20, 14 + 26 + 26 * wa, 20, 'rgba(125,211,252,' + (0.55 + 0.4 * wa) + ')', 2.2, '바람 ' + tunState.V.toFixed(1) + ' m/s', 6, 14);
+  arrow(ctx, 14, 26, 14 + 26 + 26 * wa, 26, 'rgba(125,211,252,' + (0.55 + 0.4 * wa) + ')', 2.2, '바람 ' + tunState.V.toFixed(1) + ' m/s', 6, -14);
   ctx.restore();
 
   // forces
@@ -1937,9 +1947,9 @@ function flapGeo(W, Hh){
   var tilt = (state.mode === 'hover' ? 6 : 34) * Math.PI / 180;
   var e1 = { x: Math.cos(tilt), y: Math.sin(tilt) };
   var e2 = { x: -Math.sin(tilt), y: Math.cos(tilt) };
-  var M = state.mode === 'hover' ? { x: W * 0.57, y: Hh * 0.44 } : { x: W * 0.56, y: Hh * 0.48 };
-  var S0 = { x: M.x - Lw * 0.74 * e1.x, y: M.y - Lw * 0.74 * e1.y };
-  var A = Lw * 0.26, B = Lw * (state.mode === 'hover' ? 0.125 : 0.115);
+  var M = state.mode === 'hover' ? { x: W * 0.56, y: Hh * 0.46 } : { x: W * 0.56, y: Hh * 0.48 };
+  var S0 = { x: M.x - Lw * 0.62 * e1.x, y: M.y - Lw * 0.62 * e1.y };
+  var A = Lw * 0.30, B = Lw * (state.mode === 'hover' ? 0.135 : 0.13);
   return { Lw: Lw, S0: S0, e1: e1, e2: e2, M: M, A: A, B: B, tilt: tilt, W: W, H: Hh };
 }
 
@@ -1971,7 +1981,7 @@ function drawFlap(){
 
   // trail (figure-eight)
   ctx.save();
-  ctx.lineWidth = 2.2; ctx.strokeStyle = 'rgba(125,211,252,.46)';
+  ctx.lineWidth = 1.9; ctx.strokeStyle = 'rgba(125,211,252,.62)'; ctx.lineJoin = 'round';
   ctx.beginPath();
   for (var i = 0; i <= 180; i++){
     var q = i / 180;
@@ -1980,7 +1990,7 @@ function drawFlap(){
   }
   ctx.closePath(); ctx.stroke();
   // highlighted recent segment
-  ctx.lineWidth = 3; ctx.strokeStyle = '#7dd3fc'; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  ctx.lineWidth = 3.2; ctx.strokeStyle = '#7dd3fc'; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   ctx.beginPath();
   for (var j = 0; j <= 26; j++){
     var qq = p - 0.22 + 0.22 * j / 26;
@@ -1998,7 +2008,7 @@ function drawFlap(){
   ctx.textAlign = 'left';
   ctx.fillText('다운스트로크 →', clamp(geo.M.x + geo.e1.x * (geo.A + 14), 8, W - 104), clamp(geo.M.y + geo.e1.y * (geo.A + 14) + 20, 16, Hh - 8));
   ctx.textAlign = 'right';
-  ctx.fillText('← 업스트로크', clamp(geo.M.x - geo.e1.x * (geo.A + 14), 100, W - 8), clamp(geo.M.y - geo.e1.y * (geo.A + 14) - 10, 16, Hh - 8));
+  ctx.fillText('← 업스트로크', clamp(geo.M.x - geo.e1.x * (geo.A + 22), 100, W - 8), clamp(geo.M.y - geo.e1.y * (geo.A + 22) - 12, 16, Hh - 8));
   ctx.restore();
 
   // wing geometry at phase p
@@ -2007,7 +2017,7 @@ function drawFlap(){
   var len = Math.sqrt(dx * dx + dy * dy) || 1;
   var ux = dx / len, uy = dy / len;
   var nx = -uy, ny = ux; // trailing-edge side
-  var ch = len * 0.36 * chordF(p, mode);
+  var ch = len * 0.30 * chordF(p, mode);
   var fan = fanF(p, mode);
   var S0 = geo.S0;
 
@@ -2051,27 +2061,27 @@ function drawFlap(){
   // secondaries (inner 60%)
   ctx.lineCap = 'round';
   for (var si = 0; si < 8; si++){
-    var ss = 0.07 + si * 0.07;
+    var ss = 0.07 + si * 0.068;
     var a0x = S0.x + ux * len * ss + nx * ch * 0.42, a0y = S0.y + uy * len * ss + ny * ch * 0.42;
     var a1x = S0.x + ux * len * (ss - 0.035) + nx * ch * (0.96 + 0.05 * Math.cos(si)), a1y = S0.y + uy * len * (ss - 0.035) + ny * ch * (0.96 + 0.05 * Math.cos(si));
     ctx.strokeStyle = 'rgba(96,165,250,' + (0.62 + 0.25 * (si % 2)) + ')';
-    ctx.lineWidth = Math.max(3, len * 0.03);
+    ctx.lineWidth = Math.max(3, len * 0.026);
     ctx.beginPath(); ctx.moveTo(a0x, a0y); ctx.lineTo(a1x, a1y); ctx.stroke();
   }
   // primaries (outer 35%) fanning with phase
   var pn = 5;
   for (var pi = 0; pi < pn; pi++){
-    var sp = 0.62 + pi * 0.082;
+    var sp = 0.60 + pi * 0.082;
     var pbx = S0.x + ux * len * sp + nx * ch * 0.34, pby = S0.y + uy * len * sp + ny * ch * 0.34;
     // direction: rotate n toward -u by angle beta
     var beta = (-0.10 + pi * 0.09) + fan * (pi - 2) * 0.34;
     // rotate n by beta (rotation is in the plane of -u,n) : dir = cos(beta)*n - sin(beta)*u
     var dirx = Math.cos(beta) * nx - Math.sin(beta) * ux;
     var diry = Math.cos(beta) * ny - Math.sin(beta) * uy;
-    var fl = len * (0.20 + 0.055 * pi) * (0.92 + 0.20 * fan);
+    var fl = len * (0.17 + 0.045 * pi) * (0.92 + 0.20 * fan);
     var ex = pbx + dirx * fl, ey = pby + diry * fl;
     ctx.strokeStyle = 'rgba(45,212,191,' + (0.72 + 0.08 * (pi % 3)) + ')';
-    ctx.lineWidth = Math.max(3.5, len * (0.040 + 0.004 * pi));
+    ctx.lineWidth = Math.max(3.2, len * (0.033 + 0.003 * pi));
     ctx.beginPath(); ctx.moveTo(pbx, pby); ctx.quadraticCurveTo((pbx + ex) / 2 + nx * fl * 0.10, (pby + ey) / 2 + ny * fl * 0.10, ex, ey); ctx.stroke();
   }
   ctx.restore();
@@ -2079,8 +2089,8 @@ function drawFlap(){
   // body (stylized bird)
   ctx.save();
   var isHover = (mode === 'hover');
-  var bx0 = S0.x - geo.Lw * (isHover ? 0.18 : 0.28), by0 = S0.y + geo.Lw * (isHover ? 0.12 : 0.22);
-  var brx = geo.Lw * (isHover ? 0.15 : 0.16), bry = geo.Lw * 0.125;
+  var bx0 = S0.x - geo.Lw * (isHover ? 0.16 : 0.25), by0 = S0.y + geo.Lw * (isHover ? 0.12 : 0.20);
+  var brx = geo.Lw * (isHover ? 0.125 : 0.13), bry = geo.Lw * 0.105;
   // tail
   ctx.fillStyle = '#123150'; ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 1.4;
   ctx.beginPath();
