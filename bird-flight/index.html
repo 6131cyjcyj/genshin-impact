@@ -2293,7 +2293,7 @@ function buildPowerChart(){
     + '<circle cx="' + xmp + '" cy="' + ymp + '" r="5" fill="#34d399" stroke="#04121f" stroke-width="1.6"/>'
     + '<line x1="' + xmd + '" y1="' + ymd + '" x2="' + xmd + '" y2="' + Y1 + '" stroke="#f59e0b" stroke-width="1.4" stroke-dasharray="3 3"/>'
     + '<circle cx="' + xmd + '" cy="' + ymd + '" r="5" fill="#f59e0b" stroke="#04121f" stroke-width="1.6"/>'
-    + '<text x="' + (+xmp - 8) + '" y="' + (+ymp - 10) + '" text-anchor="end" font-size="11" font-weight="700" fill="#6ee7b7" font-family="Pretendard, sans-serif">최소 출력·최소 침하 V_mp ≈ ' + bestP.v.toFixed(1) + ' m/s (' + Math.round(bestP.p) + ' W → 침하 ' + sinkMin.toFixed(2) + ' m/s)</text>'
+    + '<text x="' + (+xmp + 6) + '" y="' + (+ymp - 22) + '" font-size="11" font-weight="700" fill="#6ee7b7" font-family="Pretendard, sans-serif">최소 출력·최소 침하 V_mp ≈ ' + bestP.v.toFixed(1) + ' m/s (' + Math.round(bestP.p) + ' W → 침하 ' + sinkMin.toFixed(2) + ' m/s)</text>'
     + '<text x="' + (+xmd + 8) + '" y="' + (+ymd + 26) + '" font-size="11" font-weight="700" fill="#fcd34d" font-family="Pretendard, sans-serif">최대 활공 V_md ≈ ' + bestGlide.v.toFixed(1) + ' m/s (L/D ' + LDglide.toFixed(1) + ' : 1)</text>'
     + '<text x="' + (X0 + 10) + '" y="' + (Y0 + 46) + '" font-size="11" font-weight="700" fill="#7dd3fc" font-family="Pretendard, sans-serif">유도 출력 ∝ 1/V (저속에서 급증)</text>'
     + '<text x="' + (X0 + 10) + '" y="' + (Y0 + 64) + '" font-size="11" font-weight="700" fill="#fcd34d" font-family="Pretendard, sans-serif">형상·유해 출력 ∝ V³ (고속에서 급증)</text>'
