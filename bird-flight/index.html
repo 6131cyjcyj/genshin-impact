@@ -2003,16 +2003,17 @@ function drawFlap(){
 
   // labels around trail (with a dark pill so they read over the wing)
   ctx.save();
-  ctx.font = '600 10.5px Pretendard, system-ui, sans-serif';
+  var fs = W < 480 ? 10 : 11.5;
+  ctx.font = '600 ' + fs + 'px Pretendard, system-ui, sans-serif';
   var dTxt = '다운스트로크 →', uTxt = '← 업스트로크';
-  var dx0 = clamp(geo.M.x + geo.e1.x * (geo.A + 14), 8, W - 104);
-  var dy0 = clamp(geo.M.y + geo.e1.y * (geo.A + 14) + 20, 18, Hh - 8);
-  ctx.fillStyle = 'rgba(7,13,24,.78)'; roundRect(ctx, dx0 - 4, dy0 - 11, ctx.measureText(dTxt).width + 8, 15, 5); ctx.fill();
+  var dx0 = clamp(geo.M.x + geo.e1.x * (geo.A + 8), 8, W - 96);
+  var dy0 = clamp(geo.M.y + geo.e1.y * (geo.A + 8) + 28, 18, Hh - 8);
+  ctx.fillStyle = 'rgba(7,13,24,.78)'; roundRect(ctx, dx0 - 4, dy0 - fs - 1, ctx.measureText(dTxt).width + 8, fs + 5, 5); ctx.fill();
   ctx.fillStyle = 'rgba(186,230,253,.95)'; ctx.textAlign = 'left'; ctx.fillText(dTxt, dx0, dy0);
-  var ux0 = clamp(geo.M.x - geo.e1.x * (geo.A + 22), 100, W - 8);
-  var uy0 = clamp(geo.M.y - geo.e1.y * (geo.A + 22) - 14, 18, Hh - 8);
+  var ux0 = clamp(geo.M.x - geo.e1.x * (geo.A + 20), 96, W - 8);
+  var uy0 = clamp(geo.M.y - geo.e1.y * (geo.A + 20) - 14, 18, Hh - 8);
   var uw = ctx.measureText(uTxt).width;
-  ctx.fillStyle = 'rgba(7,13,24,.78)'; roundRect(ctx, ux0 - uw - 4, uy0 - 11, uw + 8, 15, 5); ctx.fill();
+  ctx.fillStyle = 'rgba(7,13,24,.78)'; roundRect(ctx, ux0 - uw - 4, uy0 - fs - 1, uw + 8, fs + 5, 5); ctx.fill();
   ctx.fillStyle = 'rgba(186,230,253,.95)'; ctx.textAlign = 'right'; ctx.fillText(uTxt, ux0, uy0);
   ctx.restore();
 
@@ -2123,7 +2124,7 @@ function drawFlap(){
   var vx = pb2.x - pa.x, vy = pb2.y - pa.y, vm = Math.sqrt(vx * vx + vy * vy);
   if (vm > 0.01){
     var vl = 26 + clamp(vm * 7, 0, 30);
-    arrow(ctx, T.x, T.y, T.x + vx / vm * vl, T.y + vy / vm * vl, '#f59e0b', 3, 'v날개끝', 7, -8);
+    arrow(ctx, T.x, T.y, T.x + vx / vm * vl, T.y + vy / vm * vl, '#f59e0b', 3, 'v날개끝', 7, -10);
   }
   // wingtip dot
   ctx.fillStyle = '#fde68a'; ctx.beginPath(); ctx.arc(T.x, T.y, 3.4, 0, 6.3); ctx.fill();
